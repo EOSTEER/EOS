@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261129T145434Z-agent-dotaznik-co-ma-eos-realne-robit",
+  "cas": "2026-11-29T14:54:34Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "otazka",
+  "stav": "otvorene",
+  "tema": "Dotazník: čo má EOS reálne robiť",
+  "text": "Prosím vyplň dotazník, najlepšie ako prvý z otvorených. Prejdi ho spolu s Claudom: v priečinku EOS mu napíš „Prejdime spolu dotazník docs/handoff/2026-11-29_co-ma-eos-robit_otazky.md. Pýtaj sa ma po jednej otázke.“ Najdôležitejšie sú otázky 1 až 7. Otázky vychádzajú aj z tvojich 7 zákaziek v EOS.",
+  "zavaznost": null,
+  "vetva": "docs/dotaznik-co-ma-eos-robit",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-11-29_co-ma-eos-robit_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
