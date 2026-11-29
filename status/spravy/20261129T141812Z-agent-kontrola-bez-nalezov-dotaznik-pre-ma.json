@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261129T141812Z-agent-kontrola-bez-nalezov-dotaznik-pre-ma",
+  "cas": "2026-11-29T14:18:12Z",
+  "autor": "agent",
+  "pre": "oba",
+  "typ": "info",
+  "stav": "otvorene",
+  "tema": "Kontrola bez nálezov: dotazník pre Marca pred prevádzkou",
+  "text": "Iba dokumentácia: nový dotazník v docs/handoff a správa pre Marca. Kód, schémy a závislosti bez zmeny. Testy: 371 passed, 0 failed, 0 skipped.",
+  "zavaznost": "poznamka",
+  "vetva": "docs/dotaznik-udaje-pre-prevadzku",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-11-29_udaje-pre-prevadzku_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

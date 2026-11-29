@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261129T141812Z-agent-dotaznik-udaje-zakaznikov-na-serveri",
+  "cas": "2026-11-29T14:18:12Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "otazka",
+  "stav": "otvorene",
+  "tema": "Dotazník: údaje zákazníkov na serveri a čo smie vidieť Claude",
+  "text": "Prosím vyplň dotazník (9 otázok, prvé dve rozhodujú o spustení na serveri). Odpovede stačí napísať priamo pod otázky v súbore alebo povedať agentovi. Zahŕňa aj tri otvorené správy pre teba: údaje zákazníkov na serveri a cena z webu, Claude v paneli a ponuky, prepočet skopírovanej kalkulácie. Kým neodpovieš, platí najprísnejšie nastavenie.",
+  "zavaznost": "dolezite",
+  "vetva": "docs/dotaznik-udaje-pre-prevadzku",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-11-29_udaje-pre-prevadzku_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
