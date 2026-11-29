@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Chat a Gmail aj cez doménu za Cloudflare Access (ADR-0030 Draft) - 2026-11-29
+
+`scripts/web/tailnet_identity.py` prijme okrem Tailscale aj identitu z Cloudflare Access. Na adrese `EOS_CF_ORIGIN` z loopbacku overí podpis tokenu `Cf-Access-Jwt-Assertion` kľúčmi tímu `EOS_CF_ACCESS_TEAM` (RS256), `aud` = `EOS_CF_ACCESS_AUD`, vydavateľa a platnosť. E-mail z tokenu prejde rovnakými zoznamami (`EOS_CHAT_USERS`, `EOS_GMAIL_USERS`, `EOS_MAIL_SENDERS`). Hlavičke `Cf-Access-Authenticated-User-Email` sa neverí. Bez nastavenia alebo bez závislosti ostáva iba Tailscale. Nová voliteľná závislosť `.[cloudflare]` (`PyJWT[crypto]`), zápis v `TECH_STACK.md`, návod v `docs/manual/SERVER.md`. `scripts/web/app.py` povolí `Origin` z `EOS_CF_ORIGIN`. Nové `tests/test_cloudflare_identity.py` (5 metód, 15 prípadov), overené aj proti pôvodnému kódu a kódu bez kontroly podpisu.
+
 ## Skilly pre Claude Code aj na Windows (agenti) - 2026-11-20
 
 Claude Code hľadá skilly iba v `.claude/skills/`, odkaz na `.agents/skills/` na Windows nefunguje spoľahlivo (rozhodnutie Robina, možnosť C). `scripts/sync_claude_skills.py` (štandardná knižnica) preto skopíruje skilly do `.claude/skills/` a `--check` overí zhodu. `tests/test_claude_skills.py` zlyhá, keď sa kópia rozíde so zdrojom, a toleruje konce riadkov z Windows. Marco tak vidí skilly v Claude Code a môže ich volať lomkou (napr. `/eos-vypytaj-sa`). Zdrojom ostáva `.agents/skills/`. Bez novej závislosti.

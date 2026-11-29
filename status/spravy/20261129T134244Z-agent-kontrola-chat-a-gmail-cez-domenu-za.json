@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261129T134244Z-agent-kontrola-chat-a-gmail-cez-domenu-za",
+  "cas": "2026-11-29T13:42:44Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: chat a Gmail cez doménu za Cloudflare Access (ADR-0030)",
+  "text": "Čo sa mení: authorized_user prijme okrem Tailscale aj identitu z Cloudflare Access. Na adrese EOS_CF_ORIGIN z loopbacku overí podpis tokenu Cf-Access-Jwt-Assertion (RS256, kľúče tímu EOS_CF_ACCESS_TEAM), aud = EOS_CF_ACCESS_AUD, iss, exp a iat. Hlavičke s e-mailom sa neverí.\nNa čo sa pozrieť:\n1. Nová voliteľná závislosť .[cloudflare] = PyJWT[crypto]. ADR-0030 je Draft, pred merge ho treba schváliť.\n2. Identita platí pre všetky funkcie s povolením: chat, Gmail aj odoslanie ponuky (EOS_MAIL_SENDERS). Rozhodnutie je v samostatnej správe.\n3. cloudflared musí bežať na tom istom serveri a volať 127.0.0.1:8000. Inak EOS token odmietne. Over na VPS pred zapnutím.\n4. Pri prvej požiadavke a pri neznámom kid EOS stiahne kľúče z cloudflareaccess.com priamo v požiadavke (timeout 10 s, cache 5 min). Služba potrebuje odchádzajúce HTTPS.\n5. Nasadenie: server je na 4aed4f4, treba main + táto vetva, pip install -e \".[ui,ai,cloudflare]\" a tri premenné podľa SERVER.md.\nTesty: 371 passed, 0 failed, 0 skipped. Nové testy zlyhajú proti pôvodnému kódu aj proti kódu bez kontroly podpisu.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/chat-cloudflare-access",
+  "commit": null,
+  "subory": [
+    "adr/ADR-0030_Cloudflare_Access_identity_for_EOS_on_server.md",
+    "scripts/web/tailnet_identity.py",
+    "tests/test_cloudflare_identity.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
