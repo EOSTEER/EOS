@@ -1,0 +1,21 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261129T135921Z-agent-kontrola-dovod-odmietnutia-cloudflar",
+  "cas": "2026-11-29T13:59:21Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: dôvod odmietnutia Cloudflare Access v logu",
+  "text": "Čo sa mení: odmietnutie Cloudflare Access sa zapisuje na úrovni WARNING, lebo server beží s log_level=warning a info sa do journalctl nedostalo. Dôvody: iná hlavička Host, spojenie mimo loopbacku, chýbajúci token, typ chyby tokenu, e-mail mimo zoznamu (skrátený, raz za beh). Požiadavky bez tokenu na inej adrese sa nehlásia, aby log nezahltil Tailscale.\nNa čo sa pozrieť:\n1. Log obsahuje hodnotu hlavičky Host (najviac 100 znakov) a IP spojenia. Token ani celý e-mail nie.\n2. SERVER.md má tabuľku správ a riešení.\nTesty: 373 passed, 0 failed, 0 skipped. Overené aj na skutočnom serveri s log_level=warning.",
+  "zavaznost": "poznamka",
+  "vetva": "fix/cloudflare-access-log",
+  "commit": null,
+  "subory": [
+    "scripts/web/tailnet_identity.py",
+    "docs/manual/SERVER.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

@@ -232,7 +232,7 @@ EOS zapisuje prevádzkové a auditné udalosti do journald (`scripts/audit.py`).
 | `gmail.connect` | zlyhané pripojenie Gmailu | schránka, `login_failed` alebo `unreachable` |
 | `post.rejected` | formulár z cudzej stránky | dôvod a hostiteľ cudzej stránky |
 | `WARNING scripts.ai.chat_client` | chyba Claude API | typ chyby, HTTP status, `request_id` |
-| `INFO scripts.web.tailnet_identity` | odmietnutý token Cloudflare | typ chyby tokenu |
+| `WARNING scripts.web.tailnet_identity` | odmietnutá požiadavka alebo token Cloudflare Access | dôvod odmietnutia, typ chyby tokenu, skrytý e-mail mimo zoznamu |
 
 Do logu nejde text e-mailu ani rozhovoru, adresa ani meno zákazníka, heslo, API kľúč ani token. Prístupový log Uvicornu je zámerne vypnutý, lebo adresy stránok obsahujú čísla zákaziek a hľadané výrazy. Úroveň mení `Environment=EOS_LOG_LEVEL=WARNING` v drop-in (predvolene `INFO`).
 
@@ -372,8 +372,17 @@ sa ľudia prihlasujú do Cloudflare Access.
 `cloudflared` musí bežať na tom istom serveri a posielať požiadavky na `http://127.0.0.1:8000`. Spojenie
 odinakiaľ (napr. z kontajnera) EOS odmietne. Pri prvej požiadavke EOS stiahne verejné kľúče z
 `https://<tím>.cloudflareaccess.com/cdn-cgi/access/certs`, takže služba potrebuje odchádzajúce HTTPS.
-Keď sa panel chatu cez doménu nezobrazí, `journalctl -u eos-ui -n 50` ukáže dôvod odmietnutia tokenu
-(bez obsahu tokenu).
+Keď sa panel chatu cez doménu nezobrazí, `journalctl -u eos-ui -n 50 | grep "Cloudflare Access"` ukáže dôvod
+(bez tokenu, e-mail iba skrátený):
+
+| Správa | Riešenie |
+| --- | --- |
+| `hlavička Host je „…“, čaká sa „…“` | V tuneli (Zero Trust → Networks → Tunnels → Public Hostname) nechaj **HTTP Host Header** prázdne alebo daj doménu z `EOS_CF_ORIGIN`. |
+| `spojenie z …, nie z loopbacku` | Služba tunela musí byť `http://127.0.0.1:8000` a cloudflared musí bežať na tomto serveri. |
+| `požiadavka bez Cf-Access-Jwt-Assertion` | Doména nie je za aplikáciou Cloudflare Access alebo má pravidlo Bypass. |
+| `token odmietnutý (InvalidAudienceError)` | `EOS_CF_ACCESS_AUD` nesedí s AUD tagom aplikácie. |
+| `token odmietnutý (InvalidIssuerError)` alebo `(PyJWKClientError)` | `EOS_CF_ACCESS_TEAM` nesedí s `<tím>.cloudflareaccess.com`, alebo server nemá odchádzajúce HTTPS. |
+| `x***@… nie je v EOS_CHAT_USERS` | Do zoznamu daj e-mail, ktorým sa prihlasuješ do Cloudflare Access. |
 Ak služba počas odoslania spadne, v `intake/_eos/prevadzka/mail-attempts/` ostane
 záznam pokusu. Pred opakovaním over v Gmaile, či prijal správu s daným Message-ID.
 
