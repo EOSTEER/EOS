@@ -1,12 +1,13 @@
 # EOS na serveri – návod
 
-EOS UI beží na serveri pod používateľom `eos` a otvoríte ho súkromne cez Tailscale ([ADR-0025](../../adr/ADR-0025_Quotes_orders_and_Gmail_in_EOS_UI_on_server.md)). Verejne na internete nie je.
+EOS UI beží na serveri pod používateľom `eos`. Otvoríte ho súkromne cez Tailscale ([ADR-0025](../../adr/ADR-0025_Quotes_orders_and_Gmail_in_EOS_UI_on_server.md)). Voliteľne aj cez doménu za Cloudflare Access ([ADR-0030](../../adr/ADR-0030_Cloudflare_Access_identity_for_EOS_on_server.md), časť „Doména za Cloudflare Access“). Bez Cloudflare Access EOS verejne na internete nie je.
 
-> **Dôležité.** Väčšina stránok EOS (zákazky, výkresy, ponuky, Gmail koncepty, nástenka) nemá vlastné prihlásenie. Kto sa dostane do vášho Tailnetu, vidí ich. Chat a odosielanie e-mailov kontrolujú identitu z Tailscale (ADR-0026). Preto platí:
+> **Dôležité.** Väčšina stránok EOS (zákazky, výkresy, ponuky, Gmail koncepty, nástenka) nemá vlastné prihlásenie. Kto sa dostane do vášho Tailnetu alebo cez pravidlo Cloudflare Access, vidí ich. Chat a odosielanie e-mailov kontrolujú identitu z Tailscale alebo z podpísaného tokenu Cloudflare (ADR-0026, ADR-0030). Preto platí:
 >
 > 1. **každý má vlastný Tailscale účet** (nie jeden spoločný),
 > 2. v Tailnete sú iba vaše zariadenia a pravidlá prístupu pustia k serveru iba port 443 (krok 4),
 > 3. na verejnej IP servera nie je otvorený žiaden TCP port, ani SSH (krok 1a).
+> 4. pri doméne za Cloudflare Access je **pravidlo Access jediná ochrana** stránok bez vlastného prihlásenia. Nastav ho podľa kontrolného zoznamu v časti „Doména za Cloudflare Access“.
 >
 > Podrobné zdôvodnenie: [`docs/handoff/2026-11-18_server-bezpecnost.md`](../handoff/2026-11-18_server-bezpecnost.md).
 
@@ -220,6 +221,45 @@ Ak si predtým používal zálohu cez `tar` do `/home/eos/zalohy`, staré nešif
 
 **Raz za mesiac skúšobná obnova** do dočasného priečinka: `restic restore latest --target /tmp/skuska-obnovy` a kontrola, že sa súbory dajú otvoriť. Potom `/tmp/skuska-obnovy` zmaž.
 
+## 9. Logy a audit (ako root)
+
+EOS zapisuje prevádzkové a auditné udalosti do journald (`scripts/audit.py`). Jeden riadok = jedna udalosť `udalosť kľúč=hodnota`:
+
+| Udalosť | Kedy | Čo obsahuje |
+| --- | --- | --- |
+| `mail.send` | odoslanie ponuky | ID ponuky, odosielateľ, Message-ID, `result=ok`, `rejected`, `unclear` alebo `not_sent` |
+| `chat.reply` | odpoveď Clauda v paneli | login, model, výsledok, trvanie v ms, počet požiadaviek a tokenov |
+| `gmail.connect` | zlyhané pripojenie Gmailu | schránka, `login_failed` alebo `unreachable` |
+| `post.rejected` | formulár z cudzej stránky | dôvod a hostiteľ cudzej stránky |
+| `WARNING scripts.ai.chat_client` | chyba Claude API | typ chyby, HTTP status, `request_id` |
+| `INFO scripts.web.tailnet_identity` | odmietnutý token Cloudflare | typ chyby tokenu |
+
+Do logu nejde text e-mailu ani rozhovoru, adresa ani meno zákazníka, heslo, API kľúč ani token. Prístupový log Uvicornu je zámerne vypnutý, lebo adresy stránok obsahujú čísla zákaziek a hľadané výrazy. Úroveň mení `Environment=EOS_LOG_LEVEL=WARNING` v drop-in (predvolene `INFO`).
+
+Obmedz veľkosť a dobu uchovania logov:
+
+```bash
+mkdir -p /etc/systemd/journald.conf.d
+cat > /etc/systemd/journald.conf.d/eos.conf <<'CONF'
+[Journal]
+Storage=persistent
+SystemMaxUse=500M
+MaxRetentionSec=90day
+CONF
+systemctl restart systemd-journald
+```
+
+Užitočné príkazy:
+
+```bash
+journalctl -u eos-ui -n 100 --no-pager                       # posledné udalosti
+journalctl -u eos-ui --since today | grep 'eos.audit: mail.send'  # dnešné odoslania
+journalctl -u eos-ui --since '7 days ago' | grep -c 'chat.reply'  # počet odpovedí chatu za týždeň
+journalctl -u eos-ui -p warning --since yesterday             # chyby a varovania
+```
+
+Raz za týždeň pozri varovania. `mail.send … result=unclear` znamená, že výsledok odoslania nie je istý: over v Gmaile priečinok Odoslané podľa Message-ID. Opakované `gmail.connect … login_failed` alebo `post.rejected` od neznámeho hostiteľa môže znamenať pokus o zneužitie.
+
 ## Riešenie problémov
 
 | Príznak | Príčina a riešenie |
@@ -227,6 +267,7 @@ Ak si predtým používal zálohu cez `tar` do `/home/eos/zalohy`, staré nešif
 | „Požiadavka z inej stránky bola odmietnutá“ | `EOS_ALLOWED_HOSTS` v službe nesedí s adresou v prehliadači. Oprav a `systemctl restart eos-ui`. |
 | Stránka sa neotvorí | `systemctl status eos-ui`, `journalctl -u eos-ui -n 50`, `tailscale serve status`. |
 | Gmail: prihlásenie zlyhalo | Heslo aplikácie (nie heslo účtu), zapnuté dvojstupňové overenie a IMAP v nastaveniach Gmailu. |
+| Chat: „Claude nevrátil odpoveď“ | `journalctl -u eos-ui -p warning -n 20` ukáže typ chyby a status: 401 zlý kľúč, 404 model nie je dostupný vo workspace, 429 limit, 529 preťaženie. Potom skúška API nižšie. |
 
 ## Odoslanie ponúk a Claude rozhovory
 
@@ -270,6 +311,21 @@ je jediná poistka proti nečakanému účtu. Vyber model dostupný v tomto work
 z `EOS_CLAUDE_MODEL`. Pri podozrení na únik kľúč v Console zmaž, vytvor nový, zopakuj
 `systemd-creds encrypt` a `systemctl restart eos-ui`.
 
+**Skúška skutočného API** pred ostrou prevádzkou a po zmene kľúča alebo modelu. Príkaz pošle iba pevný
+skúšobný text (a pri `--ceny` fiktívny príklad), nikdy údaje zákaziek, a kľúč nevypíše. Na serveri ho
+spusti s rovnakým zašifrovaným kľúčom ako službu (model doplň rovnaký ako v drop-in):
+
+```bash
+systemd-run --pipe --wait --quiet -p User=eos -p WorkingDirectory=/home/eos/eos \
+  -p LoadCredentialEncrypted=anthropic_key -p Environment=EOS_CLAUDE_MODEL=MODEL_Z_CLAUDE_CONSOLE \
+  /home/eos/eos/.venv/bin/python -m scripts.ai.overenie_api --nastroje --ceny
+```
+
+Lokálne stačí `ANTHROPIC_API_KEY` a `EOS_CLAUDE_MODEL` v prostredí a `python -m scripts.ai.overenie_api`.
+Výsledok `všetko prešlo` a návratový kód 0 znamenajú, že kľúč, model, nástroje EOS aj hľadanie cien
+fungujú. Pri zlyhaní riadok `WARNING` ukáže typ chyby, status a `request_id`. Skúška stojí niekoľko
+centov (pri `--ceny` jedno webové hľadanie).
+
 **Heslo aplikácie Gmailu** (`/home/eos/.config/eos/`) dáva plný prístup k schránke vrátane odosielania.
 Je to najcitlivejší údaj na serveri. Leží na disku v čitateľnej podobe s právami 0600. Chráni ho
 iba samostatný používateľ `eos`, sandbox služby a SSH iba cez Tailscale. Pri podozrení na prevzatie servera
@@ -302,6 +358,16 @@ sa ľudia prihlasujú do Cloudflare Access.
    ```
 
 4. `sudo systemctl daemon-reload && sudo systemctl restart eos-ui`.
+
+**Kontrolný zoznam pravidla Access** (Zero Trust → Access → Applications → EOS). Pravidlo pustí ľudí ku všetkým stránkam EOS, nielen k chatu:
+
+- aplikácia pokrýva celú doménu EOS (cesta prázdna alebo `/*`), nie iba časť,
+- jediné pravidlo je **Allow** so zoznamom konkrétnych e-mailov (`Emails`), nie `Everyone`, celá doména e-mailu ani `Bypass`,
+- prihlásenie cez jednorazový kód alebo Google, dĺžka relácie najviac 24 hodín,
+- žiadne servisné tokeny (`Service Auth`), kým ich nič nepotrebuje,
+- tunel `cloudflared` smeruje iba na `http://127.0.0.1:8000` a v DNS nie je iný záznam na verejnú IP servera.
+
+**Skúška:** v anonymnom okne prehliadača sa doména zastaví na prihlásení Cloudflare. Po prihlásení e-mailom mimo zoznamu Cloudflare prístup odmietne. Povolený e-mail EOS otvorí a chat sa zobrazí, ak je e-mail aj v `EOS_CHAT_USERS`.
 
 `cloudflared` musí bežať na tom istom serveri a posielať požiadavky na `http://127.0.0.1:8000`. Spojenie
 odinakiaľ (napr. z kontajnera) EOS odmietne. Pri prvej požiadavke EOS stiahne verejné kľúče z

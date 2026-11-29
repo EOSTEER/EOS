@@ -13,6 +13,7 @@ from fastapi import Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, StreamingResponse
 
 from scripts.ai import chat_client
+from scripts.audit import audit
 from scripts.ai.context import Turn, prepare_context
 
 from .tailnet_identity import authorized_user
@@ -79,6 +80,11 @@ def register(app, templates, root: Path, board, tools=None):
         if not identity:
             raise HTTPException(403, "Chat je dostupný iba povoleným používateľom.")
         return root / hashlib.sha256(identity.encode()).hexdigest()
+
+    def log_reply(request, mode, model, started, usage, result):
+        """Auditný záznam odpovede: kto, výsledok, trvanie a tokeny. Bez textu rozhovoru."""
+        audit("chat.reply", user=authorized_user(request, "EOS_CHAT_USERS") or "-", mode=mode, model=model,
+              result=result, ms=int((time.monotonic() - started) * 1000), **usage)
 
     def load(folder, chat_id):
         try:
@@ -169,12 +175,16 @@ def register(app, templates, root: Path, board, tools=None):
     @app.post("/chat")
     def chat_send(request: Request, session: str = Form(""), prompt: str = Form(...)):
         with prepare(request, session, prompt) as (key, model, messages, finish):
+            started, usage = time.monotonic(), chat_client.new_usage()
             try:
-                answer, supplier, sources = chat_client.reply(key, model, messages, tools)
+                answer, supplier, sources = chat_client.reply(key, model, messages, tools, usage=usage)
             except ImportError:
+                log_reply(request, "form", model, started, usage, "missing_dependency")
                 raise HTTPException(503, "Chýba voliteľná závislosť EOS pre Claude API.") from None
             except chat_client.ChatError:
+                log_reply(request, "form", model, started, usage, "api_error")
                 return RedirectResponse("/chat?error=api" + (f"&session={UUID(session).hex}" if session else ""), 303)
+            log_reply(request, "form", model, started, usage, "ok")
             return RedirectResponse(finish(answer, supplier, sources), 303)
 
     @app.post("/chat/stream")
@@ -185,18 +195,21 @@ def register(app, templates, root: Path, board, tools=None):
             return json.dumps({"type": kind, "text": text}, ensure_ascii=False) + "\n"
 
         async def generate():
+            started, usage, model = time.monotonic(), chat_client.new_usage(), ""
             try:
                 with prepare(request, session, prompt) as (key, model, messages, finish):
-                    async with aclosing(chat_client.stream_reply(key, model, messages, tools)) as stream:
+                    async with aclosing(chat_client.stream_reply(key, model, messages, tools, usage=usage)) as stream:
                         async for update in stream:
                             if isinstance(update, str):
                                 yield event("delta", update)
                             else:
                                 location = finish(*update)
+                    log_reply(request, "stream", model, started, usage, "ok")
                     yield event("done", location)
             except HTTPException as exc:
                 yield event("error", exc.detail)
-            except (ImportError, OSError, chat_client.ChatError):
+            except (ImportError, OSError, chat_client.ChatError) as exc:
+                log_reply(request, "stream", model, started, usage, type(exc).__name__)
                 yield event("error", "Claude nevrátil odpoveď. Správu môžeš skúsiť znova.")
 
         return StreamingResponse(generate(), media_type="application/x-ndjson",

@@ -19,6 +19,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from scripts import gmail as G
 from scripts import prevadzka as P
+from scripts.audit import audit
 
 from .tailnet_identity import authorized_user
 
@@ -298,13 +299,17 @@ def register(app: FastAPI, sablony, store: P.Prevadzka, gmail_provider, gmail_sa
             except FileExistsError:
                 raise HTTPException(409, "Odoslanie tejto ponuky už bolo spustené.") from None
 
+        sent = {"quote": id_, "sender": send_allowed(request), "message_id": str(message["Message-ID"])}
         try:
             gmail.send_quote(message, record_attempt)
         except G.GmailRejected:
             marker.unlink(missing_ok=True)
+            audit("mail.send", **sent, result="rejected")
             raise HTTPException(502, "Gmail správu odmietol. Ponuka nebola odoslaná.") from None
         except G.GmailError as error:
+            audit("mail.send", **sent, result="unclear" if marker.exists() else "not_sent")
             raise HTTPException(502, str(error)) from None
+        audit("mail.send", **sent, result="ok")
 
         quote = get_or_404("ponuky", id_)
         if quote["status"] in {"draft", "gmail_draft"}:

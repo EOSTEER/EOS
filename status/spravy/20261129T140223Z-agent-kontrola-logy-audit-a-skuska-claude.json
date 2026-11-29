@@ -1,0 +1,23 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261129T140223Z-agent-kontrola-logy-audit-a-skuska-claude",
+  "cas": "2026-11-29T14:02:23Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: logy, audit a skúška Claude API pred prevádzkou",
+  "text": "Čo sa mení: auditný log do journald (odoslanie ponuky, odpoveď chatu s tokenmi, chyba Claude API so statusom, zlyhaný Gmail, cudzí Origin), hľadanie cien číta kľúč zo systemd credential ako chat, nový príkaz python -m scripts.ai.overenie_api a v SERVER.md kontrolný zoznam Cloudflare Access, krok 9 Logy a audit a skúška API na serveri.\nNa čo sa pozrieť:\n1. Log obsahuje login zamestnanca a adresu jeho schránky (nie zákazníka). Uchovanie 90 dní a 500 MB v journald. Je to v poriadku?\n2. Skúška so skutočným API zatiaľ neprebehla. Spusti ju so svojím kľúčom lokálne a potom na serveri (SERVER.md, časť Skúška skutočného API).\n3. Bez ADR: ide o prevádzkový log bez novej závislosti a bez zmeny architektúry. Ak chceš logovanie ako pravidlo, navrhnem ADR.\n4. Predvolený model chatu sa nemení: EOS_CLAUDE_MODEL ostáva povinný, aby sa použil model dostupný vo workspace.\nTesty: 382 passed, 0 failed, 0 skipped (Python 3.12.16, jsonschema 4.26.0). 8 skúšok citlivosti zlyhá so zámerne pokazeným kódom.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/pripravenost-prevadzky",
+  "commit": null,
+  "subory": [
+    "scripts/audit.py",
+    "scripts/ai/overenie_api.py",
+    "docs/manual/SERVER.md",
+    "tests/test_audit_log.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
