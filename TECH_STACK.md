@@ -25,6 +25,8 @@ Jedno miesto, kde človek aj AI agent zistí, **na čom sa EOS programuje, čo j
 >
 > **Návrh – identita cez Cloudflare Access (ADR-0030, Draft):** `scripts/web/tailnet_identity.py` overí podpis tokenu Cloudflare Access cez voliteľnú závislosť `.[cloudflare]` (`PyJWT[crypto]`). Bez nej funguje iba identita z Tailscale.
 
+> **Návrh – logy na serveri (ADR-0031, Draft):** Grafana OSS, Loki a Grafana Alloy ako služby systemd z `apt.grafana.com` na serveri EOS, iba cez Tailscale. Nie sú to závislosti Pythonu ani súčasť kódu EOS. Pred schválením ADR sa neinštalujú.
+
 Etapu mení Software Architect (IT strana) po dohode s Chief Engineering Knowledge Architect. Agent nesmie použiť technológiu z neskoršej etapy ani „na skúšku“.
 
 ## 3. Cieľová architektúra po etapách (ADR-0018)
@@ -124,3 +126,4 @@ py -m venv .venv
 | 2026-11-04 | 0.2 | 0 | Software Architect + Claude | Cieľová architektúra po etapách A–E podľa ADR-0018 (Accepted) |
 | 2026-11-18 | 0.2 | 1 | Software Architect + Claude | Výnimka ADR-0024: voliteľná závislosť `.[ai]` (anthropic) iba pre vyhľadanie cien |
 | 2026-11-29 | 0.2 | 2 | Claude (návrh) | ADR-0030 Draft: voliteľná závislosť `.[cloudflare]` (PyJWT[crypto]) pre identitu z Cloudflare Access |
+| 2026-11-29 | 0.2 | 3 | Claude (návrh) | ADR-0031 Draft: Grafana, Loki a Alloy na serveri pre logy a audit, iba cez Tailscale |
