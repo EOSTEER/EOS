@@ -46,6 +46,7 @@ class CloudflareAccessIdentityTests(unittest.TestCase):
             "EOS_CHAT_USERS": OWNER, "ANTHROPIC_API_KEY": "fake-key", "EOS_CLAUDE_MODEL": "fake-model",
         }))
         self.enterContext(patch.dict(tailnet_identity._clients, clear=True))
+        self.enterContext(patch.object(tailnet_identity, "_reported", set()))
         self.enterContext(patch.object(jwt.PyJWKClient, "fetch_data", return_value=self.jwks))
         self.app = create_app(ROOT, base / "intake", base / "spravy")
 
@@ -93,6 +94,30 @@ class CloudflareAccessIdentityTests(unittest.TestCase):
             self.assertEqual(self.chat(headers, client=("203.0.113.5", 50000)).status_code, 403)
         with self.subTest("iná adresa"):
             self.assertEqual(self.chat(headers, base_url="https://ina-domena.example.org").status_code, 403)
+
+    def test_rejection_reason_is_logged_without_token_or_full_email(self):
+        """Server beží s log_level=warning, dôvod odmietnutia musí byť na úrovni WARNING (SERVER.md)."""
+        token = self.token(email="iny@example.org")
+        cases = {
+            "iná hlavička Host": (dict(headers={"cf-access-jwt-assertion": self.token()},
+                                       base_url="https://localhost:8000"), "hlavička Host"),
+            "mimo loopbacku": (dict(headers={"cf-access-jwt-assertion": self.token()},
+                                    client=("203.0.113.5", 50000)), "nie z loopbacku"),
+            "bez tokenu": (dict(headers={}), "bez Cf-Access-Jwt-Assertion"),
+            "zlý podpis": (dict(headers={"cf-access-jwt-assertion": self.token(key=self.other_key)}), "InvalidSignatureError"),
+            "e-mail mimo zoznamu": (dict(headers={"cf-access-jwt-assertion": token}), "i***@example.org nie je v EOS_CHAT_USERS"),
+        }
+        for name, (request, reason) in cases.items():
+            with self.subTest(name), self.assertLogs(tailnet_identity.log, "WARNING") as logs:
+                self.assertEqual(self.chat(**request).status_code, 403)
+            text = "\n".join(logs.output)
+            self.assertIn(reason, text)
+            self.assertNotIn(token, text)
+            self.assertNotIn("iny@example.org", text)
+
+    def test_requests_without_cloudflare_token_on_other_host_are_not_logged(self):
+        with self.assertNoLogs(tailnet_identity.log, "WARNING"):
+            self.assertEqual(self.chat({}, base_url="https://eos.fiktivna-siet.ts.net").status_code, 403)
 
     def test_cloudflare_path_is_off_without_complete_settings(self):
         headers = {"cf-access-jwt-assertion": self.token()}

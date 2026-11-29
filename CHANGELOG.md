@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Oprava: dôvod odmietnutia Cloudflare Access v logu servera - 2026-11-29
+
+Server spúšťa Uvicorn s `log_level="warning"`, takže odmietnutý token zapísaný na úrovni `info` sa do `journalctl` nedostal a návod v `SERVER.md` to tvrdil nepravdivo. `scripts/web/tailnet_identity.py` teraz zapíše dôvod na úrovni WARNING: iná hlavička `Host`, spojenie mimo loopbacku, chýbajúci token, typ chyby tokenu, e-mail mimo zoznamu (skrátený, raz za beh). Požiadavky bez tokenu Cloudflare na inej adrese (Tailscale, lokálne) sa nehlásia. `SERVER.md` má tabuľku správ a riešení. Dva nové testy v `tests/test_cloudflare_identity.py`, overené aj na skutočnom serveri s `log_level=warning`. Bez novej závislosti.
+
 ## Chat a Gmail aj cez doménu za Cloudflare Access (ADR-0030 Draft) - 2026-11-29
 
 `scripts/web/tailnet_identity.py` prijme okrem Tailscale aj identitu z Cloudflare Access. Na adrese `EOS_CF_ORIGIN` z loopbacku overí podpis tokenu `Cf-Access-Jwt-Assertion` kľúčmi tímu `EOS_CF_ACCESS_TEAM` (RS256), `aud` = `EOS_CF_ACCESS_AUD`, vydavateľa a platnosť. E-mail z tokenu prejde rovnakými zoznamami (`EOS_CHAT_USERS`, `EOS_GMAIL_USERS`, `EOS_MAIL_SENDERS`). Hlavičke `Cf-Access-Authenticated-User-Email` sa neverí. Bez nastavenia alebo bez závislosti ostáva iba Tailscale. Nová voliteľná závislosť `.[cloudflare]` (`PyJWT[crypto]`), zápis v `TECH_STACK.md`, návod v `docs/manual/SERVER.md`. `scripts/web/app.py` povolí `Origin` z `EOS_CF_ORIGIN`. Nové `tests/test_cloudflare_identity.py` (5 metód, 15 prípadov), overené aj proti pôvodnému kódu a kódu bez kontroly podpisu.
