@@ -21,6 +21,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from scripts.audit import audit
 from scripts.calc import import_sablona as I
@@ -32,7 +33,7 @@ from scripts.status import spravy as S
 from scripts.export_viewer import AREAS, TRANSLATIONS, load_schemas, load_translations
 
 from . import claude_chat, prevadzka_ui
-from .sklad import KATEGORIE, Sklad
+from .sklad import JOB_RE as JOB_REF_RE, KATEGORIE, Sklad
 from .tailnet_identity import authorized_user
 
 # Polia, ktoré sa dajú v UI prepísať číslom (časť → kľúče).
@@ -100,6 +101,7 @@ def zmena(v) -> str:
 
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1", "testserver"}
+MAX_IMPORT_FILES = 300  # najviac súborov naraz pri presune zákaziek na stránku Zákazky
 
 
 def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | None = None,
@@ -135,6 +137,9 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
     sablony.env.filters["zmena"] = zmena
     sablony.env.globals.update(LUDIA=S.LUDIA, PRE=S.PRE, TYPY=S.TYPY, ZAVAZNOST=S.ZAVAZNOST,
                                PRIECINKY=PRIECINKY, POLOZKY_PONUKY=POLOZKY_PONUKY)
+    # Verzia statických súborov v odkazoch (?v=…): po aktualizácii EOS prehliadač nenačíta starý CSS/JS z cache.
+    sablony.env.globals["static_v"] = hashlib.sha256(b"".join(
+        p.read_bytes() for p in sorted((TU / "static").glob("*")) if p.is_file())).hexdigest()[:10]
     sablony.env.globals["otvorene_spravy"] = lambda: sum(1 for x in nastenka.vsetky()
                                                          if x["stav"] == "otvorene" and not x.get("odpovedNa"))
     TRANSLATIONS.update(load_translations(root / "scripts" / "viewer_sk.json"))
@@ -196,7 +201,7 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
         return sablony.TemplateResponse(request, "_kalkulacia.html", kontext_kalkulacie(job_ref, k, chyba))
 
     @app.get("/", response_class=HTMLResponse)
-    def zakazky(request: Request):
+    def zakazky(request: Request, importovane: str = "", preskocene: str = ""):
         zoznam = sklad.zakazky()
         for z in zoznam:
             k = sklad.nacitaj_kalkulaciu(z["jobRef"])
@@ -207,7 +212,56 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
                 z["ponuka"] = ref
                 z["sedi"] = ref is None or abs(v["spolu"] - ref) < 0.015
                 z["mnozstvo"] = k["mnozstvo"]
-        return sablony.TemplateResponse(request, "zakazky.html", {"zakazky": zoznam, "intake": sklad.intake})
+        nove = [ref for ref in importovane.split(",") if JOB_REF_RE.fullmatch(ref)]
+        return sablony.TemplateResponse(request, "zakazky.html", {
+            "zakazky": zoznam, "intake": sklad.intake, "importovane": nove, "preskocene": preskocene[:2000],
+            "nazvy": sorted({(z.get("nazov") or "").strip().casefold() for z in zoznam} - {""}),
+        })
+
+    @app.post("/zakazky/import")
+    async def import_zakaziek(request: Request):
+        """Viac zákaziek naraz z presunutých priečinkov a súborov (drag & drop na stránke Zákazky).
+
+        Formulár posiela pre každý súbor tri polia v rovnakom poradí: `nazov` (názov zákazky,
+        teda skupina), `priecinok` (druh podkladu) a `subory`. Každý odlišný názov je nová zákazka.
+        """
+        async with request.form(max_files=MAX_IMPORT_FILES, max_fields=3 * MAX_IMPORT_FILES + 10) as form:
+            return await _import_zakaziek(form)
+
+    async def _import_zakaziek(form):
+        kto = str(form.get("kto", "")).strip()
+        nazvy = [str(n).strip()[:300] for n in form.getlist("nazov")]
+        priecinky = [str(p) for p in form.getlist("priecinok")]
+        subory = [f for f in form.getlist("subory") if isinstance(f, StarletteUploadFile)]
+        if not subory or not (len(nazvy) == len(priecinky) == len(subory)):
+            raise HTTPException(422, "Pretiahni aspoň jeden súbor.")
+        if any(not n for n in nazvy):
+            raise HTTPException(422, "Každá zákazka musí mať názov.")
+        if any(p not in KATEGORIE for p in priecinky):
+            raise HTTPException(422, "Neznámy druh podkladu.")
+        skupiny: dict[str, list] = {}
+        for nazov, priecinok, subor in zip(nazvy, priecinky, subory):
+            skupiny.setdefault(nazov, []).append((priecinok, subor))
+        vytvorene, preskocene = [], []
+        for nazov, polozky in skupiny.items():
+            try:
+                with intake_lock:
+                    job_ref = sklad.nova_zakazka(nazov, kto)
+            except ValueError as error:
+                raise HTTPException(422, str(error)) from None
+            vytvorene.append(job_ref)
+            for priecinok, subor in polozky:
+                meno = Path((subor.filename or "").replace("\\", "/")).name
+                if not meno or meno.startswith("."):
+                    continue  # .DS_Store a skryté súbory z priečinka
+                try:
+                    sklad.uloz_podklad(job_ref, priecinok, meno, await subor.read())
+                except ValueError:
+                    preskocene.append(f"{job_ref}/{meno}")
+        ciel = {"importovane": ",".join(vytvorene)}
+        if preskocene:
+            ciel["preskocene"] = ", ".join(preskocene)
+        return RedirectResponse("/?" + urlencode(ciel), status_code=303)
 
     @app.get("/zakazka/{job_ref}", response_class=HTMLResponse)
     def zakazka(request: Request, job_ref: str, preskocene: str = ""):

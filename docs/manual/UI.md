@@ -47,6 +47,15 @@ Otvor **http://127.0.0.1:8000**. Ukončíš ju klávesmi Ctrl+C v termináli.
 
 Ďalšie podklady pridáš v detaile zákazky (Pridať podklady). Excelovú kalkuláciu daj do „Ponuka / kalkulácia“.
 
+### Viac zákaziek naraz (drag & drop)
+
+1. Na stránke **Zákazky** pretiahni priečinky so zákazkami do rámčeka „Pretiahni sem priečinky alebo súbory zákaziek“ (alebo klikni na **Vybrať priečinok** / **Vybrať súbory**).
+2. **Každý priečinok je jedna zákazka**, názov priečinka je jej názov. Voľné súbory (mimo priečinka) budú jedna nová zákazka. Skryté súbory (`.DS_Store`, `~$…`) sa vynechajú.
+3. Pod rámčekom sa ukáže náhľad. Ak má priečinok podpriečinky s menom druhu (`vykresy`, `ponuka`, `dopyt`…), súbory dostanú ten druh, ostatné „Výkresy“. Druh zmeníš pri každom súbore alebo naraz cez **Nastaviť druh všetkým**. Názov zákazky prepíšeš priamo v poli. Ak už zákazka s rovnakým názvom existuje, EOS na to upozorní.
+4. Vyber, kto zakladá, a klikni na **Založiť zákazky**. Pred týmto kliknutím sa nič neuloží. Najviac 300 súborov naraz.
+
+Do formulára **Nová zákazka** aj **Pridať podklady** v detaile zákazky môžeš súbory tiež pretiahnuť myšou.
+
 ### Náhľad podkladov
 
 V detaile zákazky klikni na podklad vľavo. PDF a obrázky sa zobrazia vpravo v paneli **Náhľad**. Iné súbory (Excel, 3D model) otvor v ich programe.

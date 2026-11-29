@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Zákazky: drag & drop priečinkov a súborov - 2026-11-29
+
+Na stránke Zákazky je rámček na pretiahnutie priečinkov a súborov (aj tlačidlá Vybrať priečinok / súbory). Každý priečinok je jedna nová zákazka s jeho názvom, voľné súbory jedna zákazka. Pred uložením je náhľad: názov zákazky, druh podkladu pri každom súbore (z podpriečinka s menom druhu, inak Výkresy) a upozornenie na existujúci názov. Nový `POST /zakazky/import` (najviac 300 súborov) založí zákazky cez existujúce `Sklad.nova_zakazka` a `uloz_podklad`, takže platia rovnaké pravidlá pre mená súborov a manifest. Skryté súbory (`.DS_Store`, `~$…`) sa vynechajú. Pretiahnuť súbory sa dá aj do formulárov Nová zákazka a Pridať podklady. Nový `scripts/web/static/zakazky-import.js` bez knižníc, návod v `docs/manual/UI.md`. Dva nové testy v `tests/test_web_ui.py`. Bez novej závislosti. Nahrávanie reálnych zákaziek na server čaká na rozhodnutie Marca o údajoch zákazníkov na serveri.
+
 ## Návrh ADR-0031: Grafana a Loki na serveri pre logy (Draft) - 2026-11-29
 
 [ADR-0031](adr/ADR-0031_Self_hosted_Grafana_and_Loki_for_EOS_logs.md) navrhuje prehľad a upozornenia nad auditným logom: Grafana Alloy číta journald služby `eos-ui`, Loki ukladá 90 dní na lokálnom disku, Grafana OSS je iba na `127.0.0.1` a v Tailnete cez `tailscale serve` na porte 8443, nikdy cez Cloudflare. Inštalácia z `apt.grafana.com` ako služby systemd bez Dockeru, limity pamäte, konfigurácia bez tajomstiev v budúcom `ops/monitoring/`. Otvorené: kam pôjdu upozornenia. Zápis v `TECH_STACK.md` ako návrh. Iba dokumenty: kód, testy a závislosti bez zmien.
