@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261129T144131Z-agent-kontrola-bez-nalezov-dotaznik-pre-ma",
+  "cas": "2026-11-29T14:41:31Z",
+  "autor": "agent",
+  "pre": "oba",
+  "typ": "info",
+  "stav": "otvorene",
+  "tema": "Kontrola bez nálezov: dotazník pre Marca, postup s Claudom",
+  "text": "Čo sa mení: dotazník má novú časť „Čo od teba očakávame“ (Marco ho prejde spolu s Claudom, po jednej otázke) a pokyny pre Clauda. Pribudlo upozornenie, aby sa mená zákazníkov, ceny ani obsah zákaziek nepísali do súboru ani nehovorili Claudovi.\nIba dokumentácia, bez zmeny kódu a schém.\nTesty: 371 passed, 0 failed, 0 skipped.",
+  "zavaznost": "poznamka",
+  "vetva": "docs/dotaznik-udaje-pre-prevadzku",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-11-29_udaje-pre-prevadzku_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
