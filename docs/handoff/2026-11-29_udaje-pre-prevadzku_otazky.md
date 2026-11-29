@@ -10,9 +10,34 @@ EOS sa chystá na server, kde ho otvoríte cez Tailscale alebo cez firemnú dom�
 
 Otázky sú zoradené od najdôležitejšej. Prvé dve rozhodujú o spustení, ostatné o tom, čo pribudne neskôr.
 
-## Ako odpovedať
+## Čo od teba očakávame
 
-Stačí napísať odpoveď pod otázku (riadok `>`), alebo ju povedať agentovi. „Neviem“ alebo „nie som si istý“ je v poriadku, napíš to radšej, než otázku preskočiť.
+Prejdi otázky spolu s Claudom. Nemusíš ich vypĺňať sám a nemusíš rozumieť každému technickému slovu (Tailscale, Cloudflare, manifest), Claude ti ich vysvetlí.
+
+1. Otvor Claude Code v priečinku EOS, ako pri bežnej práci, a napíš:
+
+   ```text
+   Prejdime spolu dotazník docs/handoff/2026-11-29_udaje-pre-prevadzku_otazky.md. Pýtaj sa ma po jednej otázke.
+   ```
+
+2. Claude ti každú otázku vysvetlí vlastnými slovami a povie, čo ktorá možnosť znamená pre dielňu a pre zákazníkov. **Rozhoduješ ty**, Claude za teba nevyberá.
+3. Keď odpovieš, Claude ti odpoveď zopakuje a až po tvojom „áno“ ju zapíše pod otázku (riadok `>`).
+4. „Neviem“ alebo „nie som si istý“ je v poriadku. Povedz to radšej, než otázku preskočiť. Claude zapíše aj to, čo ťa pri otázke trápi.
+5. Na konci Claude súbor uloží a dá vedieť Robinovi na nástenke. Ďalej to spracuje Robino.
+
+Stačia odpovede aspoň na otázky 1 a 2, tie rozhodujú o spustení. Ostatné môžu prísť neskôr.
+
+**Mená zákazníkov, ceny ani obsah zákaziek do odpovedí nepíš a nehovor ich Claudovi.** Súbor ide do gitu a text, ktorý Claude číta, odchádza k Anthropicu. Ak sa odpoveď týka konkrétneho zákazníka (otázky 2, 6 a „Ešte niečo?“), stačí napísať napríklad „áno, sú dvaja takí, mená poviem Robinovi“ a mená mu povedz osobne.
+
+Ak sa ti s Claudom nechce, môžeš odpovede napísať aj priamo pod otázky v súbore.
+
+### Pokyny pre Clauda
+
+- Pýtaj sa po jednej otázke, v poradí 1 až 9 a nakoniec „Ešte niečo?“. Pri každej vysvetli pojmy jednou vetou a dôsledky možností pre dielňu, bez programátorského žargónu (pri nepochopení `eos-vysvetli-inak`).
+- Nevyberaj za Marca a neodporúčaj možnosť. Ak sa opýta „čo by si dal ty“, povedz dôsledky a že rozhoduje on, prípadne Robino pri technike.
+- Odpoveď zapíš pod `>` jeho slovami, krátko; pred zápisom mu ju zopakuj. „Neviem“ zapíš ako „neviem“ aj s dôvodom.
+- Ak spomenie meno zákazníka, cenu alebo údaj zo zákazky, nezapisuj ho. Zapíš iba „konkrétni zákazníci: povie Robinovi“. Neotváraj nič z `intake/` (ADR-0019).
+- Na konci ukáž Marcovi vyplnené odpovede, po súhlase ulož cez `eos-git-publish` a pošli správu na nástenku pre Robina (`python -m scripts.status nova --autor agent --pre robino --typ info ...`), že dotazník je vyplnený. Žiadne rozhodnutia z odpovedí neimplementuj, to je ďalší krok s Robinom.
 
 ## Údaje na serveri
 
