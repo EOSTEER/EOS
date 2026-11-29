@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}EOS{% endblock %} · EOS</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/static/eos.css">
+<link rel="stylesheet" href="/static/eos.css?v={{ static_v }}">
 <script src="/static/htmx-1.9.12.min.js" defer></script>
-<script src="/static/quote-chat.js" defer></script>
+<script src="/static/quote-chat.js?v={{ static_v }}" defer></script>
+<script src="/static/zakazky-import.js?v={{ static_v }}" defer></script>
 </head>
 {% set chat_available = eos_chat_available(request) %}
 <body{% if chat_available %} class="eos-with-chat"{% endif %}>

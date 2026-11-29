@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261129T145219Z-agent-kontrola-drag-drop-zakaziek-na-stran",
+  "cas": "2026-11-29T14:52:19Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: drag & drop zákaziek na stránke Zákazky",
+  "text": "Čo sa mení: na stránke Zákazky sa dajú pretiahnuť priečinky a súbory. Každý priečinok je nová zákazka, pred uložením je náhľad s názvom a druhom podkladu pri každom súbore. Nový POST /zakazky/import (najviac 300 súborov) používa existujúce Sklad.nova_zakazka a uloz_podklad. Pretiahnuť súbory sa dá aj do formulárov Nová zákazka a Pridať podklady.\nNa čo sa pozrieť:\n1. Druh podkladu sa odvodí iba z mena podpriečinka (vykresy, ponuka, dopyt…), inak Výkresy. Podľa prípony sa nič neháda.\n2. Ak zlyhá založenie niektorej zákazky (napr. chýba „kto“), predchádzajúce zákazky z toho istého importu už ostanú založené. Vstup sa preto overuje celý pred založením prvej.\n3. Odkazy na CSS a JS majú ?v=<hash obsahu>, aby po aktualizácii prehliadač nečítal starý súbor z cache. Pri lokálnom overení sa to stalo.\n4. Nahrávanie reálnych zákaziek na server čaká na rozhodnutie Marca o údajoch zákazníkov na serveri (otvorená správa na nástenke).\nTesty: 389 passed, 0 failed, 0 skipped. Overené v prehliadači na kópii intake: dve zákazky z dvoch priečinkov, zmena druhu, vynechaný .DS_Store, pretiahnutie do Pridať podklady.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/zakazky-drag-drop",
+  "commit": null,
+  "subory": [
+    "scripts/web/app.py",
+    "scripts/web/static/zakazky-import.js",
+    "docs/manual/UI.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

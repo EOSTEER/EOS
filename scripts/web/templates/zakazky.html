@@ -10,6 +10,32 @@
   </div>
   <a class="btn primary" href="/nova">+ Nová zákazka</a>
 </div>
+{% if importovane %}<p class="ok-msg" role="status">Založené zákazky: {% for ref in importovane %}<a class="mono" href="/zakazka/{{ ref }}">{{ ref }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% if preskocene %}<div class="err" role="alert">Tieto súbory sa neuložili (nepovolený názov): {{ preskocene }}</div>{% endif %}
+<section class="panel dropzone" id="import-zakaziek" aria-labelledby="h-import"
+         data-nazvy="{{ nazvy|tojson|forceescape }}" data-priecinky="{{ PRIECINKY|tojson|forceescape }}">
+  <div class="dropzone-intro">
+    <h2 id="h-import">Pretiahni sem priečinky alebo súbory zákaziek</h2>
+    <p class="muted small">Každý priečinok bude jedna zákazka s jeho názvom. Voľné súbory budú jedna nová zákazka. Pred uložením všetko skontroluješ, nič sa neuloží samo.</p>
+    <p class="dropzone-pick">
+      <label class="btn">Vybrať priečinok<input type="file" webkitdirectory multiple hidden data-import-folder></label>
+      <label class="btn">Vybrať súbory<input type="file" multiple hidden data-import-files></label>
+    </p>
+  </div>
+  <form class="form dropzone-preview" method="post" action="/zakazky/import" hidden>
+    <div data-import-groups></div>
+    <div class="dropzone-actions">
+      <label for="import-kto">Kto zakladá</label>
+      <select id="import-kto" name="kto">
+        <option value="Marco">Marco</option>
+        <option value="Robino">Robino</option>
+      </select>
+      <button type="button" data-import-cancel>Zrušiť</button>
+      <button type="submit" class="primary" data-import-submit>Založiť zákazky</button>
+    </div>
+    <p class="err" role="alert" data-import-error hidden></p>
+  </form>
+</section>
 {% if zakazky %}
 <div class="panel tbl">
 <table>

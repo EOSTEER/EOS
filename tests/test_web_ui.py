@@ -111,6 +111,49 @@ class WebUiTests(unittest.TestCase):
         self.assertEqual(self.client.post("/nova", data={"nazov": " ", "kto": "Marco"}).status_code, 422)
         self.assertEqual(job_intake.cmd_check(self.intake / ref)[0], [])
 
+    def test_bulk_import_creates_one_job_per_folder_with_chosen_categories(self):
+        """Drag & drop na stránke Zákazky: každý odlišný názov je nová zákazka, súbory podľa zvoleného druhu."""
+        self.assertIn('id="import-zakaziek"', self.client.get("/").text)
+        rows = [("Fiktívny valec A", "ponuka", ("kalkulácia.xls", b"xls")),
+                ("Fiktívny valec A", "vykresy", ("výkres.pdf", b"%PDF-1.4")),
+                ("Fiktívny držiak B", "dopyt", ("zadanie.docx", b"docx")),
+                ("Fiktívny držiak B", "dopyt", (".DS_Store", b"x")),
+                ("Fiktívny držiak B", "ine", ("../manifest.json", b"{}"))]
+        r = self.client.post("/zakazky/import",
+                             data={"kto": "Marco", "nazov": [n for n, _, _ in rows], "priecinok": [p for _, p, _ in rows]},
+                             files=[("subory", (name, body, "application/octet-stream")) for _, _, (name, body) in rows],
+                             follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        params = dict(p.split("=", 1) for p in r.headers["location"].split("?", 1)[1].split("&"))
+        refs = params["importovane"].replace("%2C", ",").split(",")
+        self.assertEqual(len(refs), 2)
+        self.assertNotIn("JOB-2026-9001", refs)
+        manifests = [json.loads((self.intake / ref / "manifest.json").read_text(encoding="utf-8")) for ref in refs]
+        self.assertEqual([m["title"] for m in manifests], ["Fiktívny valec A", "Fiktívny držiak B"])
+        self.assertEqual(sorted(f["path"] for f in manifests[0]["files"]), ["ponuka/kalkulácia.xls", "vykresy/výkres.pdf"])
+        self.assertEqual([f["path"] for f in manifests[1]["files"]], ["dopyt/zadanie.docx"])  # .DS_Store vynechaný
+        self.assertIn("manifest.json", params.get("preskocene", "").replace("%2F", "/"))
+        page = self.client.get(r.headers["location"]).text
+        self.assertIn("Založené zákazky", page)
+        for ref in refs:
+            self.assertIn(f'href="/zakazka/{ref}"', page)
+            self.assertEqual(job_intake.cmd_check(self.intake / ref)[0], [])
+
+    def test_bulk_import_rejects_incomplete_or_unknown_input_without_creating_jobs(self):
+        before = sorted(p.name for p in self.intake.glob("JOB-*"))
+        file = [("subory", ("a.pdf", b"%PDF", "application/pdf"))]
+        cases = {
+            "neznámy druh": ({"kto": "Marco", "nazov": "X", "priecinok": "tajne"}, file),
+            "prázdny názov": ({"kto": "Marco", "nazov": " ", "priecinok": "vykresy"}, file),
+            "chýba kto": ({"kto": "", "nazov": "X", "priecinok": "vykresy"}, file),
+            "nesedí počet polí": ({"kto": "Marco", "nazov": ["X", "Y"], "priecinok": "vykresy"}, file),
+            "bez súborov": ({"kto": "Marco", "nazov": "X", "priecinok": "vykresy"}, []),
+        }
+        for name, (data, files) in cases.items():
+            with self.subTest(name):
+                self.assertEqual(self.client.post("/zakazky/import", data=data, files=files or None).status_code, 422)
+        self.assertEqual(sorted(p.name for p in self.intake.glob("JOB-*")), before)
+
     def test_calculation_from_template_job_and_row_editing(self):
         r = self.client.post("/zakazka/JOB-2026-9002/kalkulacia/nova",
                              data={"mnozstvo": "4", "vzor": "JOB-2026-9001", "pracaEurH": ""}, follow_redirects=False)

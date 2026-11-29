@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Zákazky: drag & drop priečinkov a súborov - 2026-11-29
+
+Na stránke Zákazky je rámček na pretiahnutie priečinkov a súborov (aj tlačidlá Vybrať priečinok / súbory). Každý priečinok je jedna nová zákazka s jeho názvom, voľné súbory jedna zákazka. Pred uložením je náhľad: názov zákazky, druh podkladu pri každom súbore (z podpriečinka s menom druhu, inak Výkresy) a upozornenie na existujúci názov. Nový `POST /zakazky/import` (najviac 300 súborov) založí zákazky cez existujúce `Sklad.nova_zakazka` a `uloz_podklad`, takže platia rovnaké pravidlá pre mená súborov a manifest. Skryté súbory (`.DS_Store`, `~$…`) sa vynechajú. Pretiahnuť súbory sa dá aj do formulárov Nová zákazka a Pridať podklady. Nový `scripts/web/static/zakazky-import.js` bez knižníc, návod v `docs/manual/UI.md`. Dva nové testy v `tests/test_web_ui.py`. Bez novej závislosti. Nahrávanie reálnych zákaziek na server čaká na rozhodnutie Marca o údajoch zákazníkov na serveri.
+
 ## Chat: výber modelu a spotreba tokenov - 2026-11-29
 
 V paneli Claude si používateľ vyberie model pre ďalšiu odpoveď. Ponuka je iba z `EOS_CLAUDE_MODEL` (predvolený) a nového `EOS_CLAUDE_MODELS`; iný model z formulára EOS odmietne (422). Rozhovor si model pamätá v `model`. Každá odpoveď ukladá do rozhovoru `usage` (model, počet požiadaviek, vstupné a výstupné tokeny, čas) a panel ju ukáže pod odpoveďou s odhadom ceny, súčtom za rozhovor a v sekcii **Spotreba** za dnešok a mesiac. Odhad počíta `MODEL_INFO` v `scripts/ai/chat_client.py` (Haiku, Sonnet, Opus 5.5); presnú sumu ukazuje Claude Console. Staršie odpovede bez údajov majú „Spotreba nezaznamenaná“. Tri nové testy v `tests/test_prevadzka.py` (zlyhajú so starým kódom). Bez novej závislosti.
