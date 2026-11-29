@@ -20,6 +20,8 @@ Stačí napísať odpoveď pod otázku (riadok `>`), alebo ju povedať agentovi.
 
 Server je váš, údaje sú mimo gitu, šifrovaná záloha je mimo poskytovateľa servera. Do AI sa z toho nič neposiela, kým to neurčíš v otázkach 3 až 7.
 
+_Dve cesty do EOS:_ cez **Tailscale** (súkromná sieť, obsah vidia iba vaše zariadenia) a cez **firemnú doménu** za Cloudflare Access (prihlásenie e-mailom, bez aplikácie). Pri doméne Cloudflare prenáša stránky EOS v čitateľnej podobe, takže ponuky a objednávky, ktoré na doméne otvoríš, prechádzajú cez Cloudflare. Ak to pri niektorých údajoch nechceš, napíš to sem alebo do otázky 2. Tieto údaje potom otváraj iba cez Tailscale.
+
 - A: áno, všetko (EOS funguje celý, prototyp sa prenesie celý)
 - B: áno, ale bez cien; ceny ostávajú iba v kalkulácii na tvojom počítači (ponuky a objednávky na serveri budú bez cien, cenu doplníš mimo EOS)
 - C: niečo iné, napíš čo nesmie byť na serveri
