@@ -14,8 +14,13 @@ def main() -> None:
 
     import uvicorn
 
+    from scripts import audit
+
     from .app import ROOT, create_app
 
+    # Prístupový log Uvicornu ostáva vypnutý (log_level="warning"): adresy obsahujú
+    # čísla zákaziek a hľadané výrazy. Udalosti EOS zapisuje scripts.audit.
+    audit.configure()
     app = create_app(ROOT, args.intake, allowed_hosts=set(args.allow_host))
     print(f"EOS beží na http://127.0.0.1:{args.port}  (Ctrl+C ukončí)")
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning", proxy_headers=False)

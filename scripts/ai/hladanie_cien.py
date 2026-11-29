@@ -9,7 +9,8 @@ do ponuky ho preberá Marco, znalosťou EOS sa stane až cez schválený kontrak
 Príkazový riadok:
     python -m scripts.ai.hladanie_cien vstup.json [-o navrh.json] [--model MODEL]
 
-Potrebuje voliteľnú závislosť `.[ai]` (anthropic) a premennú prostredia ANTHROPIC_API_KEY.
+Potrebuje voliteľnú závislosť `.[ai]` (anthropic) a API kľúč: premennú ANTHROPIC_API_KEY
+alebo na serveri systemd credential `anthropic_key` (ako chat, docs/manual/SERVER.md).
 """
 
 from __future__ import annotations
@@ -249,9 +250,12 @@ def _make_client():
         import anthropic
     except ImportError:
         raise SystemExit("Chýba balík anthropic. Nainštaluj: python -m pip install -e '.[ai]'")
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise SystemExit("Chýba premenná prostredia ANTHROPIC_API_KEY.")
-    return anthropic.Anthropic()
+    from .chat_client import settings
+
+    key, _model = settings()
+    if not key:
+        raise SystemExit("Chýba API kľúč: premenná ANTHROPIC_API_KEY alebo systemd credential anthropic_key.")
+    return anthropic.Anthropic(api_key=key)
 
 
 def main(argv: list[str] | None = None, client: Any = None) -> int:

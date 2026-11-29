@@ -1,5 +1,6 @@
 """Volanie Claude Messages API pre rozhovor v EOS."""
 
+import logging
 import os
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -21,6 +22,31 @@ SUPPLIER_TOOL = {
 
 class ChatError(RuntimeError):
     """Claude nevrátil použiteľnú textovú odpoveď."""
+
+
+log = logging.getLogger(__name__)
+
+
+def new_usage() -> dict:
+    """Počítadlo jednej odpovede: požiadavky na API a tokeny (pre auditný log, scripts/audit.py)."""
+    return {"requests": 0, "input_tokens": 0, "output_tokens": 0}
+
+
+def _count(usage: dict | None, response) -> None:
+    if usage is None:
+        return
+    usage["requests"] += 1
+    used = getattr(response, "usage", None)
+    for field in ("input_tokens", "output_tokens"):
+        amount = getattr(used, field, 0)
+        usage[field] += amount if isinstance(amount, int) else 0
+
+
+def _api_failure(exc) -> ChatError:
+    """Zapíše dôvod zlyhania API bez obsahu správy a vráti chybu pre používateľa."""
+    log.warning("Claude API zlyhalo: %s status=%s request_id=%s", type(exc).__name__,
+                getattr(exc, "status_code", "-"), getattr(exc, "request_id", "-"))
+    return ChatError()
 
 
 def settings() -> tuple[str, str]:
@@ -86,7 +112,8 @@ def _texts(response) -> list[str]:
     return [b.text for b in response.content if b.type == "text" and b.text.strip()]
 
 
-def reply(key: str, model: str, messages: list[dict], tools=None) -> tuple[str, dict | None, list[str]]:
+def reply(key: str, model: str, messages: list[dict], tools=None,
+          usage: dict | None = None) -> tuple[str, dict | None, list[str]]:
     import anthropic
 
     sources: list[str] = []
@@ -95,17 +122,19 @@ def reply(key: str, model: str, messages: list[dict], tools=None) -> tuple[str, 
         with anthropic.Anthropic(api_key=key, timeout=40, max_retries=0) as client:
             for step in range(MAX_TOOL_STEPS + 1):
                 response = client.messages.create(**request_params(model, messages, tools, final=step == MAX_TOOL_STEPS))
+                _count(usage, response)
                 uses = _eos_uses(response, tools) if step < MAX_TOOL_STEPS else []
                 if not uses:
                     break
                 earlier += _texts(response)
                 messages = _run_tools(response, uses, tools, messages, sources)
-    except anthropic.APIError:
-        raise ChatError from None
+    except anthropic.APIError as exc:
+        raise _api_failure(exc) from None
     return (*parse_response(response, earlier), sources)
 
 
-async def stream_reply(key: str, model: str, messages: list[dict], tools=None) -> AsyncIterator[str | tuple[str, dict | None, list[str]]]:
+async def stream_reply(key: str, model: str, messages: list[dict], tools=None,
+                       usage: dict | None = None) -> AsyncIterator[str | tuple[str, dict | None, list[str]]]:
     import anthropic
 
     sources: list[str] = []
@@ -118,6 +147,7 @@ async def stream_reply(key: str, model: str, messages: list[dict], tools=None) -
                     async for text in stream.text_stream:
                         yield text
                     response = await stream.get_final_message()
+                _count(usage, response)
                 uses = _eos_uses(response, tools) if not final else []
                 if not uses:
                     break
@@ -125,8 +155,8 @@ async def stream_reply(key: str, model: str, messages: list[dict], tools=None) -
                     earlier += _texts(response)
                     yield "\n\n"
                 messages = _run_tools(response, uses, tools, messages, sources)
-    except anthropic.APIError:
-        raise ChatError from None
+    except anthropic.APIError as exc:
+        raise _api_failure(exc) from None
     yield (*parse_response(response, earlier), sources)
 
 

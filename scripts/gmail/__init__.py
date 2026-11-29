@@ -24,6 +24,8 @@ from email.message import EmailMessage
 from email.utils import formatdate, make_msgid, parseaddr, parsedate_to_datetime
 from pathlib import Path
 
+from scripts.audit import audit
+
 HOST = "imap.gmail.com"
 PORT = 993
 TIMEOUT_S = 30
@@ -125,11 +127,13 @@ class Gmail:
         try:
             m = self._factory()
         except (OSError, socket.timeout) as e:
+            audit("gmail.connect", mailbox=self.address, result="unreachable", error=type(e).__name__)
             raise GmailError(f"Gmail nie je dostupný ({type(e).__name__}). Skontroluj pripojenie servera.") from None
         try:
             m.login(self.address, self.app_password)
         except imaplib.IMAP4.error:
             self._close(m)
+            audit("gmail.connect", mailbox=self.address, result="login_failed")
             raise GmailError("Prihlásenie do Gmailu zlyhalo. Skontroluj e-mail a heslo aplikácie a či je v Gmaile zapnutý IMAP.") from None
         return m
 
