@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Chat: výber modelu a spotreba tokenov - 2026-11-29
+
+V paneli Claude si používateľ vyberie model pre ďalšiu odpoveď. Ponuka je iba z `EOS_CLAUDE_MODEL` (predvolený) a nového `EOS_CLAUDE_MODELS`; iný model z formulára EOS odmietne (422). Rozhovor si model pamätá v `model`. Každá odpoveď ukladá do rozhovoru `usage` (model, počet požiadaviek, vstupné a výstupné tokeny, čas) a panel ju ukáže pod odpoveďou s odhadom ceny, súčtom za rozhovor a v sekcii **Spotreba** za dnešok a mesiac. Odhad počíta `MODEL_INFO` v `scripts/ai/chat_client.py` (Haiku, Sonnet, Opus 5.5); presnú sumu ukazuje Claude Console. Staršie odpovede bez údajov majú „Spotreba nezaznamenaná“. Tri nové testy v `tests/test_prevadzka.py` (zlyhajú so starým kódom). Bez novej závislosti.
+
 ## Oprava: dôvod odmietnutia Cloudflare Access v logu servera - 2026-11-29
 
 Server spúšťa Uvicorn s `log_level="warning"`, takže odmietnutý token zapísaný na úrovni `info` sa do `journalctl` nedostal a návod v `SERVER.md` to tvrdil nepravdivo. `scripts/web/tailnet_identity.py` teraz zapíše dôvod na úrovni WARNING: iná hlavička `Host`, spojenie mimo loopbacku, chýbajúci token, typ chyby tokenu, e-mail mimo zoznamu (skrátený, raz za beh). Požiadavky bez tokenu Cloudflare na inej adrese (Tailscale, lokálne) sa nehlásia. `SERVER.md` má tabuľku správ a riešení. Dva nové testy v `tests/test_cloudflare_identity.py`, overené aj na skutočnom serveri s `log_level=warning`. Bez novej závislosti.
