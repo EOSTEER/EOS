@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261129T134244Z-agent-rozhodnutie-cloudflare-identita-aj-p",
+  "cas": "2026-11-29T13:42:44Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "rozhodnutie",
+  "stav": "otvorene",
+  "tema": "Rozhodnutie: Cloudflare identita aj pre Gmail a odoslanie ponuky?",
+  "text": "Cloudflare Access identita teraz platí rovnako ako Tailscale pre chat, pripojenie Gmailu aj odoslanie ponuky zo spoločnej schránky.\nA: všetky funkcie (tak je to implementované). Jeden zoznam e-mailov na funkciu, rovnaké správanie na oboch adresách.\nB: iba chat. Gmail a odosielanie ostanú iba cez Tailscale. Menšie riziko pri chybe v nastavení Cloudflare Access, ale dve rôzne pravidlá.\nC: iné, napíš.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/chat-cloudflare-access",
+  "commit": null,
+  "subory": [
+    "scripts/web/tailnet_identity.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

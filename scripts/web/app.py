@@ -106,9 +106,10 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
     sklad = Sklad(intake or root / "intake")
     povolene = LOCAL_HOSTS | {h.strip().lower() for h in (allowed_hosts or set()) if h.strip()}
     povolene |= {h.strip().lower() for h in os.environ.get("EOS_ALLOWED_HOSTS", "").split(",") if h.strip()}
-    serve_host = urlsplit(os.getenv("EOS_SERVE_ORIGIN", "")).hostname
-    if serve_host:
-        povolene.add(serve_host)
+    for setting in ("EOS_SERVE_ORIGIN", "EOS_CF_ORIGIN"):  # ADR-0026, ADR-0030
+        serve_host = urlsplit(os.getenv(setting, "")).hostname
+        if serve_host:
+            povolene.add(serve_host)
     nastenka = S.Nastenka(status or root / "status" / "spravy", intake=sklad.intake)
     app = FastAPI(title="EOS", docs_url=None, redoc_url=None, openapi_url=None)
     app.mount("/static", StaticFiles(directory=TU / "static"), name="static")

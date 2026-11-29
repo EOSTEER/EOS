@@ -22,6 +22,8 @@ Jedno miesto, kde človek aj AI agent zistí, **na čom sa EOS programuje, čo j
 >
 > **Výnimka – vyhľadanie cien (ADR-0024):** nástroj `scripts/ai/hladanie_cien.py` s voliteľnou závislosťou `.[ai]` (`anthropic`). Iné AI funkcie etapy E výnimka nepovoľuje.
 > **Pracovná vetva ADR-0026:** rovnaká závislosť v `scripts/ai/chat_client.py` pre ručný chat s návrhom dodávateľa bez priameho zápisu a Gmail SMTP cez štandardnú knižnicu. Pred nasadením platí rozhodnutie ADR. ADR-0027 pridáva nástroje iba na čítanie v `scripts/ai/nastroje.py` cez tú istú závislosť.
+>
+> **Návrh – identita cez Cloudflare Access (ADR-0030, Draft):** `scripts/web/tailnet_identity.py` overí podpis tokenu Cloudflare Access cez voliteľnú závislosť `.[cloudflare]` (`PyJWT[crypto]`). Bez nej funguje iba identita z Tailscale.
 
 Etapu mení Software Architect (IT strana) po dohode s Chief Engineering Knowledge Architect. Agent nesmie použiť technológiu z neskoršej etapy ani „na skúšku“.
 
@@ -121,3 +123,4 @@ py -m venv .venv
 | 2026-11-04 | 0.1 | 0 | Návrh (Claude) | Zhrnutie platných ADR + návrhy P1–P5 |
 | 2026-11-04 | 0.2 | 0 | Software Architect + Claude | Cieľová architektúra po etapách A–E podľa ADR-0018 (Accepted) |
 | 2026-11-18 | 0.2 | 1 | Software Architect + Claude | Výnimka ADR-0024: voliteľná závislosť `.[ai]` (anthropic) iba pre vyhľadanie cien |
+| 2026-11-29 | 0.2 | 2 | Claude (návrh) | ADR-0030 Draft: voliteľná závislosť `.[cloudflare]` (PyJWT[crypto]) pre identitu z Cloudflare Access |

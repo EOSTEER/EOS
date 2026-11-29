@@ -281,6 +281,33 @@ Z účtu povoleného v Tailscale otvor skúšobnú ponuku so svojou testovacou a
 v náhľade skontroluj konkrétnu správu a potvrď odoslanie. Na VPS musí byť dostupný
 odchádzajúci TCP port 465 na `smtp.gmail.com`. Over aj otvorenie vlastného rozhovoru
 na oboch povolených účtoch. História sa ukladá do `intake/_eos/chat/`.
+
+### Doména za Cloudflare Access (ADR-0030, Draft)
+
+Chat, Gmail a odoslanie ponuky fungujú aj cez verejnú doménu za Cloudflare Tunnel a Cloudflare Access.
+EOS overí podpis tokenu `Cf-Access-Jwt-Assertion`, hlavičke s e-mailom neverí. Zoznamy `EOS_CHAT_USERS`,
+`EOS_GMAIL_USERS` a `EOS_MAIL_SENDERS` platia rovnako ako pre Tailscale. Použi v nich e-maily, ktorými
+sa ľudia prihlasujú do Cloudflare Access.
+
+1. Nainštaluj závislosť: `sudo -u eos /home/eos/eos/.venv/bin/python -m pip install -e "/home/eos/eos[ui,ai,cloudflare]"`.
+2. V Cloudflare Zero Trust → Access → Applications → aplikácia EOS skopíruj **Application Audience (AUD) Tag**.
+   Názov tímu je časť adresy `<tím>.cloudflareaccess.com`. Hodnoty nie sú tajné.
+3. Do drop-in služby doplň:
+
+   ```ini
+   [Service]
+   Environment=EOS_CF_ORIGIN=https://eos.example.sk
+   Environment=EOS_CF_ACCESS_TEAM=tim
+   Environment=EOS_CF_ACCESS_AUD=AUD_TAG_Z_CLOUDFLARE
+   ```
+
+4. `sudo systemctl daemon-reload && sudo systemctl restart eos-ui`.
+
+`cloudflared` musí bežať na tom istom serveri a posielať požiadavky na `http://127.0.0.1:8000`. Spojenie
+odinakiaľ (napr. z kontajnera) EOS odmietne. Pri prvej požiadavke EOS stiahne verejné kľúče z
+`https://<tím>.cloudflareaccess.com/cdn-cgi/access/certs`, takže služba potrebuje odchádzajúce HTTPS.
+Keď sa panel chatu cez doménu nezobrazí, `journalctl -u eos-ui -n 50` ukáže dôvod odmietnutia tokenu
+(bez obsahu tokenu).
 Ak služba počas odoslania spadne, v `intake/_eos/prevadzka/mail-attempts/` ostane
 záznam pokusu. Pred opakovaním over v Gmaile, či prijal správu s daným Message-ID.
 
