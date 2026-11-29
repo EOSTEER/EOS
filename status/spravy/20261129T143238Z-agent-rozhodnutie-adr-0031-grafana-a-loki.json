@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261129T143238Z-agent-rozhodnutie-adr-0031-grafana-a-loki",
+  "cas": "2026-11-29T14:32:38Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "rozhodnutie",
+  "stav": "otvorene",
+  "tema": "Rozhodnutie: ADR-0031 Grafana a Loki a kam pôjdu upozornenia",
+  "text": "ADR-0031 (Draft) navrhuje Grafanu, Loki a Alloy na serveri EOS, iba cez Tailscale pre teba, bez Dockeru, 90 dní uchovania. Schváľ ho (Status: Accepted) alebo napíš zmeny. Pred implementáciou treba vybrať, kam pôjdu upozornenia:\nA) e-mail cez Gmail SMTP (ďalšie heslo aplikácie na serveri),\nB) push notifikácia cez ntfy alebo Telegram (token v systemd-creds),\nC) zatiaľ iba prehľad bez upozornení.\nServer odporúčame so 4 GB RAM; pri 2 GB sú limity na hrane.",
+  "zavaznost": "dolezite",
+  "vetva": "docs/adr-0031-grafana-loki",
+  "commit": null,
+  "subory": [
+    "adr/ADR-0031_Self_hosted_Grafana_and_Loki_for_EOS_logs.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
