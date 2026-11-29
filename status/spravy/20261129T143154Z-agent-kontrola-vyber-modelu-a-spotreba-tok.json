@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261129T143154Z-agent-kontrola-vyber-modelu-a-spotreba-tok",
+  "cas": "2026-11-29T14:31:54Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: výber modelu a spotreba tokenov v chate",
+  "text": "Čo sa mení: v paneli Claude je výber modelu iba z EOS_CLAUDE_MODEL a nového EOS_CLAUDE_MODELS (iný model z formulára dostane 422). Rozhovor si model pamätá. Každá odpoveď ukladá usage (model, požiadavky, vstupné a výstupné tokeny, čas). Panel ukáže spotrebu pod odpoveďou, za rozhovor a v sekcii Spotreba za dnešok a mesiac.\nNa čo sa pozrieť:\n1. Cenník MODEL_INFO v scripts/ai/chat_client.py (Haiku 0,10/0,50, Sonnet 2/10, Opus 4/20 USD za milión tokenov, stav 2026-11) treba ručne upraviť pri zmene cien alebo novom modeli. Neznámy model ukáže „cena neznáma“.\n2. Opus 5.5 a Sonnet 5.5 premýšľajú vždy a premýšľanie sa počíta do max_tokens=1500. Pri ťažkých otázkach na Opus môže byť odpoveď skrátená. Ak sa to stane, zvýšiť max_tokens v request_params.\n3. Spotreba sa ráta iba z úspešných odpovedí. Tokeny neúspešnej odpovede sú len v auditnom logu chat.reply.\n4. Sekcia Spotreba číta pri každom otvorení panela všetky rozhovory používateľa. Pri stovkách rozhovorov je to v poriadku, pri tisícoch by to chcelo súhrnný súbor.\n5. Na serveri treba doplniť EOS_CLAUDE_MODELS (príklad v SERVER.md). Bez neho sa výber modelu nezobrazí.\nTesty: 387 passed, 0 failed, 0 skipped. Tri nové testy zlyhajú so starým kódom. Vizuálne overené v lokálnom náhľade s náhradným Claude.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/chat-model-a-spotreba",
+  "commit": null,
+  "subory": [
+    "scripts/ai/chat_client.py",
+    "scripts/web/claude_chat.py",
+    "scripts/web/templates/claude_chat.html"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
