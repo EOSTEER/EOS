@@ -22,6 +22,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from scripts.audit import audit
 from scripts.calc import import_sablona as I
 from scripts.calc import kalkulacia as K
 from scripts import gmail as G
@@ -121,8 +122,10 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
         if request.method == "POST":
             origin = request.headers.get("origin")
             if origin and urlsplit(origin).hostname not in povolene:
+                audit("post.rejected", reason="origin", origin_host=urlsplit(origin).hostname or "-")
                 return HTMLResponse("Požiadavka z inej stránky bola odmietnutá.", status_code=403)
             if request.headers.get("sec-fetch-site") == "cross-site":
+                audit("post.rejected", reason="cross-site")
                 return HTMLResponse("Požiadavka z inej stránky bola odmietnutá.", status_code=403)
         return await call_next(request)
     sablony = Jinja2Templates(directory=TU / "templates")
