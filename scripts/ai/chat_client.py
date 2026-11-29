@@ -2,6 +2,7 @@
 
 import logging
 import os
+import re
 from collections.abc import AsyncIterator
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -58,6 +59,41 @@ def settings() -> tuple[str, str]:
         except OSError:
             pass
     return key, os.getenv("EOS_CLAUDE_MODEL", "")
+
+
+# Názov a cenník Claude API v USD za 1 milión tokenov (vstup, výstup), stav 2026-11.
+# Slúži iba na odhad v paneli; presnú sumu ukazuje Claude Console → Usage.
+MODEL_INFO = {
+    "claude-haiku-5-5": ("Haiku 5.5", 0.10, 0.50),
+    "claude-sonnet-5-5": ("Sonnet 5.5", 2.00, 10.00),
+    "claude-opus-5-5": ("Opus 5.5", 4.00, 20.00),
+}
+_MODEL_ID = re.compile(r"[a-z0-9][a-z0-9.-]{0,63}")
+
+
+def allowed_models() -> list[str]:
+    """Modely, z ktorých si používateľ vyberá: EOS_CLAUDE_MODEL a EOS_CLAUDE_MODELS (čiarkami), bez duplicít.
+
+    Prvý je predvolený pre nový rozhovor. Formulár smie poslať iba model z tohto zoznamu.
+    """
+    names = [os.getenv("EOS_CLAUDE_MODEL", ""), *os.getenv("EOS_CLAUDE_MODELS", "").split(",")]
+    models: list[str] = []
+    for name in (n.strip() for n in names):
+        if name and _MODEL_ID.fullmatch(name) and name not in models:
+            models.append(name)
+    return models
+
+
+def model_label(model: str) -> str:
+    return MODEL_INFO.get(model, (model,))[0]
+
+
+def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float | None:
+    """Odhad ceny v USD podľa MODEL_INFO; pre neznámy model None."""
+    if model not in MODEL_INFO:
+        return None
+    _, price_in, price_out = MODEL_INFO[model]
+    return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
 
 
 MAX_TOOL_STEPS = 8

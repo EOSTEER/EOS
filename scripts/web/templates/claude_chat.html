@@ -24,12 +24,20 @@
   <section class="chat-messages" aria-label="Správy" tabindex="0">
     {% if current %}
     <h1 class="chat-title">{{ current.title }}</h1>
+    {% if conversation_usage %}
+    <p class="chat-usage chat-usage--total small muted">Rozhovor spolu:
+      {% for model, row in conversation_usage.items() %}{{ model_label(model) }} {{ row.input_tokens|tokens }} vstup / {{ row.output_tokens|tokens }} výstup · {{ cost_text(row.cost) if row.known else cost_text(None) }}{% if not loop.last %}; {% endif %}{% endfor %}
+    </p>
+    {% endif %}
     {% for message in current.messages %}
       <article class="chat-message chat-message--{{ message.role }}">
         {% if message.role == "assistant" %}<strong class="chat-byline"><span aria-hidden="true">✦</span> Claude</strong>{% endif %}
         <div class="chat-text">{{ message.content }}</div>
         {% set used = (current.sources or {}).get(loop.index0|string) %}
         {% if used %}<p class="chat-sources small muted">Claude čítal: {{ used|join(", ") }}</p>{% endif %}
+        {% set spent = (current.usage or {}).get(loop.index0|string) %}
+        {% if spent %}<p class="chat-usage small muted">{{ model_label(spent.model) }} · {{ spent.input_tokens|tokens }} vstup / {{ spent.output_tokens|tokens }} výstup{% if spent.requests > 1 %} · {{ spent.requests }} požiadavky{% endif %} · {{ chat_cost(spent.model, spent.input_tokens, spent.output_tokens) }}</p>
+        {% elif message.role == "assistant" %}<p class="chat-usage small muted">Spotreba nezaznamenaná</p>{% endif %}
         {% set proposal = (current.suppliers or {}).get(loop.index0|string) %}
         {% if proposal %}
         <a class="btn" target="_top" href="/dodavatelia/novy?chat={{ session }}&amp;turn={{ loop.index0 }}">Skontrolovať dodávateľa · {{ proposal.name }}</a>
@@ -54,13 +62,37 @@
     <label class="sr-only" for="prompt">Správa pre Clauda</label>
     <textarea id="prompt" name="prompt" rows="2" maxlength="8000" placeholder="Napíš správu…" required></textarea>
     <div class="chat-send-row">
+      {% if models|length > 1 %}
+      <label class="sr-only" for="chat-model">Model Claude</label>
+      <select id="chat-model" name="model" class="chat-model" title="Model pre ďalšiu odpoveď">
+        {% for model in models %}<option value="{{ model }}" {% if model == selected_model %}selected{% endif %}>{{ model_label(model) }}</option>{% endfor %}
+      </select>
+      {% else %}
       <span>Návrhy skontroluj pred použitím.</span>
+      {% endif %}
       <button type="button" class="chat-stop" hidden>Zastaviť</button>
       <button class="chat-send" type="submit" aria-label="Poslať správu" title="Poslať správu">↑</button>
     </div>
   </form>
   {% else %}<p class="muted">Claude API ešte nie je nastavené.</p>{% endif %}
 {% if submitted %}<p class="ok-msg" role="status">Návrh je na nástenke Stav → Pre Robina.</p>{% endif %}
+  <details class="chat-feedback chat-spending">
+    <summary>Spotreba</summary>
+    {% for period, title in (("today", "Dnes"), ("month", "Tento mesiac")) %}
+    <h2 class="small">{{ title }}</h2>
+    {% if spending[period] %}
+    <table class="chat-spending-table small">
+      <thead><tr><th>Model</th><th>Vstup</th><th>Výstup</th><th>Odhad</th></tr></thead>
+      <tbody>
+      {% for model, row in spending[period].items() %}
+        <tr><td>{{ model_label(model) }}</td><td>{{ row.input_tokens|tokens }}</td><td>{{ row.output_tokens|tokens }}</td><td>{{ cost_text(row.cost) if row.known else cost_text(None) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="small muted">Zatiaľ nič.</p>{% endif %}
+    {% endfor %}
+    <p class="small muted">Iba tvoje rozhovory v EOS (UTC). Cena je odhad podľa cenníka; presnú sumu za celú firmu ukazuje Claude Console → Usage.</p>
+  </details>
   <details class="chat-feedback">
     <summary>Navrhnúť zlepšenie EOS</summary>
     <form method="post" action="/chat/navrh" class="form chat-composer">

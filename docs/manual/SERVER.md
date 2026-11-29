@@ -311,6 +311,22 @@ je jediná poistka proti nečakanému účtu. Vyber model dostupný v tomto work
 z `EOS_CLAUDE_MODEL`. Pri podozrení na únik kľúč v Console zmaž, vytvor nový, zopakuj
 `systemd-creds encrypt` a `systemctl restart eos-ui`.
 
+**Výber modelu v chate.** `EOS_CLAUDE_MODEL` je predvolený model nového rozhovoru. Ďalšie modely, medzi ktorými
+si používateľ v paneli prepína, povoľ v `EOS_CLAUDE_MODELS` (čiarkami). Formulár smie poslať iba model z týchto
+dvoch premenných, iný EOS odmietne. Rozhovor si zvolený model pamätá. Napríklad:
+
+```ini
+[Service]
+Environment=EOS_CLAUDE_MODEL=claude-sonnet-5-5
+Environment=EOS_CLAUDE_MODELS=claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5
+```
+
+**Spotreba tokenov.** Pod každou odpoveďou panel ukáže model, vstupné a výstupné tokeny (všetky požiadavky
+odpovede vrátane čítania EOS) a odhad ceny. Sekcia **Spotreba** sčíta rozhovory prihláseného používateľa za dnešok
+a tento mesiac (UTC). Cena je odhad podľa cenníka v `scripts/ai/chat_client.py` (`MODEL_INFO`); pri novom modeli
+alebo zmene cien ho uprav. Presnú sumu za celý workspace ukazuje Claude Console → Usage. Neúspešná odpoveď sa
+v paneli nezapočíta, jej tokeny sú iba v auditnom logu (`chat.reply`).
+
 **Skúška skutočného API** pred ostrou prevádzkou a po zmene kľúča alebo modelu. Príkaz pošle iba pevný
 skúšobný text (a pri `--ceny` fiktívny príklad), nikdy údaje zákaziek, a kľúč nevypíše. Na serveri ho
 spusti s rovnakým zašifrovaným kľúčom ako službu (model doplň rovnaký ako v drop-in):

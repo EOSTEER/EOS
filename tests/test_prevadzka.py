@@ -317,6 +317,99 @@ class PrevadzkaUiTests(unittest.TestCase):
         self.assertIn("Otázka 0", transcript)
         self.assertIn("&lt;b&gt;Odpoveď&lt;/b&gt;", transcript)
 
+    def chat_record(self, login, session):
+        folder = self.intake / "_eos" / "chat" / hashlib.sha256(login.encode()).hexdigest()
+        return json.loads((folder / f"{session}.json").read_text(encoding="utf-8"))
+
+    def test_chat_model_is_chosen_from_allowed_list_and_kept_per_conversation(self):
+        """Model iba z EOS_CLAUDE_MODEL a EOS_CLAUDE_MODELS; rozhovor si ho pamätá."""
+        client = self.serve_client("owner@example.org")
+        self.enterContext(patch.dict(os.environ, {"EOS_CLAUDE_MODELS": "claude-haiku-5-5, claude-opus-5-5"}))
+        sdk = SimpleNamespace(Anthropic=MagicMock(), APIError=RuntimeError)
+        create = sdk.Anthropic.return_value.__enter__.return_value.messages.create
+        create.return_value = SimpleNamespace(content=[SimpleNamespace(type="text", text="Fiktívna odpoveď")],
+                                              usage=SimpleNamespace(input_tokens=1000, output_tokens=200))
+        with patch.dict(sys.modules, {"anthropic": sdk}):
+            page = client.get("/chat?new=1").text
+            self.assertIn('<option value="fake-model" selected>', page)
+            self.assertIn('<option value="claude-opus-5-5" >Opus 5.5</option>', page)
+            first = client.post("/chat", data={"prompt": "Otázka", "model": "claude-opus-5-5"})
+            session = first.headers["location"].split("=")[-1]
+            self.assertEqual(create.call_args.kwargs["model"], "claude-opus-5-5")
+            client.post("/chat", data={"session": session, "prompt": "Ďalšia otázka"})
+            self.assertEqual(create.call_args.kwargs["model"], "claude-opus-5-5")
+            client.post("/chat", data={"session": session, "prompt": "Rýchlo", "model": "claude-haiku-5-5"})
+            self.assertEqual(create.call_args.kwargs["model"], "claude-haiku-5-5")
+            calls = create.call_count
+            for model in ("claude-fable-5-2", "fake-model; rm", "Opus 5.5"):
+                with self.subTest(model):
+                    denied = client.post("/chat", data={"session": session, "prompt": "Iný model", "model": model})
+                    self.assertEqual(denied.status_code, 422)
+            self.assertEqual(create.call_count, calls)
+            self.assertIn('<option value="claude-haiku-5-5" selected>', client.get(f"/chat?session={session}").text)
+        record = self.chat_record("owner@example.org", session)
+        self.assertEqual(record["model"], "claude-haiku-5-5")
+        self.assertEqual([record["usage"][turn]["model"] for turn in ("1", "3", "5")],
+                         ["claude-opus-5-5", "claude-opus-5-5", "claude-haiku-5-5"])
+
+    def test_chat_shows_token_usage_per_answer_conversation_and_month(self):
+        client = self.serve_client("owner@example.org")
+        self.enterContext(patch.dict(os.environ, {"EOS_CLAUDE_MODEL": "claude-opus-5-5"}))
+        sdk = SimpleNamespace(Anthropic=MagicMock(), APIError=RuntimeError)
+        create = sdk.Anthropic.return_value.__enter__.return_value.messages.create
+        create.return_value = SimpleNamespace(content=[SimpleNamespace(type="text", text="Fiktívna odpoveď")],
+                                              usage=SimpleNamespace(input_tokens=12000, output_tokens=500))
+        with patch.dict(sys.modules, {"anthropic": sdk}):
+            session = client.post("/chat", data={"prompt": "Otázka"}).headers["location"].split("=")[-1]
+        record = self.chat_record("owner@example.org", session)
+        self.assertEqual({k: record["usage"]["1"][k] for k in ("model", "requests", "input_tokens", "output_tokens")},
+                         {"model": "claude-opus-5-5", "requests": 1, "input_tokens": 12000, "output_tokens": 500})
+        # Staršie rozhovory: jeden bez údajov o spotrebe, jeden z minulého mesiaca.
+        folder = self.intake / "_eos" / "chat" / hashlib.sha256(b"owner@example.org").hexdigest()
+        old = {"title": "Starý", "messages": [{"role": "user", "content": "a"}, {"role": "assistant", "content": "b"}]}
+        (folder / ("a" * 32 + ".json")).write_text(json.dumps(old), encoding="utf-8")
+        last_month = {**old, "usage": {"1": {"model": "claude-opus-5-5", "requests": 1, "input_tokens": 999000,
+                                             "output_tokens": 0, "at": "2000-01-15T10:00:00+00:00"}}}
+        (folder / ("b" * 32 + ".json")).write_text(json.dumps(last_month), encoding="utf-8")
+        page = client.get(f"/chat?session={session}").text
+        # 12 000 × 4 $ + 500 × 20 $ za milión = 0,058 $
+        self.assertIn("Opus 5.5 · 12 000 vstup / 500 výstup · ≈ 0,06 $", page)
+        self.assertIn("Rozhovor spolu:", page)
+        spending = page[page.index("<summary>Spotreba</summary>"):]
+        self.assertEqual(spending.count("12 000"), 2)  # dnes aj tento mesiac
+        self.assertNotIn("999 000", spending)
+        self.assertIn("Spotreba nezaznamenaná", client.get("/chat?session=" + "a" * 32).text)
+
+    def test_stream_uses_chosen_model_and_saves_its_usage(self):
+        client = self.serve_client("owner@example.org")
+        self.enterContext(patch.dict(os.environ, {"EOS_CLAUDE_MODELS": "claude-haiku-5-5"}))
+        models = []
+
+        async def text_deltas():
+            yield "Odpoveď"
+
+        async def final_message():
+            return SimpleNamespace(content=[SimpleNamespace(type="text", text="Odpoveď")],
+                                   usage=SimpleNamespace(input_tokens=300, output_tokens=40))
+
+        @asynccontextmanager
+        async def stream(**kwargs):
+            models.append(kwargs["model"])
+            yield SimpleNamespace(text_stream=text_deltas(), get_final_message=final_message)
+
+        @asynccontextmanager
+        async def api_client(**_kwargs):
+            yield SimpleNamespace(messages=SimpleNamespace(stream=stream))
+
+        with patch.dict(sys.modules, {"anthropic": SimpleNamespace(AsyncAnthropic=api_client, APIError=RuntimeError)}):
+            response = client.post("/chat/stream", data={"prompt": "Otázka", "model": "claude-haiku-5-5"})
+            denied = client.post("/chat/stream", data={"prompt": "Otázka", "model": "claude-opus-5-5"})
+        session = json.loads(response.text.splitlines()[-1])["text"].split("=")[-1]
+        self.assertEqual(models, ["claude-haiku-5-5"])
+        self.assertEqual(json.loads(denied.text)["type"], "error")
+        usage = self.chat_record("owner@example.org", session)["usage"]["1"]
+        self.assertEqual((usage["model"], usage["input_tokens"], usage["output_tokens"]), ("claude-haiku-5-5", 300, 40))
+
     def test_gmail_order_prefills_job_and_keeps_reviewed_source_once(self):
         G.save_config("firma@example.com", PASSWORD, self.cfg)
         self.imap.messages = [mail(
