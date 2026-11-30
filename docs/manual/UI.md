@@ -51,10 +51,20 @@ Otvor **http://127.0.0.1:8000**. Ukončíš ju klávesmi Ctrl+C v termináli.
 
 1. Na stránke **Zákazky** pretiahni priečinky so zákazkami do rámčeka „Pretiahni sem priečinky alebo súbory zákaziek“ (alebo klikni na **Vybrať priečinok** / **Vybrať súbory**).
 2. **Každý priečinok je jedna zákazka**, názov priečinka je jej názov. Voľné súbory (mimo priečinka) budú jedna nová zákazka. Skryté súbory (`.DS_Store`, `~$…`) sa vynechajú.
+   - Priečinok, v ktorom sú zákazky ako podpriečinky (napr. `Zákazky/V795/…`, `Zákazky/V868/…`), sa rozdelí: každý podpriečinok je zákazka.
+   - Priečinok, v ktorom sú súbory rôznych zákaziek **priamo** (bez podpriečinkov), by bol jedna zmiešaná zákazka. Súbory najprv roztrieď do podpriečinkov.
 3. Pod rámčekom sa ukáže náhľad. Ak má priečinok podpriečinky s menom druhu (`vykresy`, `ponuka`, `dopyt`…), súbory dostanú ten druh, ostatné „Výkresy“. Druh zmeníš pri každom súbore alebo naraz cez **Nastaviť druh všetkým**. Názov zákazky prepíšeš priamo v poli. Ak už zákazka s rovnakým názvom existuje, EOS na to upozorní.
 4. Vyber, kto zakladá, a klikni na **Založiť zákazky**. Pred týmto kliknutím sa nič neuloží. Najviac 300 súborov naraz.
 
 Do formulára **Nová zákazka** aj **Pridať podklady** v detaile zákazky môžeš súbory tiež pretiahnuť myšou.
+
+### Zákazka z objednávky v Gmaile s prílohami
+
+Pri zakladaní zákazky z objednávky v Gmaile (Nová zákazka → Načítať objednávky) EOS ukáže **Prílohy z Gmailu**. Zaškrtnuté prílohy uloží priamo do zákazky, pri každej vyberieš druh (predvolene Dopyt). Nič netreba sťahovať a nahrávať ručne. Ak sa príloha nedá uložiť alebo Gmail neodpovie, zákazka sa založí a EOS vypíše, čo chýba.
+
+### Ponuka z kalkulácie
+
+V detaile zákazky s kalkuláciou je panel **Cenová ponuka** s tlačidlom **Vytvoriť ponuku z kalkulácie**. Vznikne koncept ponuky: položka = názov zákazky, množstvo a cena za kus z kalkulácie, zákazník a e-mail z objednávky v Gmaile (ak ju zákazka má). Ponuka je prepojená so zákazkou a v paneli sa zobrazí. **Cenu pred odoslaním skontroluj**: cena z kalkulácie nemusí byť cena pre zákazníka (napr. pri V795 je kalkulácia nižšia ako ponuka z Excelu).
 
 ### Náhľad podkladov
 

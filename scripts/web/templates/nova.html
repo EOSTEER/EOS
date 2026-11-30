@@ -49,8 +49,22 @@
     <summary>Pôvodný e-mail</summary>
     <p>{{ source.from }} · {{ source.date }}</p>
     <div class="preview">{{ source.text }}</div>
-    {% if source.attachments %}<p class="muted">Prílohy v Gmaile: {{ source.attachments|join(", ") }}. Nahraj ich nižšie.</p>{% endif %}
-  </details>{% endif %}
+  </details>
+  {% if source.attachments %}
+  <fieldset class="gmail-prilohy">
+    <legend>Prílohy z Gmailu</legend>
+    <p class="small muted">Zaškrtnuté sa uložia do zákazky. Pri každej vyber, kam patrí.</p>
+    {% for name in source.attachments %}
+    <div class="gmail-priloha">
+      <label><input type="checkbox" name="prilohy" value="{{ loop.index0 }}" checked> {{ name }}</label>
+      <select name="priloha-{{ loop.index0 }}" aria-label="Druh podkladu {{ name }}">
+        {% for k, v in PRIECINKY.items() %}<option value="{{ k }}" {% if k == "dopyt" %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+  {% endif %}
   {% endif %}
   <label class="lbl" for="subory">Podklady (výkresy PDF, dopyt, excelová kalkulácia…)</label>
   <input id="subory" type="file" name="subory" multiple>

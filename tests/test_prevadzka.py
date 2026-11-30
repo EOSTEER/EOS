@@ -38,7 +38,7 @@ except ImportError:  # pragma: no cover - závisí od prostredia
 PASSWORD = "abcd efgh ijkl mnop"
 
 
-def mail(uid, thrid, subject, sender, date, body, html=False, msgid=None):
+def mail(uid, thrid, subject, sender, date, body, html=False, msgid=None, attachments=()):
     m = EmailMessage()
     m["From"], m["To"], m["Subject"], m["Date"] = sender, "firma@example.com", subject, date
     m["Message-ID"] = msgid or f"<m{uid}@example.org>"
@@ -46,6 +46,8 @@ def mail(uid, thrid, subject, sender, date, body, html=False, msgid=None):
         m.set_content("<p>Dobrý deň,<br>prosím ponuku.</p><script>x()</script>", subtype="html")
     else:
         m.set_content(body)
+    for name, data in attachments:
+        m.add_attachment(data, maintype="application", subtype="octet-stream", filename=name)
     return {"uid": uid, "thrid": thrid, "raw": m.as_bytes()}
 
 
@@ -433,6 +435,87 @@ class PrevadzkaUiTests(unittest.TestCase):
         self.assertEqual(len(files), 1)
         self.assertIn("Pôvodný e-mail", files[0].read_text())
         self.assertTrue(files[0].parents[1].joinpath("vykresy/vykres.txt").exists())
+
+    def test_gmail_order_saves_checked_attachments_with_chosen_type(self):
+        G.save_config("firma@example.com", PASSWORD, self.cfg)
+        self.imap.messages = [mail(
+            "23", "503", "Objednávka fiktívneho valca", "Demo <demo@example.org>", "Mon, 05 Jan 2026 08:00:00 +0100",
+            "Zákazník: Fiktívny zákazník", attachments=[("výkres valca.pdf", b"%PDF-1.4 fiktivny"),
+                                                        ("zadanie.docx", b"docx"), ("podpis.png", b"png")],
+        )]
+        preview = self.client.get("/nova?vlakno=503").text
+        self.assertEqual(preview.count('name="prilohy"'), 3)
+        self.assertIn('name="priloha-0"', preview)
+        form = {"vlakno": "503", "nazov": "Fiktívny valec", "kto": "Marco", "customer": "Fiktívny zákazník",
+                "prilohy": ["0", "1"], "priloha-0": "vykresy", "priloha-1": "dopyt", "priloha-2": "ine"}
+        r = self.client.post("/nova", data=form, follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        job = self.intake / r.headers["location"].split("/")[-1].split("?")[0]
+        manifest = json.loads((job / "manifest.json").read_text(encoding="utf-8"))
+        paths = sorted(f["path"] for f in manifest["files"])
+        self.assertIn("vykresy/výkres valca.pdf", paths)
+        self.assertIn("dopyt/zadanie.docx", paths)
+        self.assertFalse(any("podpis" in p for p in paths))  # nezaškrtnutá príloha
+        self.assertEqual((job / "vykresy" / "výkres valca.pdf").read_bytes(), b"%PDF-1.4 fiktivny")
+
+    def test_gmail_attachment_failure_keeps_order_and_reports_skipped(self):
+        G.save_config("firma@example.com", PASSWORD, self.cfg)
+        self.imap.messages = [mail("24", "504", "Objednávka", "Demo <demo@example.org>", "Mon, 05 Jan 2026 08:00:00 +0100",
+                                   "Text", attachments=[("a.pdf", b"%PDF")])]
+        form = {"vlakno": "504", "nazov": "Fiktívna", "kto": "Marco", "prilohy": ["0"], "priloha-0": "tajne"}
+        r = self.client.post("/nova", data=form, follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        self.assertIn("preskocene=a.pdf", r.headers["location"])
+        with patch.object(G.Gmail, "attachment_files", side_effect=G.GmailError("výpadok")):
+            form.update(vlakno="504", nazov="Iná")
+            self.imap.messages = [mail("25", "505", "Objednávka 2", "Demo <demo@example.org>",
+                                       "Mon, 05 Jan 2026 08:00:00 +0100", "Text", attachments=[("b.pdf", b"%PDF")])]
+            form["vlakno"] = "505"
+            r = self.client.post("/nova", data=form, follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        self.assertIn("pr%C3%ADlohy+z+Gmailu", r.headers["location"])
+
+    def test_gmail_attachments_only_from_message_of_the_thread(self):
+        G.save_config("firma@example.com", PASSWORD, self.cfg)
+        self.imap.messages = fiktivne_vlakno()
+        gmail = G.Gmail("firma@example.com", PASSWORD, imap_factory=lambda: self.imap)
+        with self.assertRaises(G.GmailError):
+            gmail.attachment_files("500", "13")  # správa z iného vlákna
+        for bad in (("500", "1 OR 2"), ("x", "11")):
+            with self.subTest(bad), self.assertRaises(G.GmailError):
+                gmail.attachment_files(*bad)
+
+    def test_quote_from_costing_prefills_item_customer_and_links_job(self):
+        from scripts import job_intake
+        from scripts.calc import kalkulacia as K
+        from tests.test_kalkulacia import fiktivna_kalkulacia
+        job_intake.cmd_new("JOB-2026-9101", "Fiktívny valec 2 ks", "test-suite", intake=self.intake)
+        job_intake.cmd_new("JOB-2026-9102", "Fiktívna bez kalkulácie", "test-suite", intake=self.intake)
+        kalk = fiktivna_kalkulacia()
+        (self.intake / "_eos" / "kalkulacie").mkdir(parents=True, exist_ok=True)
+        (self.intake / "_eos" / "kalkulacie" / "JOB-2026-9101.json").write_text(json.dumps(kalk), encoding="utf-8")
+        order = self.intake / "JOB-2026-9101" / "objednavka"
+        order.mkdir(exist_ok=True)
+        (order / ("objednavka-" + "a" * 32 + ".txt")).write_text(
+            "Zákazník: Fiktívny zákazník\nKontaktný e-mail: zakaznik@example.org\n\nPôvodný e-mail\nText", encoding="utf-8")
+        from scripts.job_intake import cmd_scan
+        cmd_scan(self.intake / "JOB-2026-9101")
+        self.store.save("ponuky", {"id": "cp-stara", "number": "CP 41", "status": "sent", "items": []})
+
+        detail = self.client.get("/zakazka/JOB-2026-9101").text
+        self.assertIn("Vytvoriť ponuku z kalkulácie", detail)
+        r = self.client.post("/zakazka/JOB-2026-9101/ponuka", follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        quote = self.store.get("ponuky", r.headers["location"].rsplit("/", 1)[1])
+        expected = K.vypocitaj(kalk)
+        self.assertEqual((quote["number"], quote["status"], quote["jobRef"]), ("CP 42", "draft", "JOB-2026-9101"))
+        self.assertEqual((quote["customer"], quote["email"]), ("Fiktívny zákazník", "zakaznik@example.org"))
+        self.assertEqual(quote["items"], [{"name": "Fiktívny valec 2 ks", "qty": kalk["mnozstvo"], "unit": "ks",
+                                           "unitPrice": expected["zaKus"], "note": "Z kalkulácie JOB-2026-9101"}])
+        self.assertIn(f'href="/ponuka/{quote["id"]}"', self.client.get("/zakazka/JOB-2026-9101").text)
+        self.assertEqual(self.client.post("/zakazka/JOB-2026-9102/ponuka").status_code, 409)
+        self.assertEqual(self.client.post("/zakazka/JOB-2026-9999/ponuka").status_code, 404)
+        self.assertNotIn("Vytvoriť ponuku z kalkulácie", self.client.get("/zakazka/JOB-2026-9102").text)
 
     def test_ai_supplier_uses_private_proposal_and_existing_save_form(self):
         client = self.serve_client("owner@example.org")

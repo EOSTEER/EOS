@@ -140,6 +140,12 @@ def quote_body(q: dict) -> str:
     return "\n".join(parts)
 
 
+def next_quote_number(store: P.Prevadzka) -> str:
+    """Ďalšie číslo ponuky „CP n“ podľa najvyššieho čísla v uložených ponukách; prázdne, ak žiadna nemá číslo."""
+    ns = [int(m.group(0)) for x in store.list("ponuky") if (m := re.search(r"\d+", x.get("number", "")))]
+    return f"CP {max(ns) + 1}" if ns else ""
+
+
 def register(app: FastAPI, sablony, store: P.Prevadzka, gmail_provider, gmail_saver, supplier_proposal) -> None:
     """gmail_provider(request) vráti Gmail alebo None; gmail_saver(email, heslo | None) uloží alebo zmaže údaje."""
     sablony.env.filters["eur2"] = eur
@@ -208,8 +214,7 @@ def register(app: FastAPI, sablony, store: P.Prevadzka, gmail_provider, gmail_sa
         return metadata.get("mailbox", "").casefold() == gmail.address.casefold()
 
     def next_number() -> str:
-        ns = [int(m.group(0)) for x in store.list("ponuky") if (m := re.search(r"\d+", x.get("number", "")))]
-        return f"CP {max(ns) + 1}" if ns else ""
+        return next_quote_number(store)
 
     @app.post("/ponuky/nova")
     def ponuka_nova():

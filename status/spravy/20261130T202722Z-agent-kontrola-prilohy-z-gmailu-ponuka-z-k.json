@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261130T202722Z-agent-kontrola-prilohy-z-gmailu-ponuka-z-k",
+  "cas": "2026-11-30T20:27:22Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: prílohy z Gmailu, ponuka z kalkulácie, rozdelenie priečinkov",
+  "text": "Čo sa mení: (1) zákazka z objednávky v Gmaile uloží zaškrtnuté prílohy s druhom podkladu, nová metóda Gmail.attachment_files; (2) POST /zakazka/{job}/ponuka vytvorí koncept ponuky z kalkulácie; (3) drag & drop rozdelí priečinok so zákazkami v podpriečinkoch.\nNa čo sa pozrieť:\n1. Nástrojová schéma prevadzka.schema.json: ponuka má nové voliteľné pole jobRef (vzor JOB-rrrr-nnnn). Staré ponuky bez neho platia ďalej.\n2. attachment_files overí, že UID patrí do vlákna, a prílohy nad 25 MB vynechá. Celá správa sa pri tom načíta do pamäte (Gmail má limit 25 MB na prílohu).\n3. Zákazník a e-mail pre ponuku sa berú z riadkov „Zákazník:“ a „Kontaktný e-mail:“ v súhrne objednávky z Gmailu. Bez objednávky z Gmailu ostanú prázdne.\n4. Cena v ponuke je zaKus z kalkulácie bez prirážky; doménové rozhodnutie je v samostatnej správe pre Marca.\n5. next_number z prevadzka_ui je teraz funkcia next_quote_number(store), aby ju použil aj app.py.\nTesty: 393 passed, 0 failed, 0 skipped. Nové testy zlyhajú so starým app.py. Prílohy z Gmailu overené iba testami s falošným IMAP, nie so skutočnou schránkou.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/gmail-prilohy-ponuka-z-kalkulacie",
+  "commit": null,
+  "subory": [
+    "scripts/gmail/__init__.py",
+    "scripts/web/app.py",
+    "scripts/prevadzka/prevadzka.schema.json"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

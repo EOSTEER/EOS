@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261130T202722Z-agent-rozhodnutie-aku-cenu-ma-dat-ponuka-z",
+  "cas": "2026-11-30T20:27:22Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "rozhodnutie",
+  "stav": "otvorene",
+  "tema": "Rozhodnutie: akú cenu má dať ponuka z kalkulácie?",
+  "text": "V detaile zákazky je nové tlačidlo „Vytvoriť ponuku z kalkulácie“. Teraz dá do ponuky cenu za kus presne z kalkulácie a pripíše, že ju treba skontrolovať. Pri zákazke V795 je kalkulácia nižšia ako ponuka, ktorú si poslal z Excelu, takže cena z kalkulácie nemusí byť cena pre zákazníka.\nA: cena z kalkulácie bez zmeny (tak je to teraz), upravíš ju v ponuke ručne\nB: cena z kalkulácie plus prirážka v %, ktorú určíš (napíš koľko a či je rovnaká pre všetky zákazky)\nC: cenu nevyplniť, iba položku a množstvo; cenu doplníš vždy sám\nD: iné, napíš",
+  "zavaznost": "dolezite",
+  "vetva": "feature/gmail-prilohy-ponuka-z-kalkulacie",
+  "commit": null,
+  "subory": [
+    "scripts/web/app.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

@@ -16,7 +16,8 @@
          data-nazvy="{{ nazvy|tojson|forceescape }}" data-priecinky="{{ PRIECINKY|tojson|forceescape }}">
   <div class="dropzone-intro">
     <h2 id="h-import">Pretiahni sem priečinky alebo súbory zákaziek</h2>
-    <p class="muted small">Každý priečinok bude jedna zákazka s jeho názvom. Voľné súbory budú jedna nová zákazka. Pred uložením všetko skontroluješ, nič sa neuloží samo.</p>
+    <p class="muted small"><strong>Jeden priečinok = jedna zákazka</strong> s jeho názvom. Voľné súbory budú jedna nová zákazka. Pred uložením všetko skontroluješ, nič sa neuloží samo.</p>
+    <p class="muted small">Máš viac zákaziek v jednom priečinku? Pretiahni <strong>priečinok, ktorý ich obsahuje ako podpriečinky</strong>, alebo súbory jednej zákazky. Spoločný priečinok s rôznymi zákazkami by vytvoril jednu zmiešanú zákazku.</p>
     <p class="dropzone-pick">
       <label class="btn">Vybrať priečinok<input type="file" webkitdirectory multiple hidden data-import-folder></label>
       <label class="btn">Vybrať súbory<input type="file" multiple hidden data-import-files></label>

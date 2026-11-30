@@ -29,6 +29,7 @@ from scripts.audit import audit
 HOST = "imap.gmail.com"
 PORT = 993
 TIMEOUT_S = 30
+MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024  # najväčšia príloha, ktorú Gmail prijme
 DEFAULT_QUERY = 'in:inbox newer_than:30d (dopyt OR "cenova ponuka" OR "cenovu ponuku" OR RFQ OR Anfrage)'
 _FETCH_RE = re.compile(rb"X-GM-THRID (\d+)|X-GM-MSGID (\d+)|UID (\d+)")
 _LIST_RE = re.compile(rb'^\((?P<flags>[^)]*)\) (?:"[^"]*"|NIL) (?P<name>"(?:[^"\\]|\\.)*"|\S+)$')
@@ -228,6 +229,30 @@ class Gmail:
                     "attachments": [p.get_filename() for p in msg.iter_attachments() if p.get_filename()],
                 })
             return sorted(out, key=lambda x: x["date"])
+        return self._call(run)
+
+    def attachment_files(self, thread_id: str, uid: str) -> list[tuple[str, bytes]]:
+        """Prílohy jednej správy vlákna ako (názov, obsah), v rovnakom poradí ako `thread()[…]["attachments"]`.
+
+        UID musí patriť do vlákna, inak GmailError. Prílohy väčšie ako MAX_ATTACHMENT_BYTES majú prázdny obsah.
+        """
+        if not re.fullmatch(r"\d{1,25}", thread_id or "") or not re.fullmatch(r"\d{1,20}", uid or ""):
+            raise GmailError("Neplatné vlákno.")
+        def run(m):
+            m.select(self._folder(m, "\\All"), readonly=True)
+            typ, data = m.uid("SEARCH", "X-GM-THRID", thread_id)
+            if uid.encode() not in ((data[0] or b"").split() if data else []):
+                raise GmailError("Správa nepatrí do tohto vlákna.")
+            typ, data = m.uid("FETCH", uid, "(BODY.PEEK[])")
+            for _meta, raw in self._fetched(data):
+                msg = email.message_from_bytes(raw, policy=email.policy.default)
+                files = []
+                for part in msg.iter_attachments():
+                    if part.get_filename():
+                        payload = part.get_payload(decode=True) or b""
+                        files.append((part.get_filename(), payload if len(payload) <= MAX_ATTACHMENT_BYTES else b""))
+                return files
+            return []
         return self._call(run)
 
     # -- koncept ------------------------------------------------------------
