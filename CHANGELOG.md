@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Návrhy: ponuka v PDF a Exceli, operácie a časy z výkresu (docs) - 2026-11-29
+
+Dva návrhy ADR v stave Draft. ADR-0028 navrhuje export jednej ponuky z EOS UI: PDF tlačou z prehliadača bez novej závislosti a `.xlsx` cez `openpyxl`, ktorý už je v `.[import]`. Údaje firmy budú v `intake/_eos/prevadzka/firma.json` mimo gitu. ADR-0029 navrhuje návrh operácií a časov z výkresu PDF cez Claude API, odvodený z referenčných zákaziek EOS. Najprv ide skúška na starých zákazkách bez UI, tlačidlo v UI príde až po jej vyhodnotení. Dotazník pre Marca: `docs/handoff/2026-11-29_ponuka-a-odhad-casov_otazky.md`, nadväzuje na dotazník „čo má EOS reálne robiť“ a vypĺňa sa spolu s Claudom. Kód a závislosti bez zmien.
+
 ## Zákazky: drag & drop priečinkov a súborov - 2026-11-29
 
 Na stránke Zákazky je rámček na pretiahnutie priečinkov a súborov (aj tlačidlá Vybrať priečinok / súbory). Každý priečinok je jedna nová zákazka s jeho názvom, voľné súbory jedna zákazka. Pred uložením je náhľad: názov zákazky, druh podkladu pri každom súbore (z podpriečinka s menom druhu, inak Výkresy) a upozornenie na existujúci názov. Nový `POST /zakazky/import` (najviac 300 súborov) založí zákazky cez existujúce `Sklad.nova_zakazka` a `uloz_podklad`, takže platia rovnaké pravidlá pre mená súborov a manifest. Skryté súbory (`.DS_Store`, `~$…`) sa vynechajú. Pretiahnuť súbory sa dá aj do formulárov Nová zákazka a Pridať podklady. Nový `scripts/web/static/zakazky-import.js` bez knižníc, návod v `docs/manual/UI.md`. Dva nové testy v `tests/test_web_ui.py`. Bez novej závislosti. Nahrávanie reálnych zákaziek na server čaká na rozhodnutie Marca o údajoch zákazníkov na serveri.

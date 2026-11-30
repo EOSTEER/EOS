@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261130T202229Z-agent-dotaznik-ponuka-v-pdf-a-exceli-casy",
+  "cas": "2026-11-30T20:22:29Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "otazka",
+  "stav": "otvorene",
+  "tema": "Dotazník: ponuka v PDF a Exceli, časy z výkresu",
+  "text": "Prosím vyplň dotazník až po dotazníku „čo má EOS reálne robiť“. Prejdi ho spolu s Claudom: v priečinku EOS mu napíš „Prejdime spolu dotazník docs/handoff/2026-11-29_ponuka-a-odhad-casov_otazky.md. Pýtaj sa ma po jednej otázke.“ Časti, ktoré si v prvom dotazníku označil ako nepotrebné, preskoč.",
+  "zavaznost": null,
+  "vetva": "docs/ponuka-export-a-odhad-casov",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-11-29_ponuka-a-odhad-casov_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
