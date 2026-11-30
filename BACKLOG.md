@@ -30,6 +30,7 @@ Material a Supplier sú COMPLETE; SEC-0001/0002/0003 zostávajú CLOSED. Manufac
 
 ## Ďalšie otvorené položky
 
+- [ADR-0032](adr/ADR-0032_CI_and_automatic_deployment.md) (Draft): testy na GitHube, kontrola Claude pri PR a automatické nasadenie `ops/deploy/` sú pripravené, skript nasadenia je overený lokálne; ostáva schválenie ADR, prvý PR (overí workflowy), ochrana vetvy `main` s kontrolou `tests` a secret `ANTHROPIC_API_KEY` (správca repozitára) a inštalácia na serveri podľa `docs/manual/SERVER.md` krok 7.
 - [ADR-0030](adr/ADR-0030_Cloudflare_Access_identity_for_EOS_on_server.md) (Draft): identita z Cloudflare Access pre chat, Gmail a odoslanie ponuky je implementovaná a otestovaná lokálne; ostáva schválenie ADR, nasadenie na server s `EOS_CF_ORIGIN`, `EOS_CF_ACCESS_TEAM`, `EOS_CF_ACCESS_AUD` a overenie cez doménu.
 - Pripravenosť na prevádzku: auditný log a skúška API (`python -m scripts.ai.overenie_api`) sú hotové lokálne; ostáva spustiť skúšku so skutočným kľúčom lokálne aj na serveri, nastaviť journald podľa `docs/manual/SERVER.md` krok 9 a skúšobnú obnovu zálohy.
 - [ADR-0027](adr/ADR-0027_Read_only_EOS_tools_for_Claude_chat.md): Claude chat číta repozitár, dodávateľov, sklad, KB a nástenku; ostáva overenie na serveri so skutočným API a rozhodnutia Marca D1–D3 pre ponuky, objednávky a zákazky (etapa F3 plánu).

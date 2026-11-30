@@ -96,7 +96,8 @@ Kým nie je schválený presun, nový kód patrí do `scripts/` podľa existujú
 
 | Nástroj | Účel | Stav |
 | --- | --- | --- |
-| GitHub Actions | `unittest` pri každom pushi a PR (Python 3.11 a 3.12) | návrh |
+| GitHub Actions | `unittest` so všetkými voliteľnými závislosťami pri každom PR a pushi do `main` (Python 3.11 a 3.14), kontrola Claude pri PR (ADR-0032) | návrh (ADR-0032, Draft) |
+| `eos-deploy` (systemd časovač) | server si po merge do `main` sám stiahne, otestuje a nasadí novú verziu; nie je to závislosť Pythonu (ADR-0032) | návrh (ADR-0032, Draft) |
 | `ruff` | jednotný formát a lint, iba ako dev závislosť | návrh |
 | `gh` (GitHub CLI) | pull requesty z príkazového riadka | odporúčané |
 
@@ -127,3 +128,4 @@ py -m venv .venv
 | 2026-11-18 | 0.2 | 1 | Software Architect + Claude | Výnimka ADR-0024: voliteľná závislosť `.[ai]` (anthropic) iba pre vyhľadanie cien |
 | 2026-11-29 | 0.2 | 2 | Claude (návrh) | ADR-0030 Draft: voliteľná závislosť `.[cloudflare]` (PyJWT[crypto]) pre identitu z Cloudflare Access |
 | 2026-11-29 | 0.2 | 3 | Claude (návrh) | ADR-0031 Draft: Grafana, Loki a Alloy na serveri pre logy a audit, iba cez Tailscale |
+| 2026-11-30 | 0.2 | 4 | Claude (návrh) | ADR-0032 Draft: GitHub Actions (testy, kontrola Claude) a automatické nasadenie `eos-deploy` |

@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261130T203535Z-agent-rozhodnutie-schvalit-adr-0032-ci-a-a",
+  "cas": "2026-11-30T20:35:35Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "rozhodnutie",
+  "stav": "otvorene",
+  "tema": "Rozhodnutie: schváliť ADR-0032 (CI a automatické nasadenie)?",
+  "text": "ADR-0032 navrhuje testy a kontrolu Claude na GitHube a nasadenie, pri ktorom si server novú verziu sám stiahne a otestuje. GitHub nepotrebuje prístup k serveru.\nA) Schváliť celé ADR (Status: Accepted) a nasadiť podľa SERVER.md krok 7.\nB) Schváliť iba testy na GitHube; kontrolu Claude a automatické nasadenie odložiť (vymazať claude-review.yml a ops/deploy/ z PR).\nC) Neschváliť, ostáva ručná aktualizácia (SERVER.md krok 7, časť Ručne).\nOdporúčanie agenta: A. SonarQube ADR zamieta (dôvody v Alternatives Considered).",
+  "zavaznost": "dolezite",
+  "vetva": "ci/github-actions",
+  "commit": null,
+  "subory": [
+    "adr/ADR-0032_CI_and_automatic_deployment.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

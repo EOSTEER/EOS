@@ -191,8 +191,49 @@ Opakovaný import existujúce záznamy nemení; `--prepisat` ich prepíše.
 
 ## 7. Aktualizácia
 
+### Automaticky po merge do `main` ([ADR-0032](../../adr/ADR-0032_CI_and_automatic_deployment.md), Draft)
+
+Server sa každé 2 minúty pozrie, či je na GitHube v `main` nový commit. Ak áno, `ops/deploy/eos-deploy.sh`:
+
+1. otestuje nový commit v samostatnom priečinku (`~/.cache/eos-deploy/`) celou sadou; preskočený test sa počíta ako chyba,
+2. až potom posunie `~/eos` dopredu (iba fast-forward, nikdy `reset`),
+3. doinštaluje závislosti, reštartuje `eos-ui` a overí, že odpovedá.
+
+Pri zlyhaní beží ďalej doterajšia verzia a na nástenke (**Stav**) pribudne správa pre Robina so závažnosťou `blokuje`. Ten istý commit sa znova neskúša, oprava príde ďalším pull requestom.
+
+GitHub sa na server nepripája a nepotrebuje žiadne heslo ani kľúč. Repozitár je verejný, server ho sťahuje cez HTTPS. Preto môže ostať port 22 zavretý zvonka (krok 1a).
+
+Inštalácia (ako root, raz). Nahraď `vps.tail1234.ts.net` rovnakým názvom ako v `EOS_ALLOWED_HOSTS` (krok 3):
+
 ```bash
-su - eos -c 'cd ~/eos && git pull && .venv/bin/python -m pip install -e ".[ui,import,ai]"'
+install -m 755 /home/eos/eos/ops/deploy/eos-deploy.sh /usr/local/bin/eos-deploy
+install -m 644 /home/eos/eos/ops/deploy/eos-deploy.service /home/eos/eos/ops/deploy/eos-deploy.timer /etc/systemd/system/
+sed -i 's/vps.tail1234.ts.net/<tvoj-nazov>.ts.net/' /etc/systemd/system/eos-deploy.service
+echo 'eos ALL=(root) NOPASSWD: /usr/bin/systemctl restart eos-ui.service' > /etc/sudoers.d/eos-deploy
+chmod 440 /etc/sudoers.d/eos-deploy && visudo -cf /etc/sudoers.d/eos-deploy
+systemctl daemon-reload
+systemctl start eos-deploy.service && journalctl -u eos-deploy -n 20 --no-pager
+systemctl enable --now eos-deploy.timer
+systemctl list-timers eos-deploy.timer --no-pager
+```
+
+Sudo pravidlo dovolí používateľovi `eos` iba reštart služby `eos-ui`, nič iné.
+
+Skript beží z kópie v `/usr/local/bin`, ktorá patrí rootovi. Zmena `ops/deploy/` v repozitári sa preto na server nedostane sama: po jej merge zopakuj prvé dva príkazy `install`. Je to zámer, chybný commit tak nepokazí samotné nasadzovanie.
+
+| Čo chceš | Príkaz (ako root) |
+| --- | --- |
+| čo sa dialo | `journalctl -u eos-deploy -n 50 --no-pager` |
+| výsledok testov posledného pokusu | `cat /home/eos/.cache/eos-deploy/test.log` |
+| pozastaviť automatické nasadenie | `systemctl stop eos-deploy.timer` (zapnúť: `start`) |
+| skúsiť zlyhaný commit znova (napr. po výpadku siete) | `rm /home/eos/.cache/eos-deploy/failed && systemctl start eos-deploy.service` |
+
+Na návrat k predchádzajúcej verzii slúži pull request s `git revert`, nie zásah na serveri.
+
+### Ručne
+
+```bash
+su - eos -c 'cd ~/eos && git pull --ff-only && .venv/bin/python -m pip install -e ".[ui,import,ai,cloudflare]"'
 systemctl restart eos-ui
 ```
 

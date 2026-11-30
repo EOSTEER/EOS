@@ -1,0 +1,76 @@
+# Testy EOS pri každom pull requeste a pushi do main (ADR-0018, ADR-0032).
+# Povinná kontrola pre ochranu vetvy main je job "tests".
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unittest:
+    name: unittest (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.11 = minimum z pyproject.toml, 3.14 = verzia na serveri
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Prostredie (.venv so všetkými voliteľnými závislosťami)
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --quiet --upgrade pip
+          .venv/bin/python -m pip install --quiet -e '.[ui,import,ai,cloudflare]'
+          .venv/bin/python -c "import sys, importlib.metadata as m; print('Python', sys.version.split()[0], '· jsonschema', m.version('jsonschema'))"
+
+      - name: Celá testovacia sada (eos-run-tests)
+        run: |
+          set -o pipefail
+          .venv/bin/python -m unittest discover -s tests -v 2>&1 | tee test.log
+          # AGENTS.md bod 13 a eos-run-tests: preskočený test nie je úspech
+          result=$(tail -n 1 test.log)
+          echo "Výsledok: $result"
+          if [ "$result" != "OK" ]; then
+            echo "::error::Testy neskončili čistým OK (výsledok: $result). Preskočené testy sa nepočítajú ako úspech."
+            exit 1
+          fi
+
+      - name: Nástenka a citlivé údaje (scripts.status kontrola)
+        run: .venv/bin/python -m scripts.status kontrola
+
+      - name: Nič z intake/ v gite (job_intake check)
+        run: .venv/bin/python scripts/job_intake.py check
+
+  tests:
+    # Jeden stabilný názov kontroly pre ochranu vetvy, nezávislý od verzií Pythonu.
+    name: tests
+    needs: unittest
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Všetky verzie Pythonu prešli
+        run: |
+          if [ "${{ needs.unittest.result }}" != "success" ]; then
+            echo "::error::unittest: ${{ needs.unittest.result }}"
+            exit 1
+          fi

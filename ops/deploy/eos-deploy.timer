@@ -1,0 +1,11 @@
+# Každé 2 minúty skontroluje, či je na origin/main nový commit (ADR-0032).
+[Unit]
+Description=EOS automatické nasadenie každé 2 minúty
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+RandomizedDelaySec=15s
+
+[Install]
+WantedBy=timers.target
