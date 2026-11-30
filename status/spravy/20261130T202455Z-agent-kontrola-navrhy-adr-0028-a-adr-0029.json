@@ -1,0 +1,21 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261130T202455Z-agent-kontrola-navrhy-adr-0028-a-adr-0029",
+  "cas": "2026-11-30T20:24:55Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: návrhy ADR-0028 a ADR-0029 a dotazník",
+  "text": "Čo sa mení: dva návrhy ADR v stave Draft (export ponuky do PDF a Excelu; návrh operácií a časov z výkresu cez Claude API) a dotazník pre Marca. Kód a závislosti bez zmien.\nNa čo sa pozrieť:\n1. Obe ADR predčasne otvárajú úzku časť etapy C (zápis cez openpyxl) a druhú časť etapy E (výkresy do API). Treba tvoje schválenie; TECH_STACK.md sa zmení až potom.\n2. ADR-0029 krok 1 potrebuje 10 až 20 zákaziek so skutočnými časmi. Dnes ich v EOS nemá žiadna.\nTesty: 389 passed, 0 failed, 0 skipped.",
+  "zavaznost": "poznamka",
+  "vetva": "docs/ponuka-export-a-odhad-casov",
+  "commit": null,
+  "subory": [
+    "adr/ADR-0028_Quote_export_to_PDF_and_Excel.md",
+    "adr/ADR-0029_Operation_time_estimate_from_drawing.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
