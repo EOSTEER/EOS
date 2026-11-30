@@ -168,9 +168,10 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
             G.save_config(address, password, path)
         else:
             G.delete_config(path)
-    eos_nastroje = Nastroje(root, P.Prevadzka(sklad.intake), nastenka)
+    prevadzka = P.Prevadzka(sklad.intake)
+    eos_nastroje = Nastroje(root, prevadzka, nastenka)
     supplier_proposal = claude_chat.register(app, sablony, sklad.intake / "_eos" / "chat", nastenka, eos_nastroje)
-    prevadzka_ui.register(app, sablony, P.Prevadzka(sklad.intake), gmail_provider, gmail_saver, supplier_proposal)
+    prevadzka_ui.register(app, sablony, prevadzka, gmail_provider, gmail_saver, supplier_proposal)
 
     def zakazka_alebo_404(job_ref: str) -> dict:
         try:
@@ -263,24 +264,55 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
             ciel["preskocene"] = ", ".join(preskocene)
         return RedirectResponse("/?" + urlencode(ciel), status_code=303)
 
-    @app.get("/zakazka/{job_ref}", response_class=HTMLResponse)
-    def zakazka(request: Request, job_ref: str, preskocene: str = ""):
-        z = zakazka_alebo_404(job_ref)
-        k = sklad.nacitaj_kalkulaciu(job_ref)
-        order_summary = ""
+    def order_summary_of(job_ref: str, z: dict) -> str:
+        """Súhrn objednávky z Gmailu (riadky „Pole: hodnota“), ak ju zákazka má."""
         for file in z["subory"]:
             if re.fullmatch(r"objednavka/objednavka-[a-f0-9]{32}\.txt", file["path"]):
                 try:
                     source = sklad.cesta_suboru(job_ref, file["path"])
                     with source.open(encoding="utf-8") as stream:
-                        order_summary = stream.read(4096).partition("\n\nPôvodný e-mail\n")[0].strip()
+                        return stream.read(4096).partition("\n\nPôvodný e-mail\n")[0].strip()
                 except (KeyError, OSError, UnicodeError):
-                    pass
-                break
+                    return ""
+        return ""
+
+    @app.get("/zakazka/{job_ref}", response_class=HTMLResponse)
+    def zakazka(request: Request, job_ref: str, preskocene: str = ""):
+        z = zakazka_alebo_404(job_ref)
+        k = sklad.nacitaj_kalkulaciu(job_ref)
+        ponuky = sorted((q for q in prevadzka.list("ponuky") if q.get("jobRef") == job_ref),
+                        key=lambda q: q.get("updatedAt", ""), reverse=True)
         return sablony.TemplateResponse(request, "zakazka.html", {
-            "z": z, "preskocene": preskocene, "order_summary": order_summary,
+            "z": z, "preskocene": preskocene, "order_summary": order_summary_of(job_ref, z), "ponuky": ponuky,
             **kontext_kalkulacie(job_ref, k),
         })
+
+    @app.post("/zakazka/{job_ref}/ponuka")
+    def ponuka_z_kalkulacie(job_ref: str):
+        """Nová ponuka (koncept) z kalkulácie: položka = zákazka, množstvo a cena za kus z výpočtu.
+
+        Zákazníka a e-mail prevezme zo súhrnu objednávky z Gmailu, ak ho zákazka má. Cenu treba skontrolovať.
+        """
+        z = zakazka_alebo_404(job_ref)
+        k = sklad.nacitaj_kalkulaciu(job_ref)
+        if not k:
+            raise HTTPException(409, "Zákazka ešte nemá kalkuláciu.")
+        vysledok = K.vypocitaj(k)
+        polia = dict(line.split(": ", 1) for line in order_summary_of(job_ref, z).splitlines() if ": " in line)
+        nazov = (z.get("nazov") or job_ref).strip()[:300]
+        ponuka = {
+            "id": P.new_id("cp"), "number": prevadzka_ui.next_quote_number(prevadzka), "status": "draft",
+            "subject": nazov, "jobRef": job_ref,
+            "items": [{"name": nazov, "qty": k["mnozstvo"], "unit": "ks", "unitPrice": vysledok["zaKus"],
+                       "note": f"Z kalkulácie {job_ref}"}],
+            "notes": f"Cena z kalkulácie EOS {job_ref} ({vysledok['spolu']:.2f} € spolu). Pred odoslaním skontroluj.",
+        }
+        for pole, kluc in (("Zákazník", "customer"), ("Kontaktný e-mail", "email")):
+            if polia.get(pole):
+                ponuka[kluc] = polia[pole].strip()[:300]
+        ulozena = prevadzka.save("ponuky", ponuka)
+        audit("quote.from_job", job=job_ref, quote=ulozena["id"])
+        return RedirectResponse(f"/ponuka/{ulozena['id']}", status_code=303)
 
     @app.post("/zakazka/{job_ref}/import")
     def importuj(request: Request, job_ref: str, subor: str = Form(...)):
@@ -431,10 +463,37 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
             return sablony.TemplateResponse(request, "nova.html", job_form(
                 chyba=str(error), nazov=nazov, kto=kto, gmail=gmail, source=message,
                 order=order, thread=vlakno), status_code=422)
-        return await uloz_podklady(job_ref, priecinok, subory)
+        return await uloz_podklady(job_ref, priecinok, subory,
+                                   uloz_prilohy_z_gmailu(gmail, vlakno, message, job_ref, form))
 
-    async def uloz_podklady(job_ref: str, priecinok: str, subory: list[UploadFile]):
+    def uloz_prilohy_z_gmailu(gmail, vlakno: str, message: dict, job_ref: str, form) -> list[str]:
+        """Prílohy objednávky, ktoré používateľ zaškrtol (`prilohy` = poradie), do zvoleného druhu podkladu.
+
+        Vráti mená, ktoré sa neuložili. Chyba Gmailu zákazku nezruší, prílohy sa dajú nahrať ručne.
+        """
+        vybrane = {int(i) for i in form.getlist("prilohy") if str(i).isdigit()}
+        if not vybrane:
+            return []
+        try:
+            subory = gmail.attachment_files(vlakno, message.get("uid", ""))
+        except G.GmailError:
+            return [f"prílohy z Gmailu ({len(vybrane)})"]
         preskocene = []
+        for index, (meno, obsah) in enumerate(subory):
+            if index not in vybrane:
+                continue
+            druh = str(form.get(f"priloha-{index}", "dopyt"))
+            if druh not in KATEGORIE or not obsah:
+                preskocene.append(meno)
+                continue
+            try:
+                sklad.uloz_podklad(job_ref, druh, meno, obsah)
+            except ValueError:
+                preskocene.append(meno)
+        return preskocene
+
+    async def uloz_podklady(job_ref: str, priecinok: str, subory: list[UploadFile], preskocene: list[str] | None = None):
+        preskocene = list(preskocene or [])
         for f in subory:
             if not f.filename:
                 continue

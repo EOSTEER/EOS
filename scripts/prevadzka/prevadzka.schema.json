@@ -34,7 +34,8 @@
         "gmail": {"type": "object", "additionalProperties": false,
                   "properties": {"mailbox": {"$ref": "#/$defs/text"}, "threadId": {"$ref": "#/$defs/text"}, "messageId": {"$ref": "#/$defs/text"}, "from": {"$ref": "#/$defs/text"},
                                  "subject": {"$ref": "#/$defs/text"}, "draftSavedAt": {"$ref": "#/$defs/stamp"}}},
-        "orderId": {"$ref": "#/$defs/id"}
+        "orderId": {"$ref": "#/$defs/id"},
+        "jobRef": {"type": "string", "pattern": "^JOB-[0-9]{4}-[0-9]{4}$"}
       }
     },
     "order": {

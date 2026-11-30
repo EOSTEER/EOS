@@ -83,6 +83,23 @@
 </section>
 {% endif %}
 
+{% if k or ponuky %}
+<section class="panel ponuky-zakazky" aria-labelledby="h-ponuky">
+  <h3 id="h-ponuky">Cenová ponuka</h3>
+  {% if ponuky %}
+  <ul class="files">
+    {% for q in ponuky %}<li><a href="/ponuka/{{ q.id }}">{{ q.number or "bez čísla" }}</a> · {{ q.subject or "–" }} <span class="chip">{{ QUOTE_STATUS[q.status] }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if k %}
+  <form method="post" action="/zakazka/{{ z.jobRef }}/ponuka">
+    <button class="{{ '' if ponuky else 'primary' }}" type="submit">{{ "Ďalšia ponuka z kalkulácie" if ponuky else "Vytvoriť ponuku z kalkulácie" }}</button>
+    <span class="small muted">Položka, množstvo a cena za kus sa prevezmú z kalkulácie, zákazník z objednávky v Gmaile. Pred odoslaním skontroluj.</span>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
 <div id="kalkulacia">
 {% include "_kalkulacia.html" %}
 </div>
