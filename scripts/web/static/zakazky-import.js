@@ -69,7 +69,20 @@
         if (!byFolder.has(folder)) byFolder.set(folder, []);
         byFolder.get(folder).push(item);
       }
-      for (const [folder, list] of byFolder) groups.push({title: folder, files: list});
+      for (const [folder, list] of byFolder) {
+        // Priečinok so zákazkami v podpriečinkoch (napr. „Zákazky/V795/…“, „Zákazky/V868/…“):
+        // ak je každý súbor v podpriečinku, ktorý nie je druh podkladu, každý podpriečinok je zákazka.
+        const second = list.map((item) => item.path.split("/"));
+        const nested = second.every((parts) => parts.length >= 3 && !(parts[1].toLowerCase() in categories));
+        if (!nested) { groups.push({title: folder, files: list}); continue; }
+        const bySub = new Map();
+        list.forEach((item, i) => {
+          const sub = second[i][1];
+          if (!bySub.has(sub)) bySub.set(sub, []);
+          bySub.get(sub).push({...item, path: second[i].slice(1).join("/")});
+        });
+        for (const [sub, items] of bySub) groups.push({title: sub, files: items});
+      }
       if (loose.length) groups.push({title: loose[0].file.name.replace(/\.[^.]+$/, ""), files: loose});
       for (const group of groups) for (const f of group.files) f.category ??= categoryFromPath(f.path) || "vykresy";
       render();

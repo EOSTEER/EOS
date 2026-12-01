@@ -11,6 +11,17 @@
 
 Bez novej závislosti Pythonu a bez zmeny kódu v `scripts/`. Skript nasadenia overený lokálne na siedmich prípadoch (nič nové, dobrý commit, zlyhaný test, opakovaný zlyhaný commit, iba preskočený test, služba neodpovedá, lokálny commit na serveri). Workflowy GitHubu sa overia na prvom PR.
 
+## Rýchlejšia cesta e-mail → zákazka → ponuka - 2026-11-30
+
+- **Prílohy z Gmailu do zákazky:** pri zákazke z objednávky v Gmaile EOS ukáže prílohy so zaškrtnutím a druhom podkladu (predvolene Dopyt) a uloží ich cez `Sklad.uloz_podklad`. Nová metóda `Gmail.attachment_files` (štandardná knižnica) číta iba správu z daného vlákna, prílohy nad 25 MB vynechá. Výpadok Gmailu zákazku nezruší, chýbajúce prílohy sa vypíšu.
+- **Ponuka z kalkulácie:** v detaile zákazky panel **Cenová ponuka** s tlačidlom **Vytvoriť ponuku z kalkulácie** (`POST /zakazka/{job}/ponuka`). Koncept ponuky preberie názov zákazky, množstvo a cenu za kus z `K.vypocitaj`, zákazníka a e-mail zo súhrnu objednávky z Gmailu a ďalšie číslo CP. V nástrojovej schéme `scripts/prevadzka/prevadzka.schema.json` má ponuka nové voliteľné pole `jobRef`. Číslovanie ponúk je v `prevadzka_ui.next_quote_number`.
+- **Drag & drop:** priečinok so zákazkami v podpriečinkoch sa rozdelí na zákazky; rámček jasne hovorí „jeden priečinok = jedna zákazka“.
+- Návod v `docs/manual/UI.md`. Štyri nové testy v `tests/test_prevadzka.py`. Bez novej závislosti.
+
+## Návrhy: ponuka v PDF a Exceli, operácie a časy z výkresu (docs) - 2026-11-29
+
+Dva návrhy ADR v stave Draft. ADR-0028 navrhuje export jednej ponuky z EOS UI: PDF tlačou z prehliadača bez novej závislosti a `.xlsx` cez `openpyxl`, ktorý už je v `.[import]`. Údaje firmy budú v `intake/_eos/prevadzka/firma.json` mimo gitu. ADR-0029 navrhuje návrh operácií a časov z výkresu PDF cez Claude API, odvodený z referenčných zákaziek EOS. Najprv ide skúška na starých zákazkách bez UI, tlačidlo v UI príde až po jej vyhodnotení. Dotazník pre Marca: `docs/handoff/2026-11-29_ponuka-a-odhad-casov_otazky.md`, nadväzuje na dotazník „čo má EOS reálne robiť“ a vypĺňa sa spolu s Claudom. Kód a závislosti bez zmien.
+
 ## Zákazky: drag & drop priečinkov a súborov - 2026-11-29
 
 Na stránke Zákazky je rámček na pretiahnutie priečinkov a súborov (aj tlačidlá Vybrať priečinok / súbory). Každý priečinok je jedna nová zákazka s jeho názvom, voľné súbory jedna zákazka. Pred uložením je náhľad: názov zákazky, druh podkladu pri každom súbore (z podpriečinka s menom druhu, inak Výkresy) a upozornenie na existujúci názov. Nový `POST /zakazky/import` (najviac 300 súborov) založí zákazky cez existujúce `Sklad.nova_zakazka` a `uloz_podklad`, takže platia rovnaké pravidlá pre mená súborov a manifest. Skryté súbory (`.DS_Store`, `~$…`) sa vynechajú. Pretiahnuť súbory sa dá aj do formulárov Nová zákazka a Pridať podklady. Nový `scripts/web/static/zakazky-import.js` bez knižníc, návod v `docs/manual/UI.md`. Dva nové testy v `tests/test_web_ui.py`. Bez novej závislosti. Nahrávanie reálnych zákaziek na server čaká na rozhodnutie Marca o údajoch zákazníkov na serveri.
