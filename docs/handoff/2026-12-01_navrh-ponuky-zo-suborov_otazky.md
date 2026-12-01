@@ -8,7 +8,7 @@
 
 Navrhol si, aby EOS z podkladov, ktoré k zákazke nahráš, pripravil návrh ponuky: Claude prečíta výkres a dopyt, nájde materiál a nakupované diely najprv v sklade a u vašich dodávateľov, potom na webe, a čo nenájde alebo pri čom váha, sa ťa opýta. Nič sa nezapíše do kalkulácie ani neodošle bez tvojho potvrdenia.
 
-Robino zatiaľ rozhodol: **Claude smie čítať všetky podklady zákazky okrem mena odosielateľa** (meno a e-mail kontaktnej osoby zákazníka). Ak chceš inak, napíš to v otázke 1 alebo v dotazníku o údajoch (`2026-11-29_udaje-pre-prevadzku_otazky.md`), tvoja odpoveď platí.
+Robino zatiaľ rozhodol (otázky 2–4 má predvyplnené, môžeš ich zmeniť): **Claude smie čítať všetky podklady zákazky okrem mena odosielateľa** (meno a e-mail kontaktnej osoby zákazníka). Ak chceš inak, napíš to v otázke 1 alebo v dotazníku o údajoch (`2026-11-29_udaje-pre-prevadzku_otazky.md`), tvoja odpoveď platí.
 
 ## Ako odpovedať
 
@@ -46,19 +46,19 @@ Hľadá tam iba vtedy, keď v sklade a u vašich dodávateľov nič nenájde. Do
 - B: áno, ale iba na Slovensku a v Česku
 - C: nie, iba vaši dodávatelia; čo nenájde, sa ťa opýta
 
->
+> Robino 2026-12-01 (dočasne): A, u dodávateľov aj na otvorenom webe, bez obmedzenia krajiny. Ak chceš inak, napíš sem.
 
 ### 3. Kedy sa ťa má Claude radšej opýtať, než niečo navrhnúť?
 
 Napríklad: akosť materiálu nie je na výkrese, dve možné náhrady, cena je staršia než mesiac, polotovar je iba „na dopyt“. Napíš, čo z toho je pre teba dôležité a čo môže navrhnúť sám.
 
->
+> Robino 2026-12-01 (dočasne): vždy, keď si nie je istý; najprv urobí plán, ktorý potvrdíš (skill `eos-navrh-ponuky`). Doplň, čo sa má pýtať vždy.
 
 ### 4. Aký prídavok na polotovar má Claude rátať, ak ho výkres neurčuje?
 
 Napríklad +5 mm na priemere a +10 mm na dĺžke. Napíš hodnotu **aj odkiaľ je** (prax v dielni, norma, dodávateľ). Ak to závisí od materiálu alebo stroja, stačí napísať „opýtaj sa ma vždy“.
 
->
+> Robino 2026-12-01: vždy sa opýtať Marca. Ak chceš dať pravidlo so zdrojom, napíš ho sem.
 
 ## Rozsah
 
