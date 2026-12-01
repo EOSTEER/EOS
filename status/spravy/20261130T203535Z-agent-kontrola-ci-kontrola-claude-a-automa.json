@@ -1,0 +1,24 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261130T203535Z-agent-kontrola-ci-kontrola-claude-a-automa",
+  "cas": "2026-11-30T20:35:35Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: CI, kontrola Claude a automatické nasadenie (ADR-0032)",
+  "text": "Čo sa mení: nové GitHub Actions (testy so všetkými voliteľnými závislosťami na Pythone 3.11 a 3.14, kontrola Claude pri PR) a automatické nasadenie ťahom zo servera (ops/deploy/, systemd časovač každé 2 minúty). SERVER.md krok 7, TECH_STACK §7, BACKLOG, CHANGELOG.\nNa čo sa pozrieť:\n1. ADR-0032 je Draft. Implementácia je pripravená vo vetve, schválenie a merge sú na tebe.\n2. Workflowy GitHubu ešte nebežali. Overí ich prvý PR (YAML je syntakticky v poriadku, kroky testov sú overené lokálne).\n3. Na fungovanie treba od správcu repozitára: ochranu vetvy main s povinnou kontrolou \"tests\" a secret ANTHROPIC_API_KEY. Bez secretu sa kontrola Claude iba preskočí.\n4. Na serveri treba inštaláciu podľa SERVER.md krok 7 (ako root). Skript nasadenia je overený lokálne na 7 prípadoch, na serveri ešte nebežal.\n5. Sudo pravidlo /etc/sudoers.d/eos-deploy dovolí eos iba reštart eos-ui.service.\nTesty: 389 passed, 0 failed, 0 skipped (Python 3.12.16, jsonschema 4.26.0).",
+  "zavaznost": "dolezite",
+  "vetva": "ci/github-actions",
+  "commit": null,
+  "subory": [
+    "adr/ADR-0032_CI_and_automatic_deployment.md",
+    ".github/workflows/tests.yml",
+    ".github/workflows/claude-review.yml",
+    "ops/deploy/eos-deploy.sh",
+    "docs/manual/SERVER.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

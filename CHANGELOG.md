@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## Návrh ADR-0032: CI, kontrola Claude a automatické nasadenie (Draft) - 2026-11-30
+
+[ADR-0032](adr/ADR-0032_CI_and_automatic_deployment.md) a jeho implementácia na schválenie:
+- **Testy na GitHube.** Nový `.github/workflows/tests.yml` spúšťa pri každom PR a pushi do `main` celú sadu `unittest` so všetkými voliteľnými závislosťami na Pythone 3.11 a 3.14, plus `scripts.status kontrola` a `job_intake.py check`. Preskočený test je chyba. Výsledná kontrola `tests` je určená pre ochranu vetvy `main`.
+- **Kontrola Claude.** Nový `.github/workflows/claude-review.yml` so zadaním `.github/claude-review-prompt.md` prejde PR podľa `eos-pre-commit-review` krok 1–3 a napíše komentár s nálezmi pre Marca a Robina. Do repozitára nič nezapisuje. Potrebuje secret `ANTHROPIC_API_KEY`, bez neho sa preskočí.
+- **Automatické nasadenie.** Nový `ops/deploy/` (`eos-deploy.sh`, `eos-deploy.service`, `eos-deploy.timer`): server každé 2 minúty skontroluje `origin/main`, nový commit otestuje mimo bežiacej aplikácie, posunie iba fast-forward, doinštaluje závislosti, reštartuje `eos-ui` a overí odpoveď. Pri zlyhaní ostane stará verzia a príde správa `blokuje` pre Robina na nástenku. GitHub nepotrebuje prístup k serveru.
+- `docs/manual/SERVER.md` krok 7: inštalácia a obsluha automatického nasadenia. Ručný postup teraz inštaluje aj `.[cloudflare]` a používa `git pull --ff-only`.
+- `TECH_STACK.md` §7: GitHub Actions a `eos-deploy` ako návrh podľa ADR-0032.
+
+Bez novej závislosti Pythonu a bez zmeny kódu v `scripts/`. Skript nasadenia overený lokálne na siedmich prípadoch (nič nové, dobrý commit, zlyhaný test, opakovaný zlyhaný commit, iba preskočený test, služba neodpovedá, lokálny commit na serveri). Workflowy GitHubu sa overia na prvom PR.
+
 ## Rýchlejšia cesta e-mail → zákazka → ponuka - 2026-11-30
 
 - **Prílohy z Gmailu do zákazky:** pri zákazke z objednávky v Gmaile EOS ukáže prílohy so zaškrtnutím a druhom podkladu (predvolene Dopyt) a uloží ich cez `Sklad.uloz_podklad`. Nová metóda `Gmail.attachment_files` (štandardná knižnica) číta iba správu z daného vlákna, prílohy nad 25 MB vynechá. Výpadok Gmailu zákazku nezruší, chýbajúce prílohy sa vypíšu.

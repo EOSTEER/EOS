@@ -1,0 +1,20 @@
+# Automatické nasadenie EOS (ADR-0032). Spúšťa ho eos-deploy.timer.
+# Inštalácia: docs/manual/SERVER.md, krok 7.
+[Unit]
+Description=EOS automatické nasadenie z origin/main
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=eos
+Group=eos
+WorkingDirectory=/home/eos/eos
+# Rovnaká adresa ako v EOS_ALLOWED_HOSTS služby eos-ui (krok 3).
+Environment=EOS_HEALTH_HOST=vps.tail1234.ts.net
+ExecStart=/usr/local/bin/eos-deploy
+TimeoutStartSec=15min
+# NoNewPrivileges nie je zapnuté: reštart eos-ui ide cez sudo pravidlo
+# /etc/sudoers.d/eos-deploy, ktoré dovolí iba "systemctl restart eos-ui.service".
+PrivateTmp=yes
+ProtectSystem=full

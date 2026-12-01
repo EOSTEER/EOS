@@ -1,0 +1,128 @@
+# Kontrola pull requestu cez Claude Code (ADR-0032).
+# Claude prejde zmenu podľa skillu eos-pre-commit-review (kroky 1–3) a výsledok
+# napíše ako komentár do PR. Do repozitára nič nezapisuje.
+#
+# Potrebuje secret ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions).
+# Bez neho sa job preskočí s upozornením. PR z forkov sa nekontrolujú (nemajú secrets).
+name: claude-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Číslo pull requestu"
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.draft == false &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+      CLAUDE_MODEL: ${{ vars.CLAUDE_REVIEW_MODEL || 'claude-sonnet-5-5' }}
+    steps:
+      - name: Je nastavený ANTHROPIC_API_KEY?
+        id: key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Secret ANTHROPIC_API_KEY nie je nastavený, kontrola Claude sa preskočí."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          fetch-depth: 0
+          # Token sa neuloží do .git/config, Claude k nemu nemá prístup.
+          persist-credentials: false
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/pull/{0}/head', inputs.pr) || '' }}
+
+      - name: Základná vetva PR
+        if: steps.key.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json baseRefName -q .baseRefName)
+          echo "BASE_REF=$base" >> "$GITHUB_ENV"
+          git fetch --quiet "https://github.com/$GITHUB_REPOSITORY.git" "+refs/heads/$base:refs/remotes/origin/$base"
+
+      - uses: actions/setup-python@v5
+        if: steps.key.outputs.ok == 'true'
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          node-version: "22"
+
+      - name: Prostredie
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --quiet -e '.[ui,import,ai,cloudflare]'
+          npm install --global --silent @anthropic-ai/claude-code
+
+      - name: Kontrola Claude
+        if: steps.key.outputs.ok == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude -p "$(cat .github/claude-review-prompt.md)" \
+            --model "$CLAUDE_MODEL" \
+            --max-turns 60 \
+            --output-format json \
+            --allowedTools "Read,Grep,Glob,Write,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(.venv/bin/python -m unittest:*),Bash(.venv/bin/python -m scripts.status kontrola:*),Bash(.venv/bin/python -m scripts.status zoznam:*),Bash(.venv/bin/python scripts/job_intake.py check:*)" \
+            > claude-output.json || echo "::warning::claude skončil s kódom $?"
+          if [ ! -s claude-review.md ]; then
+            printf '## Kontrola Claude\n\nClaude nevytvoril správu. Pozri [log behu](%s).\n\nVÝSLEDOK: BLOKUJE\n' \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > claude-review.md
+          fi
+
+      - name: Komentár do PR
+        if: steps.key.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '\n\n<sub>Commit %s · [log behu](%s) · model %s</sub>\n' \
+            "$(git rev-parse --short HEAD)" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$CLAUDE_MODEL" \
+            >> claude-review.md
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file claude-review.md
+
+      - name: Výsledok
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          result=$(grep -oE '^VÝSLEDOK: (OK|DOLEZITE|BLOKUJE)$' claude-review.md | tail -n 1)
+          echo "$result"
+          if [ "$result" = "VÝSLEDOK: BLOKUJE" ]; then
+            echo "::error::Kontrola Claude našla blokujúci problém, pozri komentár v PR."
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.key.outputs.ok == 'true'
+        with:
+          name: claude-review
+          path: |
+            claude-review.md
+            claude-output.json
+          retention-days: 14
