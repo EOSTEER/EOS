@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Návrh ADR-0033: návrh ponuky z podkladov zákazky (Draft) - 2026-12-01
+
+[ADR-0033](adr/ADR-0033_Quote_draft_from_job_files.md) navrhuje nástroj, ktorý z podkladov zákazky (výkres PDF, dopyt, tabuľky) vytiahne materiál, nakupované diely a služby, hľadá ich v poradí sklad → záznamy dodávateľov → weby dodávateľov → otvorený web a nejasnosti vráti ako otázky pre Marca. Do kalkulácie ide iba potvrdený riadok. Najprv skúška na starých zákazkách bez UI, panel v detaile zákazky až po vyhodnotení. Odchyľuje sa od ADR-0024 (otvorený web, výkresy). Dočasné pravidlo Software Architecta: Claude smie čítať všetky podklady okrem mena odosielateľa, kým Marco neodpovie. Dotazník pre Marca: `docs/handoff/2026-12-01_navrh-ponuky-zo-suborov_otazky.md`. Kód a závislosti bez zmien.
+
 ## Návrh ADR-0032: CI, kontrola Claude a automatické nasadenie (Draft) - 2026-11-30
 
 [ADR-0032](adr/ADR-0032_CI_and_automatic_deployment.md) a jeho implementácia na schválenie:
