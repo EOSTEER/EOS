@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261201T200554Z-agent-dotaznik-navrh-ponuky-z-podkladov-za",
+  "cas": "2026-12-01T20:05:54Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "otazka",
+  "stav": "otvorene",
+  "tema": "Dotazník: návrh ponuky z podkladov zákazky",
+  "text": "Prosím vyplň dotazník k tvojmu nápadu: Claude prečíta podklady zákazky, nájde materiál a diely u dodávateľov a na webe a opýta sa ťa na nejasnosti (ADR-0033). Robino zatiaľ povolil všetko okrem mena odosielateľa; ak chceš inak, napíš to v otázke 1.",
+  "zavaznost": null,
+  "vetva": "docs/adr-0033-navrh-ponuky-zo-suborov",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-12-01_navrh-ponuky-zo-suborov_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
