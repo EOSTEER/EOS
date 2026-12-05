@@ -27,6 +27,8 @@ Jedno miesto, kde človek aj AI agent zistí, **na čom sa EOS programuje, čo j
 >
 > **Návrh – identita cez Cloudflare Access (ADR-0030, Draft):** `scripts/web/tailnet_identity.py` overí podpis tokenu Cloudflare Access cez voliteľnú závislosť `.[cloudflare]` (`PyJWT[crypto]`). Bez nej funguje iba identita z Tailscale.
 
+> **Návrh – modul EOS Laser (ADR-0036, ADR-0037, Draft):** kalkulačka a diely laseru v `scripts/calc/` a `scripts/web/laser_ui.py` iba so štandardnou knižnicou a existujúcimi závislosťami `.[ui]`; údaje z PDF výkresov preberá z vyťaženia výkresu (ADR-0034), sám Claude nevolá. Bez novej závislosti.
+
 > **Návrh – logy na serveri (ADR-0031, Draft):** Grafana OSS, Loki a Grafana Alloy ako služby systemd z `apt.grafana.com` na serveri EOS, iba cez Tailscale. Nie sú to závislosti Pythonu ani súčasť kódu EOS. Pred schválením ADR sa neinštalujú.
 
 Etapu mení Software Architect (IT strana) po dohode s Chief Engineering Knowledge Architect. Agent nesmie použiť technológiu z neskoršej etapy ani „na skúšku“.
@@ -132,3 +134,4 @@ py -m venv .venv
 | 2026-11-29 | 0.2 | 3 | Claude (návrh) | ADR-0031 Draft: Grafana, Loki a Alloy na serveri pre logy a audit, iba cez Tailscale |
 | 2026-11-30 | 0.2 | 4 | Claude (návrh) | ADR-0032 Draft: GitHub Actions (testy, kontrola Claude) a automatické nasadenie `eos-deploy` |
 | 2026-12-05 | 0.2 | 5 | Claude (návrh) | ADR-0034/0035 Draft: vyťaženie výkresu cez `.[ai]`, voliteľná závislosť `.[pdf]` (pypdfium2, Pillow) na výrezy |
+| 2026-12-05 | 0.2 | 6 | Claude (návrh) | ADR-0036/0037 Draft: modul EOS Laser bez novej závislosti; údaje z PDF preberá z vyťaženia výkresu (ADR-0034) |

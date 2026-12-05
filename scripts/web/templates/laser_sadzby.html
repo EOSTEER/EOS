@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% set active = "laser" %}
+{% block title %}Sadzby laseru{% endblock %}
+{% block content %}
+{% macro fmt(v) %}{% if v is not none %}{{ ("%g" % v).replace(".", ",") }}{% endif %}{% endmacro %}
+{% macro src(name, value) %}<select name="{{ name }}" aria-label="Zdroj">
+  <option value="">– zdroj –</option>{% for k, label in LASER_SOURCES.items() %}<option value="{{ k }}" {% if value == k %}selected{% endif %}>{{ label }}</option>{% endfor %}
+</select>{% endmacro %}
+{% macro valrow(prefix, label, unit, hint, v) %}
+<tr><td><b>{{ label }}</b> <span class="unit">({{ unit }})</span><br><span class="hint">{{ hint }}</span></td>
+  <td><input class="num" type="text" inputmode="decimal" name="{{ prefix }}-value" value="{{ fmt(v.value) }}" aria-label="{{ label }}"></td>
+  <td>{{ src(prefix ~ "-source", v.source) }}</td>
+  <td><input type="text" name="{{ prefix }}-ref" value="{{ v.reference or '' }}" placeholder="napr. cenník dodávateľa 11/2026" aria-label="Odkaz na zdroj – {{ label }}"></td></tr>
+{% endmacro %}
+<div class="head">
+  <div>
+    <span class="eyebrow">Laserové rezanie · údaje mimo gitu (intake/_eos/laser/)</span>
+    <h1>Sadzby a zdroje</h1>
+    <p class="muted">Čísla, z ktorých kalkulačka počíta, rozdelené do profilov: vlastný stroj alebo cenník dodávateľa. V kóde nie je žiadne číslo. Každé uloženie vytvorí novú verziu; staré verzie ostanú, aby sa dala každá cena zopakovať.</p>
+  </div>
+  <a class="btn" href="/laser">← Späť na kalkulačku</a>
+</div>
+
+<section class="panel laser-profiles" aria-labelledby="h-profily">
+  <h2 id="h-profily">Profily</h2>
+  {% if profiles %}
+  <div class="tbl"><table><thead><tr><th>Profil</th><th>Druh</th><th class="num">Verzia</th><th class="num">Materiály</th><th>Zmenené</th></tr></thead><tbody>
+    {% for pr in profiles %}<tr{% if pr.id == profile_id %} class="group"{% endif %}><td><a href="/laser/sadzby?profil={{ pr.id }}">{{ pr.name }}</a></td><td>{{ LASER_KINDS[pr.kind] }}</td><td class="num">v{{ pr.version }}</td><td class="num">{{ pr.materials }}</td><td class="small muted">{{ (pr.updated or "")[:16].replace("T", " ") }} {{ pr.updatedBy or "" }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="muted">Zatiaľ nie je žiadny profil. Založte prvý – napríklad pre stroj, na ktorom budete rezať, alebo pre dodávateľa, ktorého cenník poznáte.</p>{% endif %}
+  <form method="post" action="/laser/sadzby/novy" class="laser-save" style="margin-top:12px">
+    <label class="field"><span class="lbl">Nový profil – názov</span><input type="text" name="name" placeholder="napr. Vláknový laser hala 2" required></label>
+    <label class="field"><span class="lbl">Druh</span><select name="kind">{% for k, label in LASER_KINDS.items() %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select></label>
+    <label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
+    <button type="submit">Založiť profil</button>
+    <span class="hint">Vlastný stroj = rezné rýchlosti a sadzba stroja. Dodávateľ = jeho cenník prepočítaný na rovnaké položky (ak ho tak poskytuje); presnú cenu dodávateľa zapíšete pri zákazke z jeho ponuky.</span>
+  </form>
+</section>
+{% if rates %}
+<p class="muted">Upravujete profil <b>{{ rates.profile.name }}</b>, verzia {{ rates.profile.version }}{% if rates.profile.validFrom %} platná od {{ rates.profile.validFrom }}{% endif %}.
+  {% if versions|length > 1 %}Staršie verzie: {% for v in versions|reverse %}{% if v != rates.profile.version %}<a href="/laser/sadzby?profil={{ profile_id }}&verzia={{ v }}">v{{ v }}</a> {% endif %}{% endfor %}{% endif %}</p>
+{% if readonly %}<ul class="alerts"><li class="info">Toto je stará verzia, iba na prezretie. <a href="/laser/sadzby?profil={{ profile_id }}">Otvoriť aktuálnu verziu</a>.</li></ul>{% endif %}
+
+{% if ok and rates %}<ul class="alerts"><li class="info">Sadzby sú uložené ako verzia {{ rates.profile.version }}{% if rates.updated %} ({{ rates.updated[:16].replace("T", " ") }} UTC{% if rates.updatedBy %}, {{ rates.updatedBy }}{% endif %}){% endif %}.</li></ul>{% endif %}
+{% if chyby %}<div class="err"><b>Neuložené:</b><ul>{% for c in chyby %}<li>{{ c }}</li>{% endfor %}</ul></div>{% endif %}
+
+<details class="panel laser-help" open>
+  <summary><b>Ako vyplniť</b></summary>
+  <div class="laser-help-body">
+    <p>Každá hodnota potrebuje <b>zdroj</b>. Hodnota bez zdroja sa do ceny nepoužije a kalkulačka napíše, že chýba.</p>
+    <ul>
+      <li><b>N</b> – norma alebo záväzný predpis,</li>
+      <li><b>L</b> – literatúra, katalóg, technologické tabuľky výrobcu stroja,</li>
+      <li><b>P</b> – skúsenosť z praxe (odhad technológa),</li>
+      <li><b>V</b> – overené na reálnej výrobe (zmerané na stroji, skutočné náklady).</li>
+    </ul>
+    <p>Do odkazu napíšte, kde sa hodnota dá overiť: napr. „Tabuľka rezných parametrov stroja, list O₂ 3 mm“ alebo „faktúra 2026-118“. Rýchlosti rezu a časy prepichu nájdete v technologických tabuľkách stroja; ideálne ich overte meraním (zdroj V).</p>
+    <p>Prázdne pole = hodnota nie je zadaná. Desatinná čiarka aj bodka sú v poriadku.</p>
+  </div>
+</details>
+
+<form method="post" action="/laser/sadzby" class="laser-rates">
+<input type="hidden" name="profil" value="{{ profile_id }}">
+<fieldset class="laser-rates" style="border:0;padding:0;margin:0" {% if readonly %}disabled{% endif %}>
+  <section class="panel">
+    <h2>Stroj a všeobecné sadzby</h2>
+    <label class="field wide"><span class="lbl">Stroj</span>
+      <input type="text" name="machine" value="{{ rates.machine or '' }}" placeholder="napr. vláknový laser – hala 2">
+      <span class="hint">Pre ktorý stroj sadzby platia. Iba text, na informáciu.</span></label>
+    <div class="tbl"><table>
+      <thead><tr><th>Sadzba</th><th>Hodnota</th><th>Zdroj</th><th>Odkaz na zdroj</th></tr></thead>
+      <tbody>
+      {% for key, (label, unit, hint) in LASER_GENERAL.items() %}{{ valrow("g-" ~ key, label, unit, hint, rates.general[key]) }}{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+
+  {% for m in rates.materials %}{% set i = loop.index0 %}
+  <section class="panel">
+    <div class="laser-mat-head">
+      <label class="field"><span class="lbl">Materiál</span>
+        <input type="text" name="m-{{ i }}-name" value="{{ m.name }}" required></label>
+      <input type="hidden" name="m-{{ i }}-id" value="{{ m.id }}">
+      <label class="check"><input type="checkbox" name="m-{{ i }}-del"> Odstrániť materiál</label>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Údaj</th><th>Hodnota</th><th>Zdroj</th><th>Odkaz na zdroj</th></tr></thead>
+      <tbody>
+        {{ valrow("m-" ~ i ~ "-density", "Hustota", "kg/m³", "Z materiálového listu alebo normy materiálu.", m.densityKgM3) }}
+        {{ valrow("m-" ~ i ~ "-price", "Cena plechu", "€/kg", "Nákupná cena tabule prepočítaná na kg.", m.priceEurPerKg) }}
+      </tbody>
+    </table></div>
+    <h3 style="margin-top:14px">Hrúbky a rezné parametre</h3>
+    <p class="hint">Jeden riadok = jedna hrúbka, ktorú viete rezať. Rýchlosť a prepich z technologickej tabuľky stroja alebo z merania.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Hrúbka (mm)</th><th>Rýchlosť rezu (m/min)</th><th>Prepich (s)</th><th>Zdroj</th><th>Odkaz na zdroj</th><th>Odstrániť</th></tr></thead>
+      <tbody>
+      {% for t in m.thicknesses %}{% set p = "m-" ~ i ~ "-t-" ~ loop.index0 %}
+        <tr><td><input class="num" type="text" inputmode="decimal" name="{{ p }}-thickness" value="{{ fmt(t.thicknessMm) }}" aria-label="Hrúbka"></td>
+          <td><input class="num" type="text" inputmode="decimal" name="{{ p }}-speed" value="{{ fmt(t.cutSpeedMPerMin) }}" aria-label="Rýchlosť rezu"></td>
+          <td><input class="num" type="text" inputmode="decimal" name="{{ p }}-pierce" value="{{ fmt(t.pierceS) }}" aria-label="Čas prepichu"></td>
+          <td>{{ src(p ~ "-source", t.source) }}</td>
+          <td><input type="text" name="{{ p }}-ref" value="{{ t.reference or '' }}" aria-label="Odkaz na zdroj"></td>
+          <td><input type="checkbox" name="{{ p }}-del" aria-label="Odstrániť hrúbku"></td></tr>
+      {% endfor %}
+      {% set p = "m-" ~ i ~ "-t-new" %}
+        <tr class="new"><td><input class="num" type="text" inputmode="decimal" name="{{ p }}-thickness" placeholder="nová" aria-label="Nová hrúbka"></td>
+          <td><input class="num" type="text" inputmode="decimal" name="{{ p }}-speed" aria-label="Rýchlosť rezu"></td>
+          <td><input class="num" type="text" inputmode="decimal" name="{{ p }}-pierce" aria-label="Čas prepichu"></td>
+          <td>{{ src(p ~ "-source", None) }}</td>
+          <td><input type="text" name="{{ p }}-ref" aria-label="Odkaz na zdroj"></td><td></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  {% endfor %}
+
+  <section class="panel">
+    <h2>Pridať materiál</h2>
+    <p class="hint">Vyplňte názov (napr. „Konštrukčná oceľ S235“) a uložte. Hrúbky potom pridáte v jeho tabuľke.</p>
+    <label class="field wide"><span class="lbl">Názov materiálu</span><input type="text" name="m-new-name" value=""></label>
+    <div class="tbl"><table><thead><tr><th>Údaj</th><th>Hodnota</th><th>Zdroj</th><th>Odkaz na zdroj</th></tr></thead><tbody>
+      {{ valrow("m-new-density", "Hustota", "kg/m³", "Z materiálového listu alebo normy materiálu.", {"value": None, "source": None, "reference": None}) }}
+      {{ valrow("m-new-price", "Cena plechu", "€/kg", "Nákupná cena tabule prepočítaná na kg.", {"value": None, "source": None, "reference": None}) }}
+    </tbody></table></div>
+  </section>
+
+  <div class="panel laser-save">
+    <label class="field"><span class="lbl">Kto mení sadzby</span><input type="text" name="kto" value="{{ kto or rates.updatedBy or '' }}" placeholder="meno"></label>
+    <button type="submit" class="primary">Uložiť ako novú verziu</button>
+    <span class="hint">{% if rates.updated %}Naposledy zmenené {{ rates.updated[:16].replace("T", " ") }} UTC{% if rates.updatedBy %} ({{ rates.updatedBy }}){% endif %}.{% else %}Sadzby ešte neboli uložené.{% endif %}</span>
+  </div>
+</fieldset>
+</form>
+{% endif %}
+{% endblock %}

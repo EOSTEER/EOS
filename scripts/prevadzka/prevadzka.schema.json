@@ -18,7 +18,8 @@
     "quoteItem": {
       "type": "object", "additionalProperties": false, "required": ["name"],
       "properties": {"name": {"$ref": "#/$defs/text"}, "qty": {"$ref": "#/$defs/number"}, "unit": {"$ref": "#/$defs/text"},
-                     "unitPrice": {"$ref": "#/$defs/number"}, "note": {"$ref": "#/$defs/text"}}
+                     "unitPrice": {"$ref": "#/$defs/number"}, "note": {"$ref": "#/$defs/text"},
+                     "laserPart": {"$ref": "#/$defs/text", "description": "Diel laseru JOB-…/P-…@revízia (ADR-0037)"}}
     },
     "quote": {
       "allOf": [{"$ref": "#/$defs/common"}],

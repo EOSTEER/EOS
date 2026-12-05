@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% set active = "laser" %}
+{% block title %}Ceny dodávateľov laseru{% endblock %}
+{% block content %}
+{% macro num(v, d=2) %}{{ ("{:,.%df}" % d).format(v).replace(",", " ").replace(".", ",") }}{% endmacro %}
+<div class="head">
+  <div>
+    <span class="eyebrow"><a href="/laser">Laser</a> · história cien (ADR-0037, fáza 4)</span>
+    <h1>Ceny dodávateľov</h1>
+    <p class="muted">Všetky zapísané ponuky dodávateľov laseru zo zákaziek, od najnovšej. Pomáha odhadnúť cenu ďalšieho dopytu a vybrať dodávateľa.</p>
+  </div>
+  <a class="btn" href="/laser">← Späť na kalkulačku</a>
+</div>
+{% if rows %}
+<div class="tbl"><table>
+  <thead><tr><th>Dátum</th><th>Dodávateľ</th><th>Zákazka</th><th>Diel</th><th>Materiál</th><th class="num">mm</th><th class="num">ks</th><th class="num">€/ks</th><th class="num">Lehota (dni)</th><th>Zdroj</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td class="small">{{ r.at[:10] }}</td><td>{{ r.supplier }}</td><td><a href="/zakazka/{{ r.jobRef }}/laser">{{ r.jobRef }}</a></td><td>{{ r.part }}</td>
+    <td class="small">{{ r.material or "–" }}</td><td class="num">{{ r.thickness if r.thickness is not none else "–" }}</td><td class="num">{{ r.qty if r.qty is not none else "–" }}</td>
+    <td class="num">{{ num(r.unit) }}</td><td class="num">{{ r.lead if r.lead is not none else "–" }}</td><td><span class="chip">{{ r.source }}</span></td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="empty">Zatiaľ žiadne ponuky dodávateľov. Zapisujú sa v zákazke → Laser – diely → Ponuky dodávateľov.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eos.local/tools/laser_sadzby.schema.json",
+  "title": "Sadzby kalkulačky laserového rezania v0",
+  "description": "Nástrojový formát pre stránku Laser v UI v0 (ADR-0036). Nie je kontrakt EOS, nie je v schemas/ ani v indexe. Ukladá sa iba v intake/_eos/laser/ mimo gitu: profily ako profily/<id>/v<NNNN>.json (ADR-0037), starší súbor sadzby.json sa prevezme ako prvá verzia. Každá hodnota nesie zdrojovú klasifikáciu N/L/P/V (EOS-000); hodnota bez zdroja sa do výpočtu nepoužije.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "general",
+    "materials"
+  ],
+  "properties": {
+    "formatVersion": {
+      "const": "0.1.0"
+    },
+    "updated": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "updatedBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120
+    },
+    "machine": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200,
+      "description": "Stroj, pre ktorý sadzby platia (text, kým nie je väzba na entitu Machine)."
+    },
+    "general": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "machineRateEurPerMin": {
+          "$ref": "#/$defs/value"
+        },
+        "rapidPerContourS": {
+          "$ref": "#/$defs/value"
+        },
+        "handlingPerPieceMin": {
+          "$ref": "#/$defs/value"
+        },
+        "partGapMm": {
+          "$ref": "#/$defs/value"
+        },
+        "netAreaFactor": {
+          "$ref": "#/$defs/value"
+        },
+        "bendEurPerBend": {
+          "$ref": "#/$defs/value"
+        },
+        "bendSetupEur": {
+          "$ref": "#/$defs/value"
+        },
+        "jobSetupEur": {
+          "$ref": "#/$defs/value"
+        },
+        "minimumOrderEur": {
+          "$ref": "#/$defs/value"
+        },
+        "markupPercent": {
+          "$ref": "#/$defs/value"
+        },
+        "vatPercent": {
+          "$ref": "#/$defs/value"
+        },
+        "marginPercent": {
+          "$ref": "#/$defs/value"
+        },
+        "minFeatureMm": {
+          "$ref": "#/$defs/value"
+        }
+      }
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "densityKgM3",
+          "priceEurPerKg",
+          "thicknesses"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "densityKgM3": {
+            "$ref": "#/$defs/value"
+          },
+          "priceEurPerKg": {
+            "$ref": "#/$defs/value"
+          },
+          "thicknesses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "thicknessMm",
+                "cutSpeedMPerMin",
+                "pierceS",
+                "source",
+                "reference"
+              ],
+              "properties": {
+                "thicknessMm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "cutSpeedMPerMin": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0
+                },
+                "pierceS": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "source": {
+                  "$ref": "#/$defs/source"
+                },
+                "reference": {
+                  "$ref": "#/$defs/reference"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "version"
+      ],
+      "description": "Profil a jeho verzia. Uložená verzia sa nemení; zmena = nová verzia (ADR-0037).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "enum": [
+            "internal",
+            "supplier"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "validFrom": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "enum": [
+        "N",
+        "L",
+        "P",
+        "V",
+        null
+      ]
+    },
+    "reference": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300
+    },
+    "value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "source",
+        "reference"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "reference": {
+          "$ref": "#/$defs/reference"
+        }
+      }
+    }
+  }
+}
