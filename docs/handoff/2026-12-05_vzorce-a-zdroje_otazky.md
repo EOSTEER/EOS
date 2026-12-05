@@ -1,6 +1,6 @@
 # Otázky: vzorce a zdroje pre výpočet z výkresu
 
-**Prečo:** Podľa odpovedí sa doplní ADR-0034 a metodika MET-001. EOS bude počítať hmotnosť a časy kódom, ale iba so vzorcami a hodnotami, ktoré majú zdroj a ktoré si potvrdil.
+**Prečo:** Podľa odpovedí sa doplní ADR-0034, metodika MET-001 a nastavenie stránky Parametre. EOS bude počítať hmotnosť a časy kódom, ale iba so vzorcami a hodnotami, ktoré majú zdroj a ktoré si potvrdil.
 **Od:** agent (Claude) pre Robina · **Pre:** Marco · **Čo sa s odpoveďami stane:** zapíšu sa do MET-001 ako zdroje (norma, kniha, prax firmy) a podľa nich sa naprogramuje výpočet hmotnosti
 **Dátum:** 2026-12-05
 
@@ -95,5 +95,95 @@ Pri skúške mali niektoré diely v rozpiske polotovar väčší než hotový ro
 
 - A: zastaviť návrh a vypýtať model od zákazníka
 - B: pokračovať s tým, čo je na výkrese, a chýbajúce kóty označiť ako otázku
+
+>
+
+## Parametre v aplikácii
+
+V EOS pribudla stránka **Parametre** (ADR-0034, zatiaľ návrh). Hodnoty a vzorce sa tam menia s menom a dôvodom a kalkulácie sa hneď prepočítajú. Tieto otázky rozhodnú, ako ju nastaviť.
+
+### 10. Kto smie meniť hodnoty a vzorce na stránke Parametre?
+
+- A: iba Marco
+- B: Marco aj Robino, každá zmena s dôvodom
+- C: ktokoľvek z firmy, Marco zmeny kontroluje v histórii
+
+>
+
+### 11. Po koľkých ručných opravách toho istého vzorca má EOS navrhnúť zmenu vzorca?
+
+Teraz je nastavené 3. Pri malom počte zákaziek môže byť 3 veľa, pri veľkom málo.
+
+>
+
+### 12. Odkiaľ brať cenu plechu a jaklov za kg?
+
+V šablóne V949 cena plechu ani jaklu nie je, je tam iba tyč a rúra. Bez nej sa zmena hmotnosti neprejaví v cene.
+
+- A: cenník alebo posledná faktúra od dodávateľa (napíš ktorého)
+- B: priemer z posledných nákupov
+- C: zakaždým dopyt pri zákazke
+
+>
+
+### 13. Ako často sa majú ceny materiálu za kg aktualizovať a kto to robí?
+
+>
+
+## Sadzby a prirážky
+
+### 14. Ktorá sadzba práce platí kedy?
+
+V šablóne je 25 €/h (Nesortovaný), 20 €/h (Prípravky) a pri „doporučenom predaji“ 40 alebo 45 €/h. Napíš, pre ktoré práce platí ktorá sadzba a odkiaľ sú tieto čísla (kalkulácia nákladov, rozhodnutie vedenia…).
+
+>
+
+### 15. Je prirážka na odpad materiálu rovnaká pre všetko, alebo iná pre plech, tyč a rúru?
+
+Ak iná, napíš percentá a odkiaľ sú.
+
+>
+
+## Zdroje, ktoré už máte
+
+### 16. Aké knihy, tabuľky alebo normatívy reálne používate?
+
+Stačí názov a vydanie. Zapíšu sa do EOS ako zdroje triedy L.
+
+>
+
+### 17. Máte niekde zapísané skutočné časy zo zákaziek (výkazy, dochádzka na zákazku)?
+
+S nimi sa dajú vzorce overiť na vlastnej výrobe (trieda V). Pole „Skutočne min/ks“ v kalkulácii je na to pripravené.
+
+- A: áno, v … (napíš kde)
+- B: nie, ale vieme ich začať zapisovať
+- C: nie
+
+>
+
+## Stroje a postup
+
+### 18. Ktoré stroje máte a aké majú limity?
+
+Napríklad maximálny priemer na píle, najväčšia hrúbka pri pálení, dĺžka na sústruhu. Podľa toho EOS navrhne, na ktorom stroji sa operácia robí.
+
+>
+
+### 19. Ktoré operácie idú vždy do kooperácie?
+
+Napríklad nitridácia, farbenie, pálenie plechu.
+
+>
+
+### 20. Kupuje sa tyč a rúra v celých dĺžkach (napr. 6 m) a počítajú sa zvyšky do ceny?
+
+>
+
+### 21. Ako dnes odhadujete čas zvárania?
+
+- A: podľa dĺžky a veľkosti zvaru (napíš ako)
+- B: odhadom podľa skúsenosti
+- C: iné
 
 >

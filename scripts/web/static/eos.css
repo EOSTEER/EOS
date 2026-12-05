@@ -348,3 +348,36 @@ textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent)
   .top nav a { white-space: nowrap; }
   .top .note { margin-left: 0; }
 }
+
+/* ADR-0034: parametre so zdrojom, rozpis čísla, výkres vedľa údaja */
+.chip.zdroj-N { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+.chip.zdroj-L { background: var(--paper); color: var(--ink); }
+.chip.zdroj-P { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.chip.zdroj-V { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.param { border-top: 1px solid var(--line-2); padding: 14px 0; display: grid; gap: 6px; }
+.param:first-of-type { border-top: 0; }
+.param-head { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; align-items: start; }
+.param-val .kpi { display: inline; font-size: 1.8rem; }
+.alt { display: grid; gap: 6px; min-width: min(100%, 520px); }
+.alt-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid var(--line); padding: 6px 10px; border-radius: 12px; background: var(--paper); }
+.alt-row > span { flex: 1 1 100%; }
+.alt-row input[type="text"] { flex: 1 1 160px; }
+details.edit > summary, details.hist > summary { cursor: pointer; color: var(--blue); font-size: .9rem; }
+.hist-list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.hist-list li { border-left: 3px solid var(--line); padding-left: 8px; }
+.vzorec { background: var(--paper); border: 1px solid var(--line-2); padding: 4px 8px; border-radius: 8px; overflow-x: auto; }
+.navrh { border-color: var(--warn); }
+.navrh-box { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 10px; }
+.dopad { margin: 6px 0 0; }
+.vypocitane { font-variant-numeric: tabular-nums; margin-right: 4px; }
+tr.rozpis-riadok > td { padding-top: 0; border-top: 0; }
+details.rozpis > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: .85rem; color: var(--ink-2); }
+.rozpis-telo { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; padding: 10px 0 6px; }
+.rozpis-vzorec { display: grid; gap: 6px; align-content: start; }
+.zdroje { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
+.oprava-info { border-left: 4px solid var(--warn); background: var(--warn-soft); padding: 6px 10px; border-radius: 6px; }
+.dokaz { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.dokaz img { display: block; width: 100%; height: auto; max-height: 320px; object-fit: contain; }
+.dokaz figcaption { padding: 6px 10px; background: var(--sheet); border-top: 1px solid var(--line-2); }
+.scen-akt { border-color: var(--ink) !important; }
+@media (max-width: 800px) { .rozpis-telo { grid-template-columns: 1fr; } }

@@ -114,9 +114,22 @@ Stránka **Stav** má dva stĺpce: **Pre Marca** (doména: entity, hodnoty, zdro
 - **Sklad, Dodávatelia, Knowledge:** zoznamy s filtrom a úpravou. Hodnoty v knowledge base zapisuj so zdrojom N/L/P/V.
 - Všetko sa ukladá do `intake/_eos/prevadzka/` mimo gitu. Spustenie na serveri: [SERVER.md](SERVER.md).
 
+### Parametre a vzorce so zdrojom (ADR-0034, návrh)
+
+Stránka **Parametre** ukazuje hodnoty (napr. hustota ocele) a vzorce (napr. hmotnosť plechu, čas rezania). Pri každej je zdroj: **N** norma, **L** literatúra, **P** prax firmy, **V** overené na výrobe. Prehľad vzorcov a zdrojov je v [MET-001](../methodologies/MET-001_Vypocet_polotovaru_a_casov.md).
+
+- **Zmena hodnoty alebo vzorca** chce meno a dôvod. EOS hneď prepočíta všetky kalkulácie, ktoré ju používajú, a ukáže, o koľko sa zmenila cena každej zákazky. Zmena je v **Histórii** pri hodnote.
+- **Iné hodnoty so zdrojom:** pri hodnote môže byť viac možností (napr. 7,85 podľa normy a 8 zo šablóny). **Použiť túto** ich prehodí; obe ostanú viditeľné.
+- **V kalkulácii** má riadok zo vzorca značku **ƒ** a triedu zdroja. Pod riadkom sa rozbalí vzorec, dosadené čísla, zdroje a **výrez výkresu** s výsledkom kontroly (sedí, otázka, chyba).
+- **Opraviť iba tento riadok** prepíše hodnotu zo vzorca, ale chce dôvod. Oprava platí, kým ju nevrátiš na vzorec. Keď sa ten istý vzorec opraví aspoň trikrát, stránka Parametre navrhne zmeniť vzorec.
+- **Norma ↔ prax** v súhrne kalkulácie ukáže cenu s každou hodnotou parametra, ktorý má alternatívu.
+- **Skutočne min/ks** pri operácii zapíš po dokončení zákazky. Stránka Parametre ukáže, o koľko sa každý vzorec v priemere mýli.
+
+Parametre sa ukladajú do `intake/_eos/parametre.json` mimo gitu. Formát: `scripts/calc/parametre.schema.json` (nástrojový, nie kontrakt EOS).
+
 ## Čo zatiaľ nevie
 
-- Vypočítať časy operácií z výkresu. Kalkulácia podľa podobnej zákazky je odhad, ktorý treba overiť.
+- Prečítať výkres sám. Riadky so vzorcom a výrezom výkresu dnes pripraví agent alebo človek; nástroj na vyťaženie (ADR-0034 krok 1) ešte nie je.
 - Ponuku v PDF ani v Exceli.
 - Prácu viacerých ľudí naraz alebo cez sieť.
 - Záznamy EOS (materiály, procesy, diely) v databáze. To príde s entitou Job a etapou B.

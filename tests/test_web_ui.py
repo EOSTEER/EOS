@@ -75,6 +75,49 @@ class WebUiTests(unittest.TestCase):
         self.assertIsNone(s["operacie"][1]["sadzbaEurH"])
         self.assertEqual(len(s["zmeny"]), 3)
 
+    def _so_vzorcami(self):
+        """ADR-0034: fiktívne parametre so zdrojom a kalkulácia s riadkami zo vzorca."""
+        from scripts.calc import parametre as PR
+        from tests.test_zdrojovy_vypocet import fiktivne_parametre, kalkulacia_so_vzorcami
+        PR.uloz(self.intake / "_eos" / "parametre.json", fiktivne_parametre())
+        (self.intake / "_eos" / "kalkulacie" / "JOB-2026-9001.json").write_text(
+            json.dumps(kalkulacia_so_vzorcami(), ensure_ascii=False), encoding="utf-8")
+
+    def test_parameter_change_needs_reason_recalculates_jobs_and_shows_impact(self):
+        self._so_vzorcami()
+        r = self.client.get("/parametre")
+        self.assertIn("Fiktívny koeficient", r.text)
+        self.assertIn("Fiktívna norma A", r.text)
+        r = self.client.post("/parametre/koef/hodnota", data={"hodnota": "3", "kto": "marco", "dovod": ""})
+        self.assertEqual(r.status_code, 422)
+        self.assertEqual(self.stored()["material"][0]["kg"], 10.0)
+        r = self.client.post("/parametre/koef/hodnota", data={"hodnota": "3", "kto": "marco", "dovod": "nové meranie"})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("+20,00", r.text)  # dopad na JOB-2026-9001
+        s = self.stored()
+        self.assertEqual((s["material"][0]["kg"], s["operacie"][0]["casNaKusMin"]), (15.0, 31.0))
+        r = self.client.post("/parametre/koef/alternativa/0", data={"kto": "robino", "dovod": "späť na normu"})
+        self.assertIn("späť na normu", r.text)
+
+    def test_calculation_shows_breakdown_scenario_override_and_actual_time(self):
+        self._so_vzorcami()
+        r = self.client.get("/zakazka/JOB-2026-9001")
+        self.assertIn("2 · 2,5 · 2", r.text)          # rozpis s dosadenými číslami
+        self.assertIn("Norma ↔ prax", r.text)         # scenár s alternatívou
+        r = self.client.post("/zakazka/JOB-2026-9001/oprava/material/M1", data={"hodnota": "12", "dovod": "", "kto": "marco"})
+        self.assertIn("Oprava sa neuložila", r.text)
+        r = self.client.post("/zakazka/JOB-2026-9001/oprava/material/M1",
+                             data={"hodnota": "12", "dovod": "iný polotovar", "kto": "marco"})
+        self.assertIn("iný polotovar", r.text)
+        self.assertEqual(self.stored()["material"][0]["oprava"]["kto"], "marco")
+        self.client.post("/zakazka/JOB-2026-9001/oprava/material/M1/zrusit")
+        self.assertEqual(self.stored()["material"][0]["kg"], 10.0)
+        self.client.post("/zakazka/JOB-2026-9001/skutocnost/O1", data={"hodnota": "28"})
+        self.assertEqual(self.stored()["operacie"][0]["skutocnyCasNaKusMin"], 28.0)
+        self.assertIn("Fiktívny čas", self.client.get("/parametre").text)  # presnosť podľa vzorca
+        self.assertEqual(self.client.post("/zakazka/JOB-2026-9001/oprava/nakup/N1",
+                                          data={"hodnota": "1", "dovod": "x", "kto": "marco"}).status_code, 404)
+
     def test_import_rejects_file_outside_manifest(self):
         r = self.client.post("/zakazka/JOB-2026-9002/import", data={"subor": "../../etc/passwd"})
         self.assertEqual(r.status_code, 400)

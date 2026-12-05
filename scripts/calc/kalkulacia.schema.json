@@ -48,6 +48,9 @@
           "material": { "type": ["string", "null"] },
           "kg": { "type": "number", "minimum": 0 },
           "eurZaKg": { "type": "number", "minimum": 0 },
+          "vypocet": { "$ref": "#/$defs/vypocet" },
+          "oprava": { "$ref": "#/$defs/oprava" },
+          "dokaz": { "$ref": "#/$defs/dokaz" },
           "polozkaPonuky": { "type": "string" },
           "zdrojBunka": { "type": ["string", "null"] }
         }
@@ -66,6 +69,10 @@
           "casNaKusMin": { "type": "number", "minimum": 0 },
           "kusov": { "type": "number", "minimum": 0 },
           "sadzbaEurH": { "type": ["number", "null"], "minimum": 0, "description": "Iná sadzba len pre túto operáciu; null = sadzby.pracaEurH." },
+          "vypocet": { "$ref": "#/$defs/vypocet" },
+          "oprava": { "$ref": "#/$defs/oprava" },
+          "dokaz": { "$ref": "#/$defs/dokaz" },
+          "skutocnyCasNaKusMin": { "type": ["number", "null"], "minimum": 0, "description": "Skutočný čas na kus po dokončení zákazky; porovná sa s odhadom (ADR-0034)." },
           "polozkaPonuky": { "type": "string" },
           "zdrojBunka": { "type": ["string", "null"] }
         }
@@ -112,6 +119,43 @@
     }
   },
   "$defs": {
+    "vypocet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vzorec", "vstupy"],
+      "description": "Hodnota riadku sa počíta zo vzorca v parametre.json (ADR-0034). Bez opravy ju EOS prepočíta pri zmene parametra alebo vzorca.",
+      "properties": {
+        "vzorec": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,40}$" },
+        "vstupy": { "type": "object", "additionalProperties": { "type": "number" } },
+        "nasobok": { "type": "number", "minimum": 0, "description": "Výsledok vzorca × nasobok (napr. počet kusov polotovaru na zákazku). Predvolene 1." }
+      }
+    },
+    "oprava": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hodnota", "dovod", "kto", "cas"],
+      "description": "Ručná oprava hodnoty zo vzorca s dôvodom. Platí namiesto vzorca, kým ju niekto nezruší.",
+      "properties": {
+        "hodnota": { "type": "number", "minimum": 0 },
+        "dovod": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "kto": { "type": "string", "minLength": 1 },
+        "cas": { "type": "string", "format": "date-time" }
+      }
+    },
+    "dokaz": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subor", "kontrola"],
+      "description": "Odkiaľ údaj pochádza: obrázok výrezu výkresu v podkladoch zákazky a výsledok kontroly.",
+      "properties": {
+        "subor": { "type": "string", "minLength": 1 },
+        "vykres": { "type": ["string", "null"] },
+        "strana": { "type": ["integer", "null"], "minimum": 1 },
+        "miesto": { "type": ["string", "null"] },
+        "kontrola": { "enum": ["sedi", "otazka", "chyba"] },
+        "text": { "type": ["string", "null"] }
+      }
+    },
     "polozky": {
       "type": "array",
       "items": {

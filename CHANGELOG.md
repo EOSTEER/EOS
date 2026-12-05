@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## Parametre a vzorce so zdrojom v UI (ADR-0034, návrh) - 2026-12-05
+
+Šesť funkcií podľa ADR-0034 v UI v0, všetko nástrojové formáty mimo kontraktov EOS:
+- **Stránka Parametre** (`/parametre`): hodnoty a vzorce so zdrojom N/L/P/V, alternatívne hodnoty so zdrojom, história (kto, kedy, dôvod). Zmena chce dôvod, hneď prepočíta kalkulácie a ukáže dopad na cenu každej zákazky.
+- **Rozpis čísla:** riadok kalkulácie môže mať `vypocet` (vzorec a vstupy z výkresu); pod riadkom sa ukáže vzorec, dosadené čísla, výsledok a zdroje.
+- **Oprava s dôvodom:** `oprava` riadku má prednosť pred vzorcom, kým sa nezruší. Po `prahNavrhuVzorca` opravách toho istého vzorca stránka Parametre navrhne zmeniť vzorec.
+- **Výkres vedľa údaja:** `dokaz` riadku (výrez výkresu v podkladoch zákazky, kontrola sedí / otázka / chyba).
+- **Norma ↔ prax:** súhrn kalkulácie ukáže cenu s každou alternatívou použitého parametra.
+- **Odhad oproti skutočnosti:** `skutocnyCasNaKusMin` pri operácii; stránka Parametre ukáže priemernú odchýlku po vzorcoch.
+
+Nové: `scripts/calc/vzorce.py` (bezpečné vyhodnotenie vzorca cez `ast`, iba čísla, premenné, + − × ÷, mocnina, min, max, pi), `scripts/calc/parametre.py` a `parametre.schema.json` (úložisko `intake/_eos/parametre.json`), `scripts/calc/zdrojovy_vypocet.py`, `scripts/web/parametre_ui.py`, šablóna `parametre.html`. `kalkulacia.schema.json` má nové voliteľné polia `vypocet`, `oprava`, `dokaz` a `skutocnyCasNaKusMin`; staré kalkulácie ostávajú platné. V kóde nie sú technické hodnoty, všetky prichádzajú z `parametre.json`. Návod: `docs/manual/UI.md`. Testy: 393 → 407 (12 v `tests/test_zdrojovy_vypocet.py`, 2 v `tests/test_web_ui.py`). Bez novej závislosti.
+
 ## Návrh ADR-0034: AI iba číta výkres, kontroly a výpočet robí kód so zdrojmi (Draft) - 2026-12-05
 
 [ADR-0034](adr/ADR-0034_Extraction_checks_and_sourced_calculation.md) delí návrh ponuky z výkresu na štyri kroky podľa overeného pilotu L.E.V.: AI vyťaží rozpisku, pečiatku a kóty do pevného formulára (najprv z CAD, ak je), kód urobí kontroly (polotovar ↔ kóta, prídavok, krížová kontrola listov, úplnosť podkladov), kód vypočíta hmotnosť a časy zo vzorcov so zdrojom a človek potvrdí. Mení ADR-0029 krok 1 bod 3: Claude už neodhaduje časy, iba ako záloha bez vzorca. Nová metodika [MET-001](docs/methodologies/MET-001_Vypocet_polotovaru_a_casov.md) uvádza vzorce hmotnosti a strojných časov so zdrojmi (EN 10029, EN 10210-2, EN 10219-2, ISO 4019, Kocman–Prokop) a rozdiel hustoty 7,85 kg/dm³ (norma) ↔ 8 kg/dm³ (šablóna firmy). Dotazník pre Marca: `docs/handoff/2026-12-05_vzorce-a-zdroje_otazky.md`. Podklad: lokálny test na piatich výkresoch reálnych zákaziek (nič neodišlo do API, nič z nich nie je v gite). Kód a závislosti bez zmien.

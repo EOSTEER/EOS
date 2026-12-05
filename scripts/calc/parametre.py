@@ -1,0 +1,182 @@
+"""Parametre a vzorce výpočtu so zdrojom a históriou (ADR-0034, MET-001).
+
+Hodnoty (napr. hustota) a vzorce (napr. hmotnosť plechu) sú údaje v
+``intake/_eos/parametre.json``, nie čísla v kóde. Každá zmena nesie kto, kedy a prečo.
+Formát: ``parametre.schema.json`` (nástrojový formát, nie kontrakt EOS).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from copy import deepcopy
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+from . import vzorce as V
+
+SCHEMA = json.loads(Path(__file__).with_name("parametre.schema.json").read_text(encoding="utf-8"))
+TRIEDY = {"N": "norma", "L": "literatúra", "P": "prax firmy", "V": "overené na výrobe"}
+
+
+def _cas() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def prazdne() -> dict:
+    return {"formatVersion": "0.1.0", "parametre": [], "vzorce": [], "nastavenia": {"prahNavrhuVzorca": 3}}
+
+
+def chyby(p: Any) -> list[str]:
+    """Chyby tvaru (schéma) aj významu: jedinečné id, vzorce používajú iba známe premenné."""
+    out = [f"{'/'.join(map(str, e.path)) or '$'}: {e.message}"
+           for e in Draft202012Validator(SCHEMA, format_checker=FormatChecker()).iter_errors(p)]
+    if out:
+        return out
+    ids = [x["id"] for x in p["parametre"]] + [x["id"] for x in p["vzorce"]]
+    out += [f"id {i} je použité viackrát" for i in sorted({i for i in ids if ids.count(i) > 1})]
+    parametre = {x["id"] for x in p["parametre"]}
+    for v in p["vzorce"]:
+        kolizia = set(v["vstupy"]) & parametre
+        if kolizia:
+            out.append(f"vzorec {v['id']}: vstup {', '.join(sorted(kolizia))} má rovnaké meno ako parameter")
+        try:
+            nezname = V.premenne(v["vyraz"]) - set(v["vstupy"]) - parametre
+        except V.ChybaVzorca as e:
+            out.append(f"vzorec {v['id']}: {e}")
+            continue
+        if nezname:
+            out.append(f"vzorec {v['id']}: neznáma premenná {', '.join(sorted(nezname))}")
+    return out
+
+
+def nacitaj(cesta: Path) -> dict:
+    if not Path(cesta).is_file():
+        return prazdne()
+    return json.loads(Path(cesta).read_text(encoding="utf-8"))
+
+
+def uloz(cesta: Path, p: dict) -> None:
+    c = chyby(p)
+    if c:
+        raise ValueError("; ".join(c[:5]))
+    cesta = Path(cesta)
+    cesta.parent.mkdir(parents=True, exist_ok=True)
+    tmp = cesta.with_suffix(".tmp")
+    tmp.write_text(json.dumps(p, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, cesta)
+
+
+def parameter(p: dict, id_: str) -> dict:
+    for x in p["parametre"]:
+        if x["id"] == id_:
+            return x
+    raise KeyError(f"neznámy parameter {id_}")
+
+
+def vzorec(p: dict, id_: str) -> dict:
+    for x in p["vzorce"]:
+        if x["id"] == id_:
+            return x
+    raise KeyError(f"neznámy vzorec {id_}")
+
+
+def hodnoty(p: dict, prepisy: dict[str, float] | None = None) -> dict[str, float]:
+    """Aktuálne hodnoty parametrov; ``prepisy`` dočasne nahradí niektoré (scenár norma ↔ prax)."""
+    return {**{x["id"]: x["hodnota"] for x in p["parametre"]}, **(prepisy or {})}
+
+
+def _over_dovod(kto: str, dovod: str) -> None:
+    if not (kto or "").strip():
+        raise ValueError("Chýba, kto zmenu robí.")
+    if not (dovod or "").strip():
+        raise ValueError("Napíš dôvod zmeny. Bez neho sa zmena neuloží.")
+
+
+def nastav(p: dict, id_: str, hodnota: float, *, kto: str, dovod: str, zdroj: dict | None = None) -> dict:
+    """Nová hodnota parametra. So zdrojom sa zmení aj zdroj; bez neho ostáva pôvodný."""
+    _over_dovod(kto, dovod)
+    n = deepcopy(p)
+    x = parameter(n, id_)
+    povodne = {"hodnota": x["hodnota"], "zdroj": x["zdroj"]}
+    x["hodnota"] = float(hodnota)
+    if zdroj:
+        x["zdroj"] = zdroj
+    nove = {"hodnota": x["hodnota"], "zdroj": x["zdroj"]}
+    if nove != povodne:
+        x["historia"].append({"cas": _cas(), "kto": kto, "pole": "hodnota", "povodne": povodne,
+                              "nove": nove, "dovod": dovod.strip()})
+    return n
+
+
+def pouzi_alternativu(p: dict, id_: str, index: int, *, kto: str, dovod: str) -> dict:
+    """Prepne parameter na inú hodnotu so zdrojom (napr. norma → prax). Doterajšia ostane ako alternatíva."""
+    _over_dovod(kto, dovod)
+    n = deepcopy(p)
+    x = parameter(n, id_)
+    if not 0 <= index < len(x["alternativy"]):
+        raise KeyError("neznáma alternatíva")
+    zvolena = x["alternativy"].pop(index)
+    x["alternativy"].insert(index, {"hodnota": x["hodnota"], "zdroj": x["zdroj"]})
+    povodne = {"hodnota": x["hodnota"], "zdroj": x["zdroj"]}
+    x["hodnota"], x["zdroj"] = zvolena["hodnota"], zvolena["zdroj"]
+    x["historia"].append({"cas": _cas(), "kto": kto, "pole": "hodnota", "povodne": povodne,
+                          "nove": zvolena, "dovod": dovod.strip()})
+    return n
+
+
+def uprav_vzorec(p: dict, id_: str, vyraz: str, *, kto: str, dovod: str, zdroj: dict | None = None) -> dict:
+    _over_dovod(kto, dovod)
+    n = deepcopy(p)
+    x = vzorec(n, id_)
+    povodne = {"vyraz": x["vyraz"], "zdroj": x["zdroj"]}
+    x["vyraz"] = vyraz.strip()
+    if zdroj:
+        x["zdroj"] = zdroj
+    if {"vyraz": x["vyraz"], "zdroj": x["zdroj"]} != povodne:
+        x["historia"].append({"cas": _cas(), "kto": kto, "pole": "vyraz", "povodne": povodne,
+                              "nove": {"vyraz": x["vyraz"], "zdroj": x["zdroj"]}, "dovod": dovod.strip()})
+    c = chyby(n)
+    if c:
+        raise ValueError("; ".join(c[:3]))
+    return n
+
+
+def pridaj_parameter(p: dict, *, id_: str, nazov: str, jednotka: str, hodnota: float, zdroj: dict, kto: str) -> dict:
+    n = deepcopy(p)
+    n["parametre"].append({"id": id_, "nazov": nazov, "jednotka": jednotka, "hodnota": float(hodnota),
+                           "zdroj": zdroj, "alternativy": [], "historia": [
+                               {"cas": _cas(), "kto": kto, "pole": "vznik", "povodne": None,
+                                "nove": {"hodnota": float(hodnota), "zdroj": zdroj}, "dovod": "nový parameter"}]})
+    c = chyby(n)
+    if c:
+        raise ValueError("; ".join(c[:3]))
+    return n
+
+
+def pridaj_alternativu(p: dict, id_: str, hodnota: float, zdroj: dict, *, kto: str) -> dict:
+    n = deepcopy(p)
+    x = parameter(n, id_)
+    x["alternativy"].append({"hodnota": float(hodnota), "zdroj": zdroj})
+    x["historia"].append({"cas": _cas(), "kto": kto, "pole": "alternativy", "povodne": None,
+                          "nove": {"hodnota": float(hodnota), "zdroj": zdroj}, "dovod": "nová alternatívna hodnota"})
+    c = chyby(n)
+    if c:
+        raise ValueError("; ".join(c[:3]))
+    return n
+
+
+def pridaj_vzorec(p: dict, *, id_: str, nazov: str, vyraz: str, jednotka: str, vstupy: dict[str, str],
+                  zdroj: dict, kto: str, platnost: str | None = None) -> dict:
+    n = deepcopy(p)
+    n["vzorce"].append({"id": id_, "nazov": nazov, "vyraz": vyraz.strip(), "jednotka": jednotka, "vstupy": vstupy,
+                        "platnost": platnost, "zdroj": zdroj, "historia": [
+                            {"cas": _cas(), "kto": kto, "pole": "vznik", "povodne": None,
+                             "nove": {"vyraz": vyraz.strip()}, "dovod": "nový vzorec"}]})
+    c = chyby(n)
+    if c:
+        raise ValueError("; ".join(c[:3]))
+    return n

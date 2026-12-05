@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T111552Z-agent-kontrola-stranka-parametre-rozpis-ci",
+  "cas": "2026-12-05T11:15:52Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: stránka Parametre, rozpis čísla a opravy (ADR-0034)",
+  "text": "Čo sa mení: nové moduly scripts/calc/vzorce.py, parametre.py, zdrojovy_vypocet.py, scripts/web/parametre_ui.py a šablóna parametre.html. kalkulacia.schema.json má nové voliteľné polia vypocet, oprava, dokaz, skutocnyCasNaKusMin; staré kalkulácie ostávajú platné.\nNa čo sa pozrieť:\n1. Implementácia je hotová pred schválením ADR-0034 (Draft), na výslovné zadanie. Pred merge rozhodni o stave ADR.\n2. Vzorce sa vyhodnocujú cez ast iba s čísiel, premenných, + - * / **, min, max a pi; volania, atribúty a texty sú odmietnuté (test test_rejects_code_and_missing_values). Prosím prezri.\n3. Prah návrhu zmeny vzorca (3) je nastavenie aplikácie v parametre.json, nie technická hodnota.\n4. Zmeny parametrov robí iba Marco alebo Robino podľa výberu vo formulári, nie podľa prihlásenia. Napojenie na identitu z Tailscale alebo Cloudflare je ďalší krok.\n5. Bez novej závislosti. POST trasy sú chránené rovnakou kontrolou pôvodu ako zvyšok UI.\nTesty: 407 passed, 0 failed, 0 skipped (Python 3.13, jsonschema 4.26).",
+  "zavaznost": "dolezite",
+  "vetva": "feature/parametre-so-zdrojmi",
+  "commit": null,
+  "subory": [
+    "scripts/calc/vzorce.py",
+    "scripts/calc/zdrojovy_vypocet.py",
+    "scripts/web/parametre_ui.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

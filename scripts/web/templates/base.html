@@ -23,6 +23,7 @@
       <a href="/sklad" {% if active == "sklad" %}aria-current="page"{% endif %}>Sklad</a>
       <a href="/dodavatelia" {% if active == "dodavatelia" %}aria-current="page"{% endif %}>Dodávatelia</a>
       <a href="/kb" {% if active == "kb" %}aria-current="page"{% endif %}>Knowledge</a>
+      <a href="/parametre" {% if active == "parametre" %}aria-current="page"{% endif %}>Parametre</a>
       <a href="/stav" {% if active == "stav" %}aria-current="page"{% endif %}>Stav{% set n = otvorene_spravy() %}{% if n %} <span class="badge">{{ n }}</span>{% endif %}</a>
       <a href="/model" {% if active == "model" %}aria-current="page"{% endif %}>Model</a>
     </nav>
