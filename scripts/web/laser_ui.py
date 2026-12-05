@@ -243,6 +243,11 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
                                     "errors": errors, "warnings": warnings, "filename": filename,
                                     "manual": manual and analysed is not None})
 
+    @app.get("/laser/navod", response_class=HTMLResponse)
+    def laser_manual(request: Request):
+        """Používateľský návod EOS Laser (statická stránka s fiktívnymi snímkami obrazovky)."""
+        return sablony.TemplateResponse(request, "laser_navod.html", {"active": "laser"})
+
     # --- profily s verziami ---------------------------------------------------------------
     def rates_page_ctx(request, pid, rates, chyby, ok, readonly, kto):
         return {"active": "laser", "profiles": profiles.list(), "rates": rates, "profile_id": pid,
@@ -344,7 +349,7 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
     async def job_upload(request: Request, job_ref: str):
         _, job = job_or_404(job_ref)
         form = await request.form()
-        kto, msgs, errs = who(request, form), [], []
+        kto, msgs, errs, new_pdf = who(request, form), [], [], False
         uploads = [u for u in form.getlist("subory") if isinstance(u, UploadFile) and u.filename]
         if not uploads:
             return job_page(request, job_ref, err=["Vyberte aspoň jeden súbor DXF alebo PDF."], status=422)
@@ -367,6 +372,7 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
                 info = {"path": rel, "name": Path(rel).name, "sha256": hashlib.sha256(data).hexdigest()}
                 if ext == ".pdf":
                     _, m = LP.add_pdf(job, number, revision, info, kto)
+                    new_pdf = True
                 else:
                     analysis, error = None, None
                     try:
@@ -379,6 +385,9 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
             except ValueError as e:
                 errs.append(f"{u.filename}: {e}")
         jobs.save(job)
+        on_pdf = getattr(app.state, "laser_on_pdf", None)
+        if new_pdf and on_pdf:  # nový PDF výkres → automatické vyťaženie (ADR-0034), ak má zákazka povolené AI
+            on_pdf(job_ref)
         return remember(job_page(request, job_ref, msgs, errs, 422 if errs and not msgs else 200), form)
 
     def _actual(p: dict, result: dict | None) -> dict | None:

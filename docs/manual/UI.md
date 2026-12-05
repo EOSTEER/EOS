@@ -137,6 +137,9 @@ Parametre sa ukladajú do `intake/_eos/parametre.json` mimo gitu. Formát: `scri
 
 ### Laser – diely zákazky (ADR-0037, návrh)
 
+Podrobný návod so snímkami je priamo v aplikácii: **Laser → Návod** (`/laser/navod`).
+
+
 - V detaile zákazky tlačidlo **Laser – diely**. Nahraj jeden alebo viac DXF (aj PDF). Originály sa uložia do `vykresy/` zákazky a nikdy sa neprepíšu.
 - Každý výkres je **diel** so stavom: čaká na analýzu, analýza hotová, treba CAD, kontrola zlyhala, čaká na schválenie, schválené, exportované. Rovnaké číslo dielu s inou revíziou = **nová revízia** (stará ostane v histórii, schválenie sa zruší). Rovnaká revízia s iným súborom sa odmietne.
 - **Kontrola geometrie**: otvorené kontúry, duplicity, samoprienik, prienik kontúr, nulové kontúry, nerozložené bloky, chýbajúce jednotky, malé diery (podľa profilu).
