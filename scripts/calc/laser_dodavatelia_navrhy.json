@@ -1,0 +1,24 @@
+{
+ "description": "Návrhy slovenských firiem, ktoré na svojom webe alebo vo firemnom katalógu uvádzajú laserové rezanie plechov na zákazku (ADR-0037). Verejné údaje z webu, zistené 2026-12-05. Nie sú to overení dodávatelia: pred použitím overiť kontakt, e-mail na dopyty a ponuku. Ceny tu nie sú.",
+ "found": "2026-12-05",
+ "suppliers": [
+  {"name": "ITKAP", "location": null, "web": "https://itkap.sk", "email": "kovo@itkap.sk", "supplies": "Laserové rezanie (konštrukčná oceľ, nerez, hliník), ohyby; online kalkulačka z DXF", "source": "https://itkap.sk/laserove_rezanie"},
+  {"name": "LASERCUT s.r.o.", "location": "Bratislava", "web": "https://lasercut.parts/sk", "email": null, "supplies": "Laserové rezanie ocele, nerezu a hliníka, online cena z DXF", "source": "https://lasercut.parts/sk/laser-cutting"},
+  {"name": "RIKOSTAV", "location": null, "web": "https://www.rikostav.sk", "email": null, "supplies": "Laserové rezanie plechov podľa DXF/DWG, fiber laser", "source": "https://www.rikostav.sk/rezanie-laserom/"},
+  {"name": "UNIPAS", "location": null, "web": "https://www.unipas.com/sk", "email": null, "supplies": "Rezanie laserom plechov a rúr (nerez, oceľ, hliník)", "source": "https://www.unipas.com/sk/rezanie-laserom"},
+  {"name": "LASER POINT s.r.o.", "location": null, "web": "https://laserpoint.sk", "email": null, "supplies": "Rezanie vláknovým laserom, rezanie závitov, ohýbanie plechov", "source": "https://laserpoint.sk/"},
+  {"name": "Verena s.r.o.", "location": "Trenčín / Piešťany", "web": "http://www.verena.sk", "email": null, "supplies": "Pálenie laserom a plazmou, ohýbanie výpalkov", "source": "http://www.verena.sk/"},
+  {"name": "Rezanielaser.sk", "location": null, "web": "https://rezanielaser.sk", "email": null, "supplies": "Laserové rezanie rúr, profilov a plechov, MIG/MAG zváranie", "source": "https://rezanielaser.sk/"},
+  {"name": "M&Z Partners", "location": null, "web": "https://www.mzpartners.sk", "email": null, "supplies": "Rezanie laserom, ohraňovanie, odihlovanie plechu", "source": "https://www.mzpartners.sk/"},
+  {"name": "VS-LASER (Všeobecná strojárska, s.r.o.)", "location": null, "web": "https://vs-laser.sk", "email": null, "supplies": "Laserové rezanie čiernych a nerezových plechov", "source": "https://vs-laser.sk/"},
+  {"name": "NOXWEL s.r.o.", "location": "Považská Bystrica", "web": "https://tubelaser.sk", "email": null, "supplies": "Laserové rezanie 3D profilov, rúr a plechov", "source": "https://www.intedat.com/sk/spracovanie-plechov-rezanie-laserom-delenie-plechov-vdaka-intedat-search/"},
+  {"name": "METAKOV", "location": "Spišská Nová Ves", "web": "https://metakov.sk", "email": null, "supplies": "Rezanie a ohýbanie plechov, TIG zváranie, práškovanie, vysekávanie", "source": "https://www.intedat.com/sk/spracovanie-plechov-rezanie-laserom-delenie-plechov-vdaka-intedat-search/"},
+  {"name": "EUROPALT", "location": "Levice", "web": "https://europalt.sk", "email": null, "supplies": "Laserové rezanie, lisovanie, obrábanie, montáž", "source": "https://www.intedat.com/sk/spracovanie-plechov-rezanie-laserom-delenie-plechov-vdaka-intedat-search/"},
+  {"name": "STEELTEAM", "location": "Michalovce", "web": "https://steelteam.sk", "email": null, "supplies": "Rezanie plechov laserom, vodným lúčom a plazmou, logistika materiálu", "source": "https://www.intedat.com/sk/spracovanie-plechov-rezanie-laserom-delenie-plechov-vdaka-intedat-search/"},
+  {"name": "DRC s.r.o.", "location": "Prešov", "web": "http://www.drc.sk", "email": null, "supplies": "Rezanie vodným lúčom a laserom", "source": "https://www.zoznam.sk/hladaj.fcgi?co=odkazy&s=rezanie&s-utf8=rezanie&of=210"},
+  {"name": "Las V&M, s.r.o.", "location": "Levice", "web": null, "email": null, "supplies": "Výroba kovových súčiastok rezaním laserovým lúčom", "source": "https://www.zoznam.sk/hladaj.fcgi?co=odkazy&s=rezanie&s-utf8=rezanie&of=210"},
+  {"name": "DDO, s.r.o.", "location": "Dubnica nad Váhom", "web": null, "email": null, "supplies": "Rezanie ocele laserom, plazmou a kyslíkom, ohýbanie, pieskovanie", "source": "https://www.zoznam.sk/hladaj.fcgi?co=odkazy&s=laser&s-utf8=laser&of=220"},
+  {"name": "AKADEMIK BECKOV SLOVAKIA, s. r. o.", "location": "Beckov", "web": null, "email": null, "supplies": "Rezanie laserom, CNC ohýbanie, zváranie, práškové lakovanie", "source": "https://www.zoznam.sk/hladaj.fcgi?co=odkazy&s=laser&s-utf8=laser&of=220"},
+  {"name": "STM Kovovýroba, s.r.o.", "location": "Holíč", "web": null, "email": null, "supplies": "Zákazková kovovýroba: rezanie laserom a plazmou, sústruženie, zváranie", "source": "https://www.zoznam.sk/hladaj.fcgi?co=odkazy&s=laser&s-utf8=laser&of=220"}
+ ]
+}

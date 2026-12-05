@@ -247,6 +247,27 @@ class LaserJobPageTests(unittest.TestCase):
         self.client.post(f"{self.url}/subory", files={"subory": ("D-100.pdf", b"%PDF fiktivny")}, data={"revizia": "A"})
         self.assertEqual(started, [JOB])
 
+    def test_supplier_suggestions_and_own_company(self):
+        data = json.loads((ROOT / "scripts" / "calc" / "laser_dodavatelia_navrhy.json").read_text(encoding="utf-8"))
+        for s in data["suppliers"]:  # každý návrh má zdroj, nie cenu
+            with self.subTest(name=s["name"]):
+                self.assertTrue(s["source"].startswith(("http://", "https://")))
+                self.assertEqual(set(s), {"name", "location", "web", "email", "supplies", "source"})
+        page = self.client.get("/laser/dodavatelia").text
+        self.assertIn(data["suppliers"][1]["name"], page)
+        self.client.post("/laser/dodavatelia/pridat", data={"navrh": "1"})
+        self.client.post("/laser/dodavatelia/pridat", data={"navrh": "1"})  # druhý raz sa nezdvojí
+        r = self.client.post("/laser/dodavatelia/pridat", data={"name": "Fiktívna kovovýroba", "email": "dopyt@example.com",
+                                                                "location": "Fiktívne mesto"})
+        self.assertIn("je medzi dodávateľmi", r.text)
+        saved = [json.loads(p.read_text(encoding="utf-8")) for p in (self.intake / "_eos" / "prevadzka").rglob("*.json")]
+        names = sorted(x["name"] for x in saved if x.get("category") == "Laserové rezanie")
+        self.assertEqual(names, sorted([data["suppliers"][1]["name"], "Fiktívna kovovýroba"]))
+        self.assertTrue(all(x["status"] == "verify" for x in saved if x.get("category") == "Laserové rezanie"))
+        self.assertEqual(self.client.post("/laser/dodavatelia/pridat", data={"name": "X", "email": "bez zavinaca"}).status_code, 422)
+        self.upload()
+        self.assertIn("Fiktívna kovovýroba", self.client.get(f"{self.url}").text)  # ponúkne sa v dopyte
+
     def test_supplier_offer_rfq_and_actuals(self):
         self.upload()
         self.fill()
