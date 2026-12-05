@@ -126,6 +126,28 @@ Stránka **Parametre** ukazuje hodnoty (napr. hustota ocele) a vzorce (napr. hmo
 - **Skutočne min/ks** pri operácii zapíš po dokončení zákazky. Stránka Parametre ukáže, o koľko sa každý vzorec v priemere mýli.
 
 Parametre sa ukladajú do `intake/_eos/parametre.json` mimo gitu. Formát: `scripts/calc/parametre.schema.json` (nástrojový, nie kontrakt EOS).
+### Laserové rezanie (ADR-0036, návrh)
+
+- V hornom menu **Laser**. Nahraj DXF (2D, mm, iba rezné obrysy, rozložené bloky, ASCII DXF). EOS ukáže náhľad dielu, dĺžku rezu, počet prepichov (jedna kontúra = jeden prepich), rozmery a plochu. Neuzavreté kontúry sú v náhľade žlté prerušované.
+- Vyber materiál, hrúbku, počet kusov, ohyby a spôsob spotreby plechu. Cena sa prepočíta hneď a pod ňou je rozpis (laser, materiál, ohyby, príprava) a zoznam použitých sadzieb so zdrojom. Pole **Ako kalkulačka počíta** vysvetľuje vzorec.
+- Bez výkresu vyplň geometriu ručne. Hodnoty z výkresu sa dajú opraviť zaškrtnutím **Upraviť hodnoty z výkresu ručne**.
+- Čísla sa zadávajú na stránke **Sadzby a zdroje**: sadzba stroja, presuny, manipulácia, ohyby, príprava, minimum, prirážka, DPH a pre každý materiál hustota, cena za kg a hrúbky s rýchlosťou rezu a časom prepichu. **Každá hodnota potrebuje zdroj N/L/P/V**, inak sa do ceny nepoužije. Ukladá sa do `intake/_eos/laser/sadzby.json` mimo gitu.
+- Výkres sa neukladá. Cena je návrh, pred ponukou ju skontroluje technológ. Nesting (rozloženie na tabuľu) kalkulačka nerobí.
+- **Sadzby a zdroje** sú rozdelené do profilov (vlastný stroj alebo dodávateľ). Každé uloženie je nová verzia, staré sa dajú prezrieť. Pri cene sa dá vybrať **prirážka** (z nákladu) alebo **cieľová marža** (z predajnej ceny).
+
+### Laser – diely zákazky (ADR-0037, návrh)
+
+- V detaile zákazky tlačidlo **Laser – diely**. Nahraj jeden alebo viac DXF (aj PDF). Originály sa uložia do `vykresy/` zákazky a nikdy sa neprepíšu.
+- Každý výkres je **diel** so stavom: čaká na analýzu, analýza hotová, treba CAD, kontrola zlyhala, čaká na schválenie, schválené, exportované. Rovnaké číslo dielu s inou revíziou = **nová revízia** (stará ostane v histórii, schválenie sa zruší). Rovnaká revízia s iným súborom sa odmietne.
+- **Kontrola geometrie**: otvorené kontúry, duplicity, samoprienik, prienik kontúr, nulové kontúry, nerozložené bloky, chýbajúce jednotky, malé diery (podľa profilu).
+- **Údaje dielu** majú pôvod (z DXF, ručne, návrh AI) a istotu. Zmena vyplneného údaja potrebuje **dôvod**; zapíše sa do histórie.
+- **Cena**: vlastná výroba (profil stroja) alebo **dodávateľ** – jeho ponuku zapíšeš na stránke dielov zákazky a vyberieš v detaile dielu. Ponuky sa porovnajú; história cien je na stránke **Laser → Ceny dodávateľov**.
+- **Pridať do ponuky** zapíše diely s cenou do konceptu ponuky zákazky.
+- **Schválenie** technológom (iba plochý diel bez chýb s cenou), potom **Výrobný balík** ZIP: interný alebo pre dodávateľa, na výrobu alebo na nacenenie. Balík pre dodávateľa neobsahuje ceny, maržu, zákazníka ani mená.
+- **Dopyt dodávateľom** pripraví balík a v Gmaile koncept e-mailu s prílohou pre každého vybraného dodávateľa. Nič sa neodošle samo.
+- **Údaje z PDF**: ak je pre zákazku vyťaženie výkresov (ADR-0034, iba s povoleným AI v manifeste), tlačidlo v detaile dielu z neho navrhne hrúbku, rozmery, počet a názov; prevezmeš iba to, čo potvrdíš.
+- **Skutočné časy** z CAM alebo stroja načítaš z CSV (`partNumber;revision;cutTimeMinPerPiece`); detail dielu ukáže odchýlku od odhadu.
+- Na serveri: `EOS_LASER_APPROVERS` a `EOS_LASER_RATES` (zoznam e-mailov oddelený čiarkou) obmedzia schválenie a zmenu sadzieb; `EOS_LASER_CAM_DIR` je priečinok, kam sa rozbalí interný výrobný balík.
 
 ### Návrh z výkresu (ADR-0034, návrh)
 

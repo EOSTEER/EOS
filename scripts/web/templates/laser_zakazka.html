@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% set active = "zakazky" %}
+{% block title %}Laser {{ z.jobRef }}{% endblock %}
+{% block content %}
+{% macro num(v, d=2) %}{{ ("{:,.%df}" % d).format(v).replace(",", " ").replace(".", ",") }}{% endmacro %}
+<div class="head">
+  <div>
+    <span class="eyebrow"><a href="/">Zákazky</a> / <a href="/zakazka/{{ z.jobRef }}">{{ z.jobRef }}</a> / Laser · návrh (ADR-0037)</span>
+    <h1>Laser – diely zákazky</h1>
+    <p class="muted">{{ z.nazov or z.jobRef }}. Výkresy, kontrola geometrie, cena, schválenie technológom, ponuka a balík pre výrobu.</p>
+  </div>
+  <span class="chips"><a class="btn" href="/laser/sadzby">Sadzby a zdroje</a><a class="btn" href="/laser/dodavatelia">Ceny dodávateľov</a></span>
+</div>
+
+{% if msg or err %}<ul class="alerts">{% for m in err %}<li class="bad">{{ m }}</li>{% endfor %}{% for m in msg %}<li class="info">{{ m }}</li>{% endfor %}</ul>{% endif %}
+
+<details class="panel laser-help">
+  <summary><b>Ako postupovať</b> <span class="muted small">– kroky a význam stavov</span></summary>
+  <div class="laser-help-body">
+    <ol>
+      <li><b>Nahrajte výkresy</b> (DXF, prípadne PDF). Originály sa uložia do priečinka zákazky <code>vykresy/</code> a nikdy sa neprepíšu.</li>
+      <li><b>Skontrolujte diel</b>: EOS z DXF spočíta dĺžku rezu, prepichy, rozmery a nájde chyby geometrie. Doplňte druh dielu, materiál, hrúbku a počet kusov.</li>
+      <li><b>Cena</b>: vlastná výroba podľa profilu stroja alebo cena dodávateľa z jeho ponuky; k tomu prirážka alebo marža.</li>
+      <li><b>Pridajte do ponuky</b> – položky sa zapíšu do konceptu ponuky zákazky.</li>
+      <li>Po objednávke technológ <b>schváli</b> diely a vytvorí <b>výrobný balík</b> (ZIP): interný alebo pre dodávateľa.</li>
+      <li>Skutočné časy z CAM alebo zo stroja načítajte späť (CSV), aby sa dali porovnať s odhadom.</li>
+    </ol>
+    <div class="tbl"><table><thead><tr><th>Stav</th><th>Čo znamená</th></tr></thead><tbody>
+      {% for key, (label, hint, color) in LASER_STATUS.items() %}<tr><td><span class="chip {{ color }}">{{ label }}</span></td><td class="small">{{ hint }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</details>
+
+<section class="panel" aria-labelledby="h-upload">
+  <h2 id="h-upload">Nahrať výkresy</h2>
+  <form method="post" action="/zakazka/{{ z.jobRef }}/laser/subory" enctype="multipart/form-data" class="laser-fields">
+    <label class="field wide"><span class="lbl">Súbory DXF alebo PDF</span><input type="file" name="subory" accept=".dxf,.pdf" multiple required>
+      <span class="hint">Viac súborov naraz = každý súbor je diel s číslom podľa názvu súboru. DXF najviac 5 MB, PDF 20 MB. PDF k dielu nahrajte s rovnakým číslom dielu ako jeho DXF.</span></label>
+    <label class="field"><span class="lbl">Číslo dielu</span><input type="text" name="cislo" placeholder="podľa názvu súboru">
+      <span class="hint">Číslo výkresu. Pri jednom súbore ho môžete zadať; rovnaké číslo = ten istý diel.</span></label>
+    <label class="field"><span class="lbl">Revízia</span><input type="text" name="revizia" placeholder="napr. A">
+      <span class="hint">Nová revízia existujúceho dielu odloží starú do histórie a zruší schválenie. Rovnaká revízia s iným súborom sa odmietne.</span></label>
+    <label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
+    <div class="field"><span class="lbl">&nbsp;</span><button type="submit" class="primary">Nahrať a analyzovať</button></div>
+  </form>
+</section>
+
+<section class="panel" aria-labelledby="h-diely">
+  <h2 id="h-diely">Diely <span class="muted small">({{ job.parts|length }})</span></h2>
+  {% if job.parts %}
+  <div class="chips" style="margin-bottom:10px">{% for key, n in counts.items() if n %}<span class="chip {{ LASER_STATUS[key][2] }}">{{ LASER_STATUS[key][0] }}: {{ n }}</span>{% endfor %}</div>
+  <div class="tbl"><table>
+    <thead><tr><th>Diel</th><th>Rev.</th><th>Názov</th><th>Druh</th><th>Materiál</th><th class="num">mm</th><th class="num">ks</th><th class="num">Rez mm</th><th>Stav</th><th>Cena</th><th class="num">€/ks</th><th class="num">Spolu €</th></tr></thead>
+    <tbody>
+    {% for p in job.parts %}{% set st = laser_status(p) %}{% set r = results[p.id] %}
+      <tr><td><a href="/zakazka/{{ z.jobRef }}/laser/{{ p.id }}">{{ p.partNumber }}</a></td><td>{{ p.revision or "–" }}</td>
+        <td>{{ p["values"].name.value or "–" }}</td><td class="small">{{ LASER_CLASS.get(p["values"].classification.value, "–") if p["values"].classification.value else "–" }}</td>
+        <td class="small">{{ mat_names[p.id] or "–" }}</td>
+        <td class="num">{{ num(p["values"].thicknessMm.value, 1) if p["values"].thicknessMm.value is not none else "–" }}</td>
+        <td class="num">{{ p["values"].quantity.value if p["values"].quantity.value is not none else "–" }}</td>
+        <td class="num">{{ num(p["values"].cutLengthMm.value, 0) if p["values"].cutLengthMm.value is not none else "–" }}</td>
+        <td><span class="chip {{ LASER_STATUS[st][2] }}" title="{{ LASER_STATUS[st][1] }}">{{ LASER_STATUS[st][0] }}</span></td>
+        <td class="small">{{ "dodávateľ" if p.pricing.mode == "external" else "vlastná" }}</td>
+        <td class="num">{% if r and r.ok %}{{ num(r.perPieceEur) }}{% elif r %}<span class="chip bad" title="{{ r.missing|join(', ') }}">chýba</span>{% else %}–{% endif %}</td>
+        <td class="num">{% if r and r.ok %}{{ num(r.totalEur) }}{% else %}–{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="11">Spolu za diely s úplnou cenou (každý diel nesie vlastnú prípravu a minimum)</td><td class="num">{{ num(total) }}</td></tr></tfoot>
+  </table></div>
+  <form method="post" action="/zakazka/{{ z.jobRef }}/laser/do-ponuky" class="laser-save" style="margin-top:12px">
+    <label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
+    <button type="submit" class="primary">Pridať do ponuky</button>
+    <span class="hint">Diely s úplnou cenou sa zapíšu do konceptu ponuky tejto zákazky (alebo do novej). Opakované pridanie položky dielu prepíše, nezdvojí.</span>
+  </form>
+  {% else %}<div class="empty">Zatiaľ žiadne diely. Nahrajte výkresy vyššie.</div>{% endif %}
+</section>
+
+{% if job.parts %}
+<div class="grid2">
+<section class="panel" aria-labelledby="h-balik">
+  <h2 id="h-balik">Výrobný balík (ZIP)</h2>
+  <p class="hint">Priečinky podľa materiálu a hrúbky, DXF schválených revízií bez úprav, manifest CSV a JSON. Do balíka pre dodávateľa nejdú ceny, marža, zákazník ani mená. {% if cam_dir %}Interný výrobný balík sa rozbalí aj do priečinka CAM.{% endif %}</p>
+  <form method="post" action="/zakazka/{{ z.jobRef }}/laser/balik" class="laser-fields">
+    <label class="field"><span class="lbl">Pre koho</span><select name="druh"><option value="internal">Interný (vlastná výroba, CAM)</option><option value="supplier">Pre dodávateľa</option></select></label>
+    <label class="field"><span class="lbl">Účel</span><select name="ucel">{% for k, label in LASER_PURPOSES.items() %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select></label>
+    <label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
+    <div class="field"><span class="lbl">&nbsp;</span><button type="submit">Vytvoriť balík</button></div>
+  </form>
+  {% if job.packages %}<ul class="files" style="margin-top:10px">{% for pk in job.packages|reverse %}
+    <li><a href="/zakazka/{{ z.jobRef }}/laser/balik/{{ pk.id }}">{{ pk.id }}</a> <span class="chip">{{ "interný" if pk.kind == "internal" else "dodávateľ" }}</span>
+      <span class="chip {{ 'ok' if pk.purpose == 'production' else 'blue' }}">{{ "výroba" if pk.purpose == "production" else "nacenenie" }}</span>
+      <span class="small muted">{{ pk.parts|length }} dielov · {{ pk.at[:16].replace("T", " ") }} · {{ pk.by or "–" }}{% if pk.camFolder %} · CAM: {{ pk.camFolder }}{% endif %}</span></li>
+  {% endfor %}</ul>{% endif %}
+</section>
+
+<section class="panel" aria-labelledby="h-dopyt">
+  <h2 id="h-dopyt">Dopyt dodávateľom</h2>
+  <p class="hint">Vytvorí balík na nacenenie (ploché diely bez chýb s úplnými údajmi) a v Gmaile koncept e-mailu s prílohou pre každého vybraného dodávateľa. Nič sa neodošle samo.</p>
+  {% if suppliers %}
+  <form method="post" action="/zakazka/{{ z.jobRef }}/laser/dopyt">
+    <div class="riadok">{% for s in suppliers %}<label class="check"><input type="checkbox" name="dodavatel" value="{{ s.id }}"> {{ s.name }} <span class="small muted">{{ s.supplies or "" }}</span></label>{% endfor %}</div>
+    <div class="laser-save" style="margin-top:8px"><label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
+      <button type="submit">Pripraviť dopyt</button></div>
+  </form>
+  {% else %}<p class="muted">Žiadny dodávateľ s e-mailom. Doplňte ich na stránke <a href="/dodavatelia">Dodávatelia</a>.</p>{% endif %}
+  {% if job.supplierRequests %}<p class="small muted">Odoslané dopyty: {% for rq in job.supplierRequests %}{{ rq.id }} ({{ rq.suppliers|join(", ") }}, {{ rq.at[:10] }}){% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+</section>
+</div>
+
+<section class="panel" aria-labelledby="h-ponuky-dod">
+  <h2 id="h-ponuky-dod">Ponuky dodávateľov</h2>
+  <form method="post" action="/zakazka/{{ z.jobRef }}/laser/ponuka-dodavatela">
+    <div class="laser-fields">
+      <label class="field"><span class="lbl">Dodávateľ</span><input type="text" name="dodavatel" list="laser-dodavatelia" required>
+        <datalist id="laser-dodavatelia">{% for s in suppliers %}<option value="{{ s.name }}">{% endfor %}</datalist></label>
+      <label class="field"><span class="lbl">Číslo ich ponuky</span><input type="text" name="cislo" placeholder="napr. CP-2026-118"></label>
+      <label class="field"><span class="lbl">Zdroj</span><select name="zdroj" required><option value="">– zdroj –</option>{% for k, label in LASER_SOURCES.items() %}<option value="{{ k }}" {% if k == "V" %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <span class="hint">Písomná ponuka dodávateľa = V.</span></label>
+      <label class="field"><span class="lbl">Dodacia lehota (dni)</span><input class="num" type="text" name="lehota" inputmode="numeric"></label>
+      <label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
+    </div>
+    <div class="tbl" style="margin-top:10px"><table><thead><tr><th>Diel</th><th class="num">ks</th><th class="num">€/ks</th><th class="num">Jednorazovo €</th></tr></thead><tbody>
+      {% for p in job.parts %}<tr><td>{{ p.partNumber }} rev. {{ p.revision or "–" }}</td><td class="num">{{ p["values"].quantity.value or "–" }}</td>
+        <td class="num"><input class="num" type="text" inputmode="decimal" name="cena-{{ p.id }}" aria-label="Cena za kus {{ p.partNumber }}"></td>
+        <td class="num"><input class="num" type="text" inputmode="decimal" name="jednorazovo-{{ p.id }}" aria-label="Jednorazový poplatok {{ p.partNumber }}"></td></tr>{% endfor %}
+    </tbody></table></div>
+    <button type="submit" style="margin-top:8px">Uložiť ponuku dodávateľa</button>
+    <span class="hint">Prázdna cena = dodávateľ diel nenacenil. Cenu potom vyberiete v detaile dielu (spôsob ceny: externý dodávateľ).</span>
+  </form>
+  {% if comparison %}
+  <h3 style="margin-top:16px">Porovnanie (bez prirážky, za celé množstvo)</h3>
+  <div class="tbl"><table><thead><tr><th>Diel</th><th>Dodávateľ</th><th class="num">€/ks</th><th class="num">Spolu €</th><th class="num">Lehota</th><th>Ponuka</th></tr></thead><tbody>
+    {% for c in comparison %}{% for o in c.offers %}<tr>{% if loop.first %}<td rowspan="{{ c.offers|length }}"><a href="/zakazka/{{ z.jobRef }}/laser/{{ c.part.id }}">{{ c.part.partNumber }}</a></td>{% endif %}
+      <td>{{ o.supplier }}{% if loop.first and c.offers|length > 1 %} <span class="chip ok">najnižšia</span>{% endif %}</td><td class="num">{{ num(o.unitPriceEur) }}</td><td class="num">{{ num(o.totalEur) }}</td>
+      <td class="num">{{ o.leadTimeDays if o.leadTimeDays is not none else "–" }}</td><td class="small">{{ o.offerId }} {{ o.reference or "" }}</td></tr>{% endfor %}{% endfor %}
+  </tbody></table></div>
+  {% endif %}
+</section>
+
+<section class="panel" aria-labelledby="h-skutocnost">
+  <h2 id="h-skutocnost">Skutočné časy (CAM / stroj)</h2>
+  <form method="post" action="/zakazka/{{ z.jobRef }}/laser/skutocne-casy" enctype="multipart/form-data" class="laser-save">
+    <label class="field"><span class="lbl">CSV</span><input type="file" name="subor" accept=".csv,.txt" required></label>
+    <label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
+    <button type="submit">Načítať</button>
+    <span class="hint">Stĺpce <code>partNumber;revision;cutTimeMinPerPiece</code> (čas rezu jedného kusu v minútach). Odchýlku od odhadu uvidíte v detaile dielu. Sadzby sa samy nemenia – rozhodne technológ.</span>
+  </form>
+</section>
+
+<details class="panel"><summary><b>História zmien</b> <span class="muted small">({{ job.history|length }})</span></summary>
+  <div class="tbl"><table><thead><tr><th>Kedy</th><th>Kto</th><th>Čo</th><th>Diel</th><th>Detail</th></tr></thead><tbody>
+    {% for h in job.history|reverse %}<tr><td class="small">{{ h.at[:16].replace("T", " ") }}</td><td class="small">{{ h.by or "–" }}</td><td class="small">{{ h.action }}</td><td class="small">{{ h.part or "" }}</td><td class="small">{{ h.detail }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</details>
+{% endif %}
+{% endblock %}

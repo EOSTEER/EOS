@@ -1,0 +1,1177 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://eos.local/tools/laser_job.schema.json",
+ "title": "Diely laseru na zákazke v0",
+ "description": "Nástrojový formát modulu EOS Laser (ADR-0037). Nie je kontrakt EOS, nie je v schemas/ ani v indexe. Ukladá sa iba v intake/_eos/laser/zakazky/<JOB>.json mimo gitu. Podklad pre budúce CDR Job.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "formatVersion",
+  "jobRef",
+  "parts",
+  "packages",
+  "supplierRequests",
+  "history"
+ ],
+ "properties": {
+  "formatVersion": {
+   "const": "0.1.0"
+  },
+  "jobRef": {
+   "type": "string",
+   "pattern": "^JOB-[0-9]{4}-[0-9]{4}$"
+  },
+  "parts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "partNumber",
+     "revision",
+     "file",
+     "geometry",
+     "issues",
+     "cadRequired",
+     "values",
+     "pricing",
+     "overrides",
+     "approval",
+     "quoted",
+     "exported",
+     "revisions"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^P-[0-9]{3,}$"
+     },
+     "partNumber": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "revision": {
+      "type": "string",
+      "maxLength": 20
+     },
+     "file": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "name",
+       "sha256"
+      ],
+      "properties": {
+       "path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       },
+       "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       }
+      }
+     },
+     "geometry": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "parserVersion",
+       "cutLengthMm",
+       "pierces",
+       "openContours",
+       "parts",
+       "holes",
+       "netAreaMm2",
+       "bbox",
+       "duplicates",
+       "featureSizesMm",
+       "warnings",
+       "partRects"
+      ],
+      "properties": {
+       "parserVersion": {
+        "type": "string"
+       },
+       "cutLengthMm": {
+        "type": "number"
+       },
+       "pierces": {
+        "type": "integer"
+       },
+       "openContours": {
+        "type": "integer"
+       },
+       "parts": {
+        "type": "integer"
+       },
+       "holes": {
+        "type": "integer"
+       },
+       "netAreaMm2": {
+        "type": "number"
+       },
+       "bbox": {
+        "type": "object"
+       },
+       "duplicates": {
+        "type": "integer"
+       },
+       "featureSizesMm": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       "warnings": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "partRects": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        }
+       }
+      }
+     },
+     "issues": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "code",
+        "severity",
+        "message"
+       ],
+       "properties": {
+        "code": {
+         "type": "string",
+         "maxLength": 40
+        },
+        "severity": {
+         "enum": [
+          "error",
+          "warning"
+         ]
+        },
+        "message": {
+         "type": "string",
+         "maxLength": 500
+        }
+       }
+      }
+     },
+     "cadRequired": {
+      "type": "boolean"
+     },
+     "values": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "unit",
+        "origin",
+        "originRef",
+        "confidence",
+        "validation"
+       ],
+       "properties": {
+        "value": {
+         "type": [
+          "string",
+          "number",
+          "null"
+         ]
+        },
+        "unit": {
+         "type": "string",
+         "maxLength": 10
+        },
+        "origin": {
+         "enum": [
+          "dxf",
+          "pdf-text",
+          "ai",
+          "customer-list",
+          "manual",
+          null
+         ]
+        },
+        "originRef": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 500
+        },
+        "confidence": {
+         "enum": [
+          "high",
+          "medium",
+          "low",
+          null
+         ]
+        },
+        "validation": {
+         "enum": [
+          "unverified",
+          "confirmed",
+          "rejected"
+         ]
+        }
+       }
+      }
+     },
+     "pricing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "mode",
+       "profileId",
+       "commercial",
+       "usage",
+       "offer"
+      ],
+      "properties": {
+       "mode": {
+        "enum": [
+         "internal",
+         "external"
+        ]
+       },
+       "profileId": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "commercial": {
+        "enum": [
+         "markup",
+         "margin"
+        ]
+       },
+       "usage": {
+        "enum": [
+         "bbox",
+         "net"
+        ]
+       },
+       "offer": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": false,
+        "required": [
+         "supplier",
+         "unitPriceEur",
+         "oneOffEur",
+         "source",
+         "reference"
+        ],
+        "properties": {
+         "supplier": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "unitPriceEur": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "oneOffEur": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "leadTimeDays": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "source": {
+          "enum": [
+           "N",
+           "L",
+           "P",
+           "V",
+           null
+          ]
+         },
+         "reference": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "maxLength": 500
+         },
+         "offerId": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "overrides": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "field",
+        "old",
+        "new",
+        "reason",
+        "by",
+        "at"
+       ],
+       "properties": {
+        "field": {
+         "type": "string"
+        },
+        "old": {
+         "type": [
+          "string",
+          "number",
+          "null"
+         ]
+        },
+        "new": {
+         "type": [
+          "string",
+          "number",
+          "null"
+         ]
+        },
+        "reason": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 500
+        },
+        "by": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 120
+        },
+        "at": {
+         "type": "string",
+         "format": "date-time"
+        }
+       }
+      }
+     },
+     "approval": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "by",
+       "at",
+       "fileSha256",
+       "profileId",
+       "profileVersion",
+       "unitPriceEur",
+       "totalEur"
+      ],
+      "properties": {
+       "by": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 120
+       },
+       "at": {
+        "type": "string",
+        "format": "date-time"
+       },
+       "fileSha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "profileId": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "profileVersion": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "unitPriceEur": {
+        "type": "number"
+       },
+       "totalEur": {
+        "type": "number"
+       }
+      }
+     },
+     "quoted": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "quoteId",
+       "at",
+       "by",
+       "unitPriceEur",
+       "totalEur",
+       "profileId",
+       "profileVersion"
+      ],
+      "properties": {
+       "quoteId": {
+        "type": "string"
+       },
+       "at": {
+        "type": "string",
+        "format": "date-time"
+       },
+       "by": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 120
+       },
+       "unitPriceEur": {
+        "type": "number"
+       },
+       "totalEur": {
+        "type": "number"
+       },
+       "profileId": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "profileVersion": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       }
+      }
+     },
+     "exported": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "packageId",
+        "at"
+       ],
+       "properties": {
+        "packageId": {
+         "type": "string"
+        },
+        "at": {
+         "type": "string",
+         "format": "date-time"
+        }
+       }
+      }
+     },
+     "revisions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "revision",
+        "file",
+        "geometry",
+        "issues",
+        "approval",
+        "status",
+        "archivedAt"
+       ],
+       "properties": {
+        "revision": {
+         "type": "string"
+        },
+        "file": {
+         "type": [
+          "object",
+          "null"
+         ],
+         "additionalProperties": false,
+         "required": [
+          "path",
+          "name",
+          "sha256"
+         ],
+         "properties": {
+          "path": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 500
+          },
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 300
+          },
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          }
+         }
+        },
+        "geometry": {
+         "type": [
+          "object",
+          "null"
+         ],
+         "additionalProperties": false,
+         "required": [
+          "parserVersion",
+          "cutLengthMm",
+          "pierces",
+          "openContours",
+          "parts",
+          "holes",
+          "netAreaMm2",
+          "bbox",
+          "duplicates",
+          "featureSizesMm",
+          "warnings",
+          "partRects"
+         ],
+         "properties": {
+          "parserVersion": {
+           "type": "string"
+          },
+          "cutLengthMm": {
+           "type": "number"
+          },
+          "pierces": {
+           "type": "integer"
+          },
+          "openContours": {
+           "type": "integer"
+          },
+          "parts": {
+           "type": "integer"
+          },
+          "holes": {
+           "type": "integer"
+          },
+          "netAreaMm2": {
+           "type": "number"
+          },
+          "bbox": {
+           "type": "object"
+          },
+          "duplicates": {
+           "type": "integer"
+          },
+          "featureSizesMm": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          "warnings": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "partRects": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+           }
+          }
+         }
+        },
+        "issues": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "code",
+           "severity",
+           "message"
+          ],
+          "properties": {
+           "code": {
+            "type": "string",
+            "maxLength": 40
+           },
+           "severity": {
+            "enum": [
+             "error",
+             "warning"
+            ]
+           },
+           "message": {
+            "type": "string",
+            "maxLength": 500
+           }
+          }
+         }
+        },
+        "approval": {
+         "type": [
+          "object",
+          "null"
+         ],
+         "additionalProperties": false,
+         "required": [
+          "by",
+          "at",
+          "fileSha256",
+          "profileId",
+          "profileVersion",
+          "unitPriceEur",
+          "totalEur"
+         ],
+         "properties": {
+          "by": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 120
+          },
+          "at": {
+           "type": "string",
+           "format": "date-time"
+          },
+          "fileSha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "profileId": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "profileVersion": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "unitPriceEur": {
+           "type": "number"
+          },
+          "totalEur": {
+           "type": "number"
+          }
+         }
+        },
+        "status": {
+         "type": "string"
+        },
+        "archivedAt": {
+         "type": "string",
+         "format": "date-time"
+        }
+       }
+      }
+     },
+     "aiProposal": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "at",
+       "by",
+       "model",
+       "file",
+       "items",
+       "questions"
+      ],
+      "description": "Fáza 3: návrh údajov z PDF výkresu cez Claude API. Nič sa nezapíše do údajov dielu bez potvrdenia.",
+      "properties": {
+       "at": {
+        "type": "string",
+        "format": "date-time"
+       },
+       "by": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 120
+       },
+       "model": {
+        "type": "string"
+       },
+       "file": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": false,
+        "required": [
+         "path",
+         "name",
+         "sha256"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         }
+        }
+       },
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "key",
+          "value",
+          "confidence",
+          "originRef"
+         ],
+         "properties": {
+          "key": {
+           "type": "string"
+          },
+          "value": {
+           "type": [
+            "string",
+            "number",
+            "null"
+           ]
+          },
+          "confidence": {
+           "enum": [
+            "high",
+            "medium",
+            "low"
+           ]
+          },
+          "originRef": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 500
+          },
+          "note": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 500
+          }
+         }
+        }
+       },
+       "questions": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 500
+        }
+       }
+      }
+     },
+     "actuals": {
+      "type": "array",
+      "description": "Fáza 4: skutočné časy z CAM alebo stroja.",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "at",
+        "by",
+        "source",
+        "cutTimeMinPerPiece"
+       ],
+       "properties": {
+        "at": {
+         "type": "string",
+         "format": "date-time"
+        },
+        "by": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 120
+        },
+        "source": {
+         "type": "string",
+         "maxLength": 200
+        },
+        "cutTimeMinPerPiece": {
+         "type": "number",
+         "minimum": 0
+        },
+        "note": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 500
+        }
+       }
+      }
+     },
+     "pdf": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "name",
+       "sha256"
+      ],
+      "properties": {
+       "path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       },
+       "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       }
+      },
+      "description": "PDF výkres dielu (fáza 3)."
+     }
+    }
+   }
+  },
+  "packages": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "kind",
+     "at",
+     "by",
+     "parts",
+     "path",
+     "sha256",
+     "purpose"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^PKG-[0-9]{3,}$"
+     },
+     "kind": {
+      "enum": [
+       "internal",
+       "supplier"
+      ]
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "by": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 120
+     },
+     "parts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "partId",
+        "revision",
+        "fileSha256"
+       ],
+       "properties": {
+        "partId": {
+         "type": "string"
+        },
+        "revision": {
+         "type": "string"
+        },
+        "fileSha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        }
+       }
+      }
+     },
+     "path": {
+      "type": "string"
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "camFolder": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "purpose": {
+      "enum": [
+       "production",
+       "rfq"
+      ]
+     }
+    }
+   }
+  },
+  "supplierRequests": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "at",
+     "by",
+     "suppliers",
+     "packageId"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "by": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 120
+     },
+     "suppliers": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "packageId": {
+      "type": "string"
+     },
+     "drafts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "supplierOffers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "supplier",
+     "at",
+     "by",
+     "reference",
+     "source",
+     "leadTimeDays",
+     "items"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "supplier": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "by": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 120
+     },
+     "reference": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 500
+     },
+     "source": {
+      "enum": [
+       "N",
+       "L",
+       "P",
+       "V",
+       null
+      ]
+     },
+     "leadTimeDays": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "partId",
+        "unitPriceEur",
+        "oneOffEur"
+       ],
+       "properties": {
+        "partId": {
+         "type": "string"
+        },
+        "unitPriceEur": {
+         "type": "number",
+         "minimum": 0
+        },
+        "oneOffEur": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": 0
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "history": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "at",
+     "by",
+     "action",
+     "part",
+     "detail"
+    ],
+    "properties": {
+     "at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "by": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 120
+     },
+     "action": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "part": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "detail": {
+      "type": "string",
+      "maxLength": 500
+     }
+    }
+   }
+  }
+ }
+}

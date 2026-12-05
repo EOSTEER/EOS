@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% set active = "laser" %}
+{% block title %}Laserové rezanie{% endblock %}
+{% block content %}
+{% macro num(v, d=2) %}{{ ("{:,.%df}" % d).format(v).replace(",", " ").replace(".", ",") }}{% endmacro %}
+<div class="head">
+  <div>
+    <span class="eyebrow">Orientačná cena · návrh pre technológa (ADR-0036)</span>
+    <h1>Laserové rezanie</h1>
+    <p class="muted">Rýchla cena jedného DXF bez zákazky. Diely zákazky s revíziami, schválením, ponukou a výrobným balíkom sú v detaile zákazky → <b>Laser – diely</b>.</p>
+  </div>
+  <span class="chips"><a class="btn" href="/laser/sadzby">Sadzby a zdroje</a><a class="btn" href="/laser/dodavatelia">Ceny dodávateľov</a></span>
+</div>
+
+{% if rates_error %}<p class="err">{{ rates_error }}</p>{% endif %}
+{% if not rates.materials %}
+<ul class="alerts"><li><b>Sadzby ešte nie sú vyplnené.</b>
+  <span>Bez nich stránka spočíta iba geometriu (dĺžku rezu, prepichy, rozmery). Materiály, hrúbky, rýchlosti rezu a ceny doplňte na stránke <a href="/laser/sadzby">Sadzby a zdroje</a>.</span></li></ul>
+{% endif %}
+
+<details class="panel laser-help">
+  <summary><b>Ako kalkulačka počíta</b> <span class="muted small">– kliknite pre vysvetlenie</span></summary>
+  <div class="laser-help-body">
+    <ol>
+      <li><b>Výkres.</b> Z DXF sa spočíta celková dĺžka rezu, počet kontúr (každá kontúra = jeden prepich), rozmery a plocha dielu. Diery sa od plochy odpočítajú.</li>
+      <li><b>Čas na kus</b> = dĺžka rezu ÷ rýchlosť rezu pre hrúbku + prepichy × čas prepichu + kontúry × presun a nábeh + manipulácia.</li>
+      <li><b>Náklad</b> = čas × sadzba stroja + plech (plocha × hrúbka × hustota × €/kg) + ohyby. <b>Predaj</b> = náklad s prirážkou alebo s cieľovou maržou. Za zákazku sa raz pripočíta príprava, pri ohyboch nastavenie ohraňovačky a doplatok do minimálnej objednávky.</li>
+    </ol>
+    <p><b>DXF:</b> 2D, mierka 1:1, v mm, iba rezné obrysy (bez kót, textov a rohového razítka), uzavreté kontúry, rozložené bloky, uložené ako ASCII DXF. Viac dielov v jednom súbore je v poriadku: počíta sa ako jedna sada.</p>
+    <p><b>Čo sa nepočíta:</b> rozloženie dielov na tabuľu (nesting), zváranie, povrchová úprava, doprava. Cena je orientačná; pred ponukou výkres skontroluje technológ. Výkres sa neukladá.</p>
+  </div>
+</details>
+
+<form id="laser-form" class="laser" method="post" action="/laser" enctype="multipart/form-data"
+      hx-post="/laser" hx-encoding="multipart/form-data" hx-target="#laser-praca" hx-select="#laser-praca"
+      hx-swap="outerHTML" hx-trigger="change, keyup delay:700ms">
+  <div class="panel laser-upload">
+    <label class="lbl" for="laser-subor">Výkres DXF</label>
+    <input id="laser-subor" type="file" name="subor" accept=".dxf">
+    <span class="hint">Vyberte súbor .dxf (najviac 5 MB). Bez výkresu zadajte geometriu ručne v časti „Geometria jedného kusu“.</span>
+    <button type="submit" class="primary">Prepočítať</button>
+  </div>
+
+<div id="laser-praca" class="grid2">
+  <div class="laser-col">
+    <section class="panel" aria-labelledby="h-nahlad">
+      <h2 id="h-nahlad">Náhľad</h2>
+      {% if preview %}
+      <div class="laser-bed">
+        <svg viewBox="{{ preview.viewBox }}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Náhľad dielu {{ filename }}">
+          {% for p in preview.paths if p.closed %}<path class="plate" d="{{ p.d }}"/>{% endfor %}
+          {% for p in preview.paths %}<path class="cut{% if not p.closed %} open{% endif %}" d="{{ p.d }}"/>{% endfor %}
+        </svg>
+      </div>
+      <p class="small muted">{{ filename }} · {{ num(preview.w, 1) }} × {{ num(preview.h, 1) }} mm. Oranžová = rez, žltá prerušovaná = neuzavretá kontúra.</p>
+      {% else %}
+      <div class="empty">Po nahraní DXF tu uvidíte diel s reznou dráhou.</div>
+      {% endif %}
+      {% if warnings or errors %}<ul class="alerts" style="margin-top:10px">
+        {% for e in errors %}<li class="bad">{{ e }}</li>{% endfor %}
+        {% for w in warnings %}<li>{{ w }}</li>{% endfor %}
+      </ul>{% endif %}
+    </section>
+
+    <section class="panel" aria-labelledby="h-geo">
+      <h2 id="h-geo">Geometria jedného kusu</h2>
+      {% set ro = filename and not manual %}
+      {% if filename %}
+      <label class="check"><input type="checkbox" name="rucne" id="laser-rucne" {% if manual %}checked{% endif %}> Upraviť hodnoty z výkresu ručne</label>
+      <p class="hint">Hodnoty sú z výkresu. Zaškrtnite, ak treba niečo opraviť (napr. kontúru, ktorá sa nereže).</p>
+      {% else %}
+      <p class="hint">Bez výkresu vyplňte aspoň dĺžku rezu. Hodnoty môžete zmerať v CAD.</p>
+      {% endif %}
+      <div class="laser-fields">
+        {% for key, label, unit, hint in [
+          ("dlzka", "Dĺžka rezu", "mm", "Súčet obvodov všetkých kontúr vrátane dier."),
+          ("prepichy", "Prepichy", "ks", "Počet kontúr. Každá kontúra sa začína prepichom."),
+          ("sirka", "Šírka dielu", "mm", "Rozmer obdĺžnika okolo dielu v osi X."),
+          ("vyska", "Výška dielu", "mm", "Rozmer obdĺžnika okolo dielu v osi Y."),
+          ("plocha", "Netto plocha", "mm²", "Plocha dielu bez dier. Používa sa pri spotrebe „netto plocha“."),
+          ("dielov", "Dielov v súbore", "ks", "Koľko samostatných dielov je vo výkrese. Počíta sa ako jedna sada.")] %}
+        <label class="field" for="laser-{{ key }}"><span class="lbl">{{ label }} <span class="unit">({{ unit }})</span></span>
+          <input id="laser-{{ key }}" class="num" type="text" inputmode="decimal" name="{{ key }}" value="{{ f.get(key, '') }}" {% if ro %}readonly{% endif %} title="{{ hint }}">
+          <span class="hint">{{ hint }}</span></label>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <div class="laser-col">
+    <section class="panel" aria-labelledby="h-zadanie">
+      <h2 id="h-zadanie">Zadanie</h2>
+      {% set sel = (rates.materials | selectattr("id", "equalto", f.get("material")) | first) or (rates.materials | first) %}
+      <div class="laser-fields">
+        {% if profiles|length > 1 %}
+        <label class="field wide" for="laser-profil"><span class="lbl">Profil sadzieb</span>
+          <select id="laser-profil" name="profil">{% for pr in profiles %}<option value="{{ pr.id }}" {% if pr.id == profile_id %}selected{% endif %}>{{ pr.name }} (v{{ pr.version }})</option>{% endfor %}</select>
+          <span class="hint">Stroj alebo cenník, z ktorého sa berú sadzby. Spravujú sa na stránke Sadzby a zdroje.</span></label>
+        {% elif profile_id %}<input type="hidden" name="profil" value="{{ profile_id }}">{% endif %}
+        <label class="field wide" for="laser-material"><span class="lbl">Materiál</span>
+          <select id="laser-material" name="material" {% if not rates.materials %}disabled{% endif %}>
+            {% for m in rates.materials %}<option value="{{ m.id }}" {% if sel and m.id == sel.id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+            {% if not rates.materials %}<option>– doplňte v sadzbách –</option>{% endif %}
+          </select>
+          <span class="hint">Zoznam materiálov je zo stránky Sadzby a zdroje.</span></label>
+        <label class="field" for="laser-hrubka"><span class="lbl">Hrúbka <span class="unit">(mm)</span></span>
+          <select id="laser-hrubka" name="hrubka" {% if not sel %}disabled{% endif %}>
+            {% for t in (sel.thicknesses if sel else []) %}<option value="{{ t.thicknessMm }}" {% if f.get("hrubka") and f.get("hrubka")|float == t.thicknessMm %}selected{% endif %}>{{ num(t.thicknessMm, 1) }}</option>{% endfor %}
+          </select>
+          <span class="hint">Iba hrúbky, pre ktoré je zadaná rýchlosť rezu.</span></label>
+        <label class="field" for="laser-kusov"><span class="lbl">Počet kusov</span>
+          <input id="laser-kusov" class="num" type="text" inputmode="numeric" name="kusov" value="{{ f.get('kusov', '1') }}">
+          <span class="hint">Koľko sád výkresu sa vyrobí.</span></label>
+        <label class="field" for="laser-ohyby"><span class="lbl">Ohyby na kus</span>
+          <input id="laser-ohyby" class="num" type="text" inputmode="numeric" name="ohyby" value="{{ f.get('ohyby', '0') }}">
+          <span class="hint">Počet ohybov na ohraňovacom lise na jednom kuse.</span></label>
+      </div>
+      <fieldset class="laser-usage">
+        <legend class="lbl">Spotreba plechu</legend>
+        {% for key, label in LASER_USAGE.items() %}
+        <label class="check"><input type="radio" name="spotreba" value="{{ key }}" id="laser-spotreba-{{ key }}" {% if f.get("spotreba", "bbox") == key %}checked{% endif %}> {{ label }}</label>
+        {% endfor %}
+        <span class="hint">Obdĺžnik je opatrnejší odhad pre jednotlivé kusy. Netto plocha × koeficient sa hodí pri väčších sériách, kde sa diely na tabuli dobre poskladajú.</span>
+      </fieldset>
+      <fieldset class="laser-usage">
+        <legend class="lbl">Predajná cena</legend>
+        {% for key, label in LASER_COMMERCIAL.items() %}
+        <label class="check"><input type="radio" name="obchod" value="{{ key }}" id="laser-obchod-{{ key }}" {% if f.get("obchod", "markup") == key %}checked{% endif %}> {{ label }}</label>
+        {% endfor %}
+        <span class="hint">Prirážka: predaj = náklad × (1 + %). Marža: predaj = náklad ÷ (1 − %). Pri rovnakom percente dá marža vyššiu cenu.</span>
+      </fieldset>
+    </section>
+
+    <section class="panel laser-result" aria-labelledby="h-vysledok" aria-live="polite">
+      <h2 id="h-vysledok">Výsledok <span class="chip warn">návrh</span></h2>
+      {% if result %}{% set sadzby_url = "/laser/sadzby?profil=" ~ (profile_id or "") %}{% include "_laser_vysledok.html" %}
+      {% elif geo %}
+      <p class="muted">Geometria je načítaná. Na cenu treba vybrať materiál a hrúbku{% if not rates.materials %} – najprv ich doplňte v sadzbách{% endif %}.</p>
+      {% else %}
+      <div class="empty">Nahrajte DXF alebo zadajte dĺžku rezu.</div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+</form>
+{% endblock %}

@@ -32,7 +32,7 @@ from scripts.ai.nastroje import Nastroje
 from scripts.status import spravy as S
 from scripts.export_viewer import AREAS, TRANSLATIONS, load_schemas, load_translations
 
-from . import claude_chat, parametre_ui, prevadzka_ui, vytazenie_ui
+from . import claude_chat, laser_ui, parametre_ui, prevadzka_ui, vytazenie_ui
 from .sklad import JOB_RE as JOB_REF_RE, KATEGORIE, Sklad
 from .tailnet_identity import authorized_user
 
@@ -174,6 +174,8 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
     eos_nastroje = Nastroje(root, prevadzka, nastenka)
     supplier_proposal = claude_chat.register(app, sablony, sklad.intake / "_eos" / "chat", nastenka, eos_nastroje)
     prevadzka_ui.register(app, sablony, prevadzka, gmail_provider, gmail_saver, supplier_proposal)
+    laser_ui.register(app, sablony, sklad.intake, sklad, prevadzka, prevadzka_ui.next_quote_number,
+                      gmail_provider)  # ADR-0034, ADR-0035
 
     def zakazka_alebo_404(job_ref: str) -> dict:
         try:

@@ -1,0 +1,26 @@
+{# Rozpis ceny laseru. Vstup: result (laser.calculate / calculate_external), sadzby_url. #}
+{% macro num(v, d=2) %}{{ ("{:,.%df}" % d).format(v).replace(",", " ").replace(".", ",") }}{% endmacro %}
+{% if result and result.ok %}
+<div class="kpis">
+  <div><span class="lbl">Spolu bez DPH</span><div class="kpi">{{ num(result.totalEur) }} €</div></div>
+  <div><span class="lbl">Za kus</span><div class="kpi">{{ num(result.perPieceEur) }} €</div></div>
+  <div><span class="lbl">{% if result.vatPercent is not none %}S DPH {{ num(result.vatPercent, 0) }} %{% elif result.time %}Čas na stroji{% else %}Náklad{% endif %}</span>
+    <div class="kpi">{% if result.vatPercent is not none %}{{ num(result.totalWithVatEur) }} €{% elif result.time %}{{ num(result.time.totalMin, 1) }} min{% else %}{{ num(result.costEur) }} €{% endif %}</div></div>
+</div>
+<div class="tbl"><table>
+  <thead><tr><th>Položka</th><th>Ako vznikla</th><th class="num">€ bez DPH</th></tr></thead>
+  <tbody>{% for x in result.lines %}<tr{% if x.key == "commercial" %} class="group"{% endif %}><td>{{ x.label }}</td><td class="small muted">{{ x.detail }}</td><td class="num">{{ num(x.eur) }}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><td colspan="2">Spolu za {{ result.quantity }} ks</td><td class="num">{{ num(result.totalEur) }}</td></tr></tfoot>
+</table></div>
+<p class="small muted">Náklad (bez prirážky, prípravy a minima) {{ num(result.costEur) }} €.
+  {% if result.time %}Čas na kus {{ num(result.time.perPieceMin) }} min: rez {{ num(result.time.cutMin) }}, prepichy {{ num(result.time.pierceMin) }}, presuny {{ num(result.time.rapidMin) }}, manipulácia {{ num(result.time.handlingMin) }}. Rýchlosť rezu {{ num(result.time.speedMPerMin, 1) }} m/min. Plech {{ num(result.kgPerPiece, 3) }} kg na kus.{% endif %}</p>
+<details><summary class="small">Použité sadzby a ich zdroje ({{ result.used|length }})</summary>
+  <div class="tbl"><table><thead><tr><th>Hodnota</th><th class="num">Číslo</th><th>Zdroj</th><th>Odkaz</th></tr></thead>
+  <tbody>{% for u in result.used %}<tr><td>{{ u.label }}</td><td class="num">{{ num(u.value, 3) }} {{ u.unit }}</td><td><span class="chip">{{ u.source }}</span></td><td class="small">{{ u.reference or "–" }}</td></tr>{% endfor %}</tbody></table></div>
+</details>
+<p class="hint">Cena je orientačná (návrh). Prirážka počíta z nákladu, marža z predajnej ceny: prirážka 25 % = marža 20 %.</p>
+{% elif result %}
+<ul class="alerts"><li class="bad"><b>Cena sa nedá spočítať – chýba hodnota alebo jej zdroj:</b>
+  <span>{{ result.missing|join(", ") }}</span>
+  <span>Doplňte ich na stránke <a href="{{ sadzby_url or '/laser/sadzby' }}">Sadzby a zdroje</a>. Hodnota bez zdroja (N/L/P/V) sa nepoužije.</span></li></ul>
+{% endif %}
