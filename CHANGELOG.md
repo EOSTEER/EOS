@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Automatický návrh kalkulácie z výkresu (ADR-0034 krok 3 a 4) - 2026-12-05
+
+- **Automatické vyťaženie:** nové PDF vo Výkresoch (nahratie, presunutie, príloha z Gmailu) spustí na pozadí vyťaženie, kontroly a návrh kalkulácie (`scripts/web/vytazenie_ui.py`). Stav v `intake/_eos/vytazenia/<zákazka>.stav.json`, panel **Návrh z výkresu** v detaile zákazky sa obnovuje, kým beží. Chýbajúci kľúč alebo chyba API sa ukáže ako stav, nezhodí stránku.
+- **AI predvolene povolené** pri novej zákazke z UI, vypínač v paneli; `EOS_AI_PREDVOLENE=0` to vypne. `job_intake.py new` ostáva pri `false`.
+- **Priradenie tvaru polotovaru k vzorcu** v `parametre.json` (`priradenia`) a na stránke Parametre.
+- **Návrh kalkulácie** `scripts/calc/navrh_kalkulacie.py`: polotovar → materiál so vzorcom, výrezom a kontrolou; nakupovaný diel → nákup; značka `navrh` (nové pole v `kalkulacia.schema.json`), potvrdenie riadku alebo všetkých, kde kontrola sedí; nové vyťaženie nahradí iba nepotvrdené riadky.
+- ADR-0034 doplnené o rozhodnutia Software Architecta (body 9–12). Testy 414 → 418.
+
 ## Vyťaženie výkresu a kontroly v kóde (ADR-0034 krok 1 a 2, ADR-0035 Draft) - 2026-12-05
 
 - **Nástroj `scripts/ai/vytazenie_vykresu.py`** (`python -m scripts.ai.vytazenie_vykresu JOB-…`): pošle každý PDF výkres zákazky do Claude API ako dokument, Claude vyplní formulár cez nástroj `zapis_vytazenie` (pozícia, počet, polotovar, akosť, kóty, miesto na výkrese s obdĺžnikom, istota, odkazy na CAD a listy, otázky). Kód výsledok upraví, vynechá neplatné údaje a uloží návrh do `intake/_eos/vytazenia/<zákazka>.json` mimo gitu. Bez `aiProcessingAllowed: true` nič neodošle. Do AI ide iba PDF, nie názov zákazky ani e-mail. Udalosť `drawing.extract` v audite.

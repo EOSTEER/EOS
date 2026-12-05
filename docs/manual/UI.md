@@ -127,6 +127,13 @@ Stránka **Parametre** ukazuje hodnoty (napr. hustota ocele) a vzorce (napr. hmo
 
 Parametre sa ukladajú do `intake/_eos/parametre.json` mimo gitu. Formát: `scripts/calc/parametre.schema.json` (nástrojový, nie kontrakt EOS).
 
+### Návrh z výkresu (ADR-0034, návrh)
+
+- Nová zákazka má **AI povolené**. Vypínač je v paneli **Návrh z výkresu** v detaile zákazky; vypni ho pri zákazníkoch, ktorých výkresy nesmú ísť do Claude API.
+- Keď do **Výkresov** pribudne PDF (nahratím, presunutím alebo z prílohy v Gmaile), EOS výkresy sám prečíta. Panel ukazuje „Číta sa výkres…“ a potom „Návrh pripravený“, počet položiek, chyby a otázky (chýbajúce listy, CAD, množstvo, nejasné pozície).
+- Do kalkulácie pribudnú riadky **návrh AI**: polotovar s hmotnosťou zo vzorca podľa tvaru (priradenie je na stránke **Parametre**), výrez výkresu a výsledok kontroly; nakupované diely v nákupe. Ceny za kg a kus doplníš.
+- **potvrdiť** pri riadku alebo **Potvrdiť riadky, kde kontrola sedí** v paneli. **Prečítať výkresy znova** nahradí iba nepotvrdené riadky.
+
 ## Čo zatiaľ nevie
 
 - Prečítať výkres sám. Riadky so vzorcom a výrezom výkresu dnes pripraví agent alebo človek; nástroj na vyťaženie (ADR-0034 krok 1) ešte nie je.

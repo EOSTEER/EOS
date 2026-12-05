@@ -51,6 +51,7 @@
           "vypocet": { "$ref": "#/$defs/vypocet" },
           "oprava": { "$ref": "#/$defs/oprava" },
           "dokaz": { "$ref": "#/$defs/dokaz" },
+          "navrh": { "$ref": "#/$defs/navrh" },
           "polozkaPonuky": { "type": "string" },
           "zdrojBunka": { "type": ["string", "null"] }
         }
@@ -72,6 +73,7 @@
           "vypocet": { "$ref": "#/$defs/vypocet" },
           "oprava": { "$ref": "#/$defs/oprava" },
           "dokaz": { "$ref": "#/$defs/dokaz" },
+          "navrh": { "$ref": "#/$defs/navrh" },
           "skutocnyCasNaKusMin": { "type": ["number", "null"], "minimum": 0, "description": "Skutočný čas na kus po dokončení zákazky; porovná sa s odhadom (ADR-0034)." },
           "polozkaPonuky": { "type": "string" },
           "zdrojBunka": { "type": ["string", "null"] }
@@ -119,6 +121,19 @@
     }
   },
   "$defs": {
+    "navrh": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zdroj", "polozka", "potvrdene", "kontrola", "nalezy"],
+      "description": "Riadok navrhnutý z vyťaženého výkresu (ADR-0034). Kým ho človek nepotvrdí, pri ďalšom vyťažení sa nahradí.",
+      "properties": {
+        "zdroj": { "const": "vytazenie" },
+        "polozka": { "type": "string", "pattern": "^P[0-9]+$" },
+        "potvrdene": { "type": "boolean" },
+        "kontrola": { "enum": ["sedi", "otazka", "chyba"] },
+        "nalezy": { "type": "array", "items": { "type": "string" } }
+      }
+    },
     "vypocet": {
       "type": "object",
       "additionalProperties": false,
@@ -168,6 +183,7 @@
           "eurZaKs": { "type": "number", "minimum": 0 },
           "kusov": { "type": "number", "minimum": 0 },
           "zapocitat": { "type": "boolean" },
+          "navrh": { "$ref": "#/$defs/navrh" },
           "polozkaPonuky": { "type": "string" },
           "zdrojBunka": { "type": ["string", "null"] }
         }

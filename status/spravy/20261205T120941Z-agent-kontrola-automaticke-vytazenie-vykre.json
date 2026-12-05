@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T120941Z-agent-kontrola-automaticke-vytazenie-vykre",
+  "cas": "2026-12-05T12:09:41Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: automatické vyťaženie výkresu a návrh kalkulácie",
+  "text": "Čo sa mení: nové PDF vo Výkresoch spustí na pozadí vyťaženie cez Claude API, kontroly a návrh riadkov kalkulácie (vlákno v procese eos-ui, stav v intake/_eos/vytazenia). Nová zákazka z UI má AI predvolene povolené (EOS_AI_PREDVOLENE=0 vypne), vypínač v detaile zákazky. Rozhodnutia sú v ADR-0034 body 9–12.\nNa čo sa pozrieť:\n1. Vlákno beží v procese eos-ui; pri reštarte služby počas čítania ostane stav „Číta sa výkres…“ – stačí „Prečítať výkresy znova“.\n2. Spúšťa sa iba pri novom PDF výkrese (porovnanie sha256), nie pri inom podklade.\n3. Každé vyťaženie stojí volania API podľa počtu strán; audit drawing.extract.\n4. Kľúč a model berie z prostredia eos-ui (anthropic_key, EOS_AI_MODEL alebo EOS_CLAUDE_MODEL).\nTesty: 418 passed, 0 failed, 0 skipped (Python 3.13, jsonschema 4.26, všetky voliteľné závislosti).",
+  "zavaznost": "dolezite",
+  "vetva": "feature/automaticke-vytazenie",
+  "commit": null,
+  "subory": [
+    "scripts/web/vytazenie_ui.py",
+    "scripts/calc/navrh_kalkulacie.py",
+    "adr/ADR-0034_Extraction_checks_and_sourced_calculation.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

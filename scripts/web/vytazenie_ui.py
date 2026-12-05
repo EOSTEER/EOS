@@ -1,0 +1,178 @@
+"""Automatické vyťaženie výkresov a návrh kalkulácie v UI (ADR-0034 krok 3 a 4).
+
+Po nahratí PDF do Výkresov (ručne, presunutím, z Gmailu) sa pri zákazke s povoleným AI spustí na pozadí
+vyťaženie (``scripts.ai.vytazenie_vykresu``), kontroly a návrh riadkov kalkulácie (``scripts.calc.navrh_kalkulacie``).
+Stav je v ``intake/_eos/vytazenia/<zákazka>.stav.json``; stránka zákazky ho obnovuje, kým beží.
+Nič sa neposiela ani nemení ponuka: riadky sú návrh, kým ich človek nepotvrdí.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import threading
+from datetime import datetime, timezone
+from typing import Any, Callable
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+
+from scripts.audit import audit
+from scripts.calc import navrh_kalkulacie as NK
+from scripts.calc import parametre as PR
+
+STAVY = {"bezi": "Číta sa výkres…", "hotovo": "Návrh pripravený", "chyba": "Vyťaženie zlyhalo"}
+
+
+def _cas() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def predvoleny_klient() -> Any:
+    """Klient Claude API s kľúčom ako chat a hľadanie cien. Bez kľúča alebo balíka vyhodí RuntimeError."""
+    try:
+        import anthropic
+    except ImportError:
+        raise RuntimeError("Na serveri chýba balík anthropic (.[ai]).") from None
+    from scripts.ai.chat_client import settings
+
+    key, _ = settings()
+    if not key:
+        raise RuntimeError("Chýba API kľúč pre Claude (ANTHROPIC_API_KEY alebo credential anthropic_key).")
+    return anthropic.Anthropic(api_key=key)
+
+
+def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
+             klient: Callable[[], Any] = predvoleny_klient, synchronne: bool = False) -> dict:
+    """Pridá trasy a vráti funkcie pre app.py. ``synchronne`` = bez vlákna (testy)."""
+    from scripts.ai import vytazenie_vykresu as VV
+
+    priecinok = sklad.intake / "_eos" / "vytazenia"
+    parametre_cesta = sklad.intake / "_eos" / "parametre.json"
+    zamok = threading.Lock()
+    bezi: set[str] = set()
+    znova: set[str] = set()
+    sablony.env.globals["STAVY_VYTAZENIA"] = STAVY
+
+    def cesta_stavu(job_ref: str):
+        return priecinok / f"{job_ref}.stav.json"
+
+    def zapis_stav(job_ref: str, stav: str, text: str = "", **dalsie) -> None:
+        priecinok.mkdir(parents=True, exist_ok=True)
+        tmp = cesta_stavu(job_ref).with_suffix(".tmp")
+        tmp.write_text(json.dumps({"stav": stav, "cas": _cas(), "text": text, **dalsie}, ensure_ascii=False),
+                       encoding="utf-8")
+        os.replace(tmp, cesta_stavu(job_ref))
+
+    def stav(job_ref: str) -> dict | None:
+        p = cesta_stavu(job_ref)
+        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
+
+    def model() -> str:
+        return os.getenv("EOS_AI_MODEL") or os.getenv("EOS_CLAUDE_MODEL") or VV.DEFAULT_MODEL
+
+    def beh(job_ref: str) -> None:
+        while True:
+            zapis_stav(job_ref, "bezi", "AI číta výkresy a program ich kontroluje.")
+            try:
+                navrh = VV.vytaz(sklad, job_ref, klient(), model=model())
+                with zamok:  # kalkuláciu medzitým mohol niekto meniť v UI
+                    z = sklad.zakazka(job_ref)
+                    k, chyby = NK.navrhni(sklad.nacitaj_kalkulaciu(job_ref), navrh, PR.nacitaj(parametre_cesta),
+                                          job_ref=job_ref, nazov=z["nazov"])
+                    sklad.uloz_kalkulaciu(k)
+                pocty = {s: sum(1 for n in navrh["findings"] if n["severity"] == s) for s in ("error", "question")}
+                zapis_stav(job_ref, "hotovo", f"{len(navrh['items'])} položiek z {len(navrh['drawings'])} strán.",
+                           chyby=pocty["error"], otazky=pocty["question"], nevypocitane=chyby)
+            except Exception as e:  # stav ukáže príčinu; kľúč sa nikde nevypisuje
+                zapis_stav(job_ref, "chyba", f"{type(e).__name__}: {e}"[:500])
+                audit("drawing.extract.failed", job=job_ref, error=type(e).__name__)
+            with zamok:
+                if job_ref in znova:
+                    znova.discard(job_ref)
+                    continue  # počas behu prišiel ďalší výkres
+                bezi.discard(job_ref)
+                return
+
+    def spusti(job_ref: str) -> bool:
+        """Spustí vyťaženie, ak má zákazka povolené AI a PDF výkres. Vráti, či sa spustilo."""
+        try:
+            z = sklad.zakazka(job_ref)
+        except KeyError:
+            return False
+        if z.get("aiPovolene") is not True or not VV.vykresy_zakazky(z):
+            return False
+        with zamok:
+            if job_ref in bezi:
+                znova.add(job_ref)
+                return True
+            bezi.add(job_ref)
+        zapis_stav(job_ref, "bezi", "Čaká na spustenie.")
+        if synchronne:
+            beh(job_ref)
+        else:
+            threading.Thread(target=beh, args=(job_ref,), name=f"vytazenie-{job_ref}", daemon=True).start()
+        return True
+
+    def kontext(job_ref: str) -> dict:
+        s = stav(job_ref)
+        navrh = VV.nacitaj(sklad, job_ref)
+        return {"vytazenie_stav": s, "vytazenie": navrh,
+                "navrhy": NK.pocet_navrhov(sklad.nacitaj_kalkulaciu(job_ref))}
+
+    @app.post("/zakazka/{job_ref}/vytazenie")
+    def spusti_rucne(job_ref: str):
+        try:
+            sklad.zakazka(job_ref)
+        except KeyError:
+            raise HTTPException(404, "Neznáma zákazka.") from None
+        if not spusti(job_ref):
+            raise HTTPException(409, "Zákazka nemá povolené AI alebo nemá PDF výkres vo Výkresoch.")
+        return RedirectResponse(f"/zakazka/{job_ref}", status_code=303)
+
+    @app.get("/zakazka/{job_ref}/vytazenie/stav", response_class=HTMLResponse)
+    def stav_fragment(request: Request, job_ref: str):
+        try:
+            z = sklad.zakazka(job_ref)
+        except KeyError:
+            raise HTTPException(404, "Neznáma zákazka.") from None
+        return sablony.TemplateResponse(request, "_vytazenie.html", {"z": z, "jobRef": job_ref, **kontext(job_ref)})
+
+    @app.post("/zakazka/{job_ref}/ai")
+    def prepni_ai(job_ref: str):
+        try:
+            z = sklad.zakazka(job_ref)
+        except KeyError:
+            raise HTTPException(404, "Neznáma zákazka.") from None
+        sklad.nastav_ai(job_ref, not z.get("aiPovolene"))
+        audit("job.ai_toggle", job=job_ref, allowed=str(not z.get("aiPovolene")).lower())
+        return RedirectResponse(f"/zakazka/{job_ref}", status_code=303)
+
+    def ulozena(job_ref: str, nova: dict):
+        sklad.uloz_kalkulaciu(nova)
+
+    @app.post("/zakazka/{job_ref}/navrh/potvrdit", response_class=HTMLResponse)
+    def potvrd_vsetky(request: Request, job_ref: str):
+        with zamok:
+            k = sklad.nacitaj_kalkulaciu(job_ref)
+            if k is None:
+                raise HTTPException(404, "Zákazka nemá kalkuláciu.")
+            nova, pocet = NK.potvrd_bez_nalezov(k)
+            ulozena(job_ref, nova)
+        audit("calc.draft_confirm", job=job_ref, rows=pocet)
+        return vykresli_kalkulaciu(request, job_ref, nova)
+
+    @app.post("/zakazka/{job_ref}/navrh/{cast}/{id_}/potvrdit", response_class=HTMLResponse)
+    def potvrd_riadok(request: Request, job_ref: str, cast: str, id_: str):
+        with zamok:
+            k = sklad.nacitaj_kalkulaciu(job_ref)
+            if k is None:
+                raise HTTPException(404, "Zákazka nemá kalkuláciu.")
+            try:
+                nova = NK.potvrd(k, cast, id_)
+            except KeyError:
+                raise HTTPException(404, "Neznámy návrhový riadok.") from None
+            ulozena(job_ref, nova)
+        return vykresli_kalkulaciu(request, job_ref, nova)
+
+    return {"spusti": spusti, "kontext": kontext}

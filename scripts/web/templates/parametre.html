@@ -161,6 +161,29 @@
   </details>
 </section>
 
+<section class="panel" aria-labelledby="h-prir">
+  <h2 id="h-prir">Výpočet z výkresu: tvar polotovaru → vzorec</h2>
+  <p class="small muted">Keď EOS prečíta výkres, hmotnosť každého polotovaru spočíta vzorcom priradeným k jeho tvaru. Vstupy: premenná vzorca = rozmer z výkresu (t hrúbka, w šírka, l dĺžka, d priemer, a a b strany jaklu).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Tvar</th><th>Rozmery z výkresu</th><th>Vzorec</th><th>Vstupy</th><th></th></tr></thead>
+    <tbody>{% for tvar, nazov in NAZVY_TVAROV.items() %}{% set pr = (p.priradenia or {}).get(tvar) %}
+      <tr><td><b>{{ nazov }}</b></td><td class="mono small">{{ ROZMERY_TVARU[tvar]|join(", ") }}</td>
+        <td colspan="3">
+          <form class="pridaj" style="margin:0;padding:0;border:0" method="post" action="/parametre/priradenie/{{ tvar }}">
+            <select name="vzorec" aria-label="Vzorec pre {{ nazov }}" required>
+              <option value="">– bez vzorca –</option>{% for v in p.vzorce %}<option value="{{ v.id }}" {% if pr and pr.vzorec == v.id %}selected{% endif %}>{{ v.nazov }}</option>{% endfor %}
+            </select>
+            <input class="mono" type="text" name="vstupy" value="{% if pr %}{% for k, r in pr.vstupy.items() %}{{ k }}={{ r }}{% if not loop.last %}; {% endif %}{% endfor %}{% endif %}"
+                   placeholder="napr. t=t; s=w; d=l" aria-label="Vstupy pre {{ nazov }}">
+            <select name="kto" required aria-label="Kto mení"><option value="">Kto…</option>{% for k, v in LUDIA_ZMIEN.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+            <button type="submit">Uložiť</button>
+            {% if not pr %}<span class="chip warn">bez vzorca – hmotnosť doplní človek</span>{% endif %}
+          </form>
+        </td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+
 <section class="panel" aria-labelledby="h-pres">
   <h2 id="h-pres">Odhad oproti skutočnosti</h2>
   <p class="small muted">Po dokončení zákazky zapíš skutočný čas pri operácii v kalkulácii. Odchýlka = (odhad − skutočnosť) / skutočnosť; kladná znamená, že vzorec čas nadhodnocuje.</p>

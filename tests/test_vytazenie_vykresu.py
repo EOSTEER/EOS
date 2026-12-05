@@ -187,3 +187,106 @@ class VytazenieTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NavrhKalkulacieTests(unittest.TestCase):
+    """ADR-0034 krok 3: z vyťaženia návrh kalkulácie so vzorcom podľa tvaru (fiktívne hodnoty)."""
+
+    def parametre(self):
+        from scripts.calc import parametre as PR
+        from tests.test_zdrojovy_vypocet import fiktivne_parametre
+        p = fiktivne_parametre()   # vzorec „obsah“ = a · b · koef, koef = 2
+        return PR.prirad(p, "plate", "obsah", {"a": "w", "b": "l"}, kto="robino")
+
+    def test_mapping_must_match_formula_and_shape(self):
+        from scripts.calc import parametre as PR
+        p = self.parametre()
+        for tvar, vzorec, vstupy in [("plate", "obsah", {"a": "w"}), ("plate", "nic", {"a": "w", "b": "l"}),
+                                     ("round_bar", "obsah", {"a": "w", "b": "l"}), ("kocka", "obsah", {})]:
+            with self.subTest(tvar=tvar, vzorec=vzorec), self.assertRaises(ValueError):
+                PR.prirad(p, tvar, vzorec, vstupy, kto="robino")
+
+    def test_draft_rows_use_formula_checks_and_keep_confirmed(self):
+        from scripts.calc import kalkulacia as K
+        from scripts.calc import navrh_kalkulacie as NK
+        n = navrh(items=[polozka(id="P1", quantity=2, quantityTotal=3, stockDimsOnView=[20, 30]),
+                         polozka(id="P2", grade=None),
+                         polozka(id="P3", stock={"designation": "KR 10x50", "shape": "round_bar", "dims": {"d": 10, "l": 50}}),
+                         polozka(id="P4", kind="purchased", stock=None, grade=None, name="Fiktívna matica", quantity=4),
+                         polozka(id="P5", kind="subassembly", stock=None, quantity=1)], mnozstvo=2)
+        n["findings"] = KO.skontroluj(n, [])
+        k, chyby = NK.navrhni(None, n, self.parametre(), job_ref="JOB-2026-9001", nazov="Fiktívna")
+        self.assertEqual((chyby, K.chyby_formatu(k)), ([], []))
+        m = {r["navrh"]["polozka"]: r for r in k["material"]}
+        self.assertEqual(sorted(m), ["P1", "P2", "P3"])                 # podzostava nie je riadok
+        self.assertEqual(m["P1"]["kg"], 20 * 30 * 2 * 12)              # a·b·koef × (2 ks × 3 zostavy × 2 ks zákazky)
+        self.assertEqual(m["P1"]["navrh"]["kontrola"], "sedi")
+        self.assertEqual(m["P2"]["navrh"]["kontrola"], "chyba")          # chýba akosť
+        self.assertNotIn("vypocet", m["P3"])                             # tyč nemá priradený vzorec
+        self.assertEqual(m["P3"]["navrh"]["kontrola"], "otazka")
+        self.assertEqual([(r["nazov"].split(" · ")[-1], r["kusov"]) for r in k["nakup"]], [("Fiktívna matica", 8)])
+        self.assertIn("sadzba_chyba", [u["kod"] for u in k["upozornenia"]])
+        k, pocet = NK.potvrd_bez_nalezov(k)
+        self.assertEqual(pocet, 2)                                       # P1 a matica
+        k2, _ = NK.navrhni(k, n, self.parametre(), job_ref="JOB-2026-9001", nazov="Fiktívna")
+        self.assertEqual(len(k2["material"]), 3)                         # potvrdený P1 ostal, návrhy sa nahradili
+        self.assertEqual(NK.pocet_navrhov(k2), {"sedi": 0, "otazka": 1, "chyba": 1})
+
+
+class AutomatickeVytazenieUiTests(unittest.TestCase):
+    """Nahratie PDF do Výkresov spustí vyťaženie a návrh kalkulácie (synchrónne, náhradný klient)."""
+
+    def setUp(self):
+        try:
+            from fastapi.testclient import TestClient
+            from scripts.web.app import create_app
+        except ImportError:
+            self.skipTest("UI závislosti nie sú nainštalované (pip install -e .[ui])")
+        from scripts.calc import parametre as PR
+        self._tmp = tempfile.TemporaryDirectory()
+        self.intake = Path(self._tmp.name)
+        PR.uloz(self.intake / "_eos" / "parametre.json", NavrhKalkulacieTests.parametre(self))
+        self.klient = FiktivnyKlient(VSTUP_AI)
+        app = create_app(Path(VV.ROOT), self.intake, self.intake / "spravy",
+                         vytazenie_klient=lambda: self.klient, vytazenie_synchronne=True)
+        self.client = TestClient(app)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_new_job_has_ai_upload_extracts_and_rows_can_be_confirmed(self):
+        r = self.client.post("/nova", data={"nazov": "Fiktívna", "kto": "test", "priecinok": "vykresy"},
+                             files=[("subory", ("konzola.pdf", b"%PDF-1.4 fiktivny", "application/pdf"))],
+                             follow_redirects=False)
+        job = r.headers["location"].rsplit("/", 1)[-1]
+        self.assertTrue(Sklad(self.intake).zakazka(job)["aiPovolene"])
+        self.assertEqual(len(self.klient.poziadavky), 1)
+        stranka = self.client.get(f"/zakazka/{job}").text
+        self.assertIn("Návrh pripravený", stranka)
+        self.assertIn("návrh AI", stranka)
+        kalk = json.loads((self.intake / "_eos" / "kalkulacie" / f"{job}.json").read_text(encoding="utf-8"))
+        self.assertEqual(kalk["mnozstvo"], 4)                            # z pečiatky
+        self.assertEqual(kalk["material"][0]["kg"], 50 * 80 * 2 * 2 * 4)  # w·l·koef × 2 ks × 4 ks zákazky
+        self.client.post(f"/zakazka/{job}/navrh/potvrdit")
+        kalk = json.loads((self.intake / "_eos" / "kalkulacie" / f"{job}.json").read_text(encoding="utf-8"))
+        self.assertTrue(kalk["material"][0]["navrh"]["potvrdene"])
+        self.client.post(f"/zakazka/{job}/podklady", data={"priecinok": "dopyt"},
+                         files=[("subory", ("dopyt.txt", b"text", "text/plain"))])
+        self.assertEqual(len(self.klient.poziadavky), 1)                 # iný podklad než výkres nespúšťa AI
+        self.client.post(f"/zakazka/{job}/ai")
+        self.assertFalse(Sklad(self.intake).zakazka(job)["aiPovolene"])
+        self.assertEqual(self.client.post(f"/zakazka/{job}/vytazenie").status_code, 409)
+
+    def test_missing_key_is_reported_not_raised(self):
+        from scripts.web import vytazenie_ui
+        def bez_kluca():
+            raise RuntimeError("Chýba API kľúč pre Claude.")
+        from fastapi.testclient import TestClient
+        from scripts.web.app import create_app
+        client = TestClient(create_app(Path(VV.ROOT), self.intake, self.intake / "spravy",
+                                       vytazenie_klient=bez_kluca, vytazenie_synchronne=True))
+        r = client.post("/nova", data={"nazov": "Bez kľúča", "kto": "test", "priecinok": "vykresy"},
+                        files=[("subory", ("a.pdf", b"%PDF-1.4", "application/pdf"))])
+        self.assertIn("Vyťaženie zlyhalo", r.text)
+        self.assertIn("Chýba API kľúč", r.text)
+        self.assertIn("bezi", vytazenie_ui.STAVY)
