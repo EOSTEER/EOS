@@ -187,3 +187,28 @@ Napríklad nitridácia, farbenie, pálenie plechu.
 - C: iné
 
 >
+
+## Čítanie výkresov
+
+### 22. Platia tieto skratky polotovarov z rozpisky?
+
+Pri prvom ostrom čítaní výkresu F58 sa AI pýtala, čo znamená „TRKR“. Ak ich potvrdíš, doplnia sa do pokynov pre AI (skill `eos-vytazenie-vykresu`).
+
+- PL = plech (hrúbka × šírka × dĺžka)
+- KR = kruhová tyč (priemer × dĺžka)
+- TRKR = trubka kruhová (vonkajší priemer × hrúbka steny – dĺžka)
+- TROBD = trubka obdĺžniková, jakel (výška × šírka × stena – dĺžka)
+
+Napíš, či platia, a doplň ďalšie, ktoré používate alebo dostávate od zákazníkov (aj nemecké, napr. Bl., Rd., Rohr).
+
+>
+
+### 23. Je číslo v krúžku pri pečiatke („3ks“) vždy celkový počet kusov dielu na zákazku?
+
+Pri F58 je pri KOTVA „3ks“, pri ROHOVÁ MATICA „7ks“. EOS ho teraz berie ako počet kusov dielu a násobí ním kusy z rozpisky.
+
+- A: áno, vždy celkový počet na zákazku
+- B: počet na jednu zostavu vyššej úrovne
+- C: iné (napíš)
+
+>

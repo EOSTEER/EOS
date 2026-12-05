@@ -80,10 +80,18 @@ def skontroluj_polozku(it: dict) -> list[dict]:
         out.append(_n("rozmer_chyba", "error", f"{ref}: chýba rozmer {', '.join(sorted(chyba_rozmer))}.", it))
     rozmery_polotovaru = sorted(st["dims"].values())
     for k in it.get("stockDimsOnView") or []:
-        if not any(abs(k - r) < 1e-9 for r in rozmery_polotovaru):
+        if any(abs(k - r) < 1e-9 for r in rozmery_polotovaru):
+            continue
+        vacsie = [r for r in rozmery_polotovaru if r > k]
+        if vacsie:
+            # Či je to prídavok alebo zle prečítaná kóta, program nevie bez pravidla o prídavku (rozhoduje Marco).
+            out.append(_n("kota_mensia", "question",
+                          f"{ref}: kóta {_cislo(k)} je menšia než rozmer polotovaru {_cislo(min(vacsie))}. "
+                          "Ak je to hotový rozmer, je to prídavok na obrábanie; inak skontroluj čítanie.", it))
+        else:
             out.append(_n("kota_nesedi", "question",
-                          f"{ref}: kóta {_cislo(k)} na pohľade nie je medzi rozmermi polotovaru.", it))
-    if it.get("stockDimsOnView") and not any(n["code"] == "kota_nesedi" for n in out):
+                          f"{ref}: kóta {_cislo(k)} na pohľade je väčšia než polotovar {st['designation']}.", it))
+    if it.get("stockDimsOnView") and not any(n["code"] in ("kota_nesedi", "kota_mensia") for n in out):
         out.append(_n("kota_sedi", "info", f"{ref}: kóty {', '.join(map(_cislo, it['stockDimsOnView']))} sedia s rozpiskou.", it))
     hotove = sorted(it.get("finishedDims") or [], reverse=True)
     if hotove:

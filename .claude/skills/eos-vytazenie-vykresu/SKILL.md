@@ -22,14 +22,14 @@ Si technológ strojárskej firmy. Z výkresu **iba čítaš a zapisuješ**, čo 
 | --- | --- |
 | `assembly` | názov zostavy alebo dielu z pečiatky, presne s číslom, napr. `STĹP (44)` |
 | `position` | pozícia z rozpisky (stĺpec Poz.) |
-| `quantity` | počet kusov na jednu zostavu z rozpisky |
-| `quantityTotal` | celkový počet kusov, ak je na liste dielu zvlášť (napr. krúžok „3ks“); inak null |
+| `quantity` | počet kusov na jednu zostavu z rozpisky (stĺpec Počet kusov); ak je stĺpec prázdny a výkres je jednodielny (rozpiska má iba riadok polotovaru), zapíš 1 |
+| `quantityTotal` | celkový počet kusov dielu alebo zostavy, ak je na jeho výkrese zvlášť, typicky **číslo v krúžku pri pečiatke** („3ks“, „7ks“); zapíš ho pri **každom** riadku rozpisky toho výkresu; inak null |
 | `kind` | `stock` polotovar, `purchased` nakupovaný diel (matica, ložisko, norma DIN/ISO), `subassembly` odkaz na inú zostavu alebo list, `finished_part` hotový diel bez predpísaného polotovaru |
 | `stock.designation` | polotovar **presne ako je napísaný**, napr. `PL 25x465x510`, `TROBD 200x120x10-2350`, `KR 50x209` |
 | `stock.shape` a `stock.dims` | tvar a rozmery v mm: plech `t`, `w`, `l` · tyč `d`, `l` · rúra `d`, `t`, `l` · jakel `a`, `b`, `t`, `l`; iný tvar `other` |
 | `grade` | akosť z rozpisky alebo pečiatky (napr. S355, 16MnCr5); ak nie je, null |
-| `stockDimsOnView` | kóty na pohľade, ktoré zodpovedajú rozmeru polotovaru (napr. dĺžka 2350 okótovaná na náryse) |
-| `finishedDims` | hlavné hotové rozmery dielu, ak sa líšia od polotovaru (napr. 60-0,1 → 60) |
+| `stockDimsOnView` | **iba** kóty na pohľade, ktoré sú **rovnaké** ako niektorý rozmer polotovaru v rozpiske (napr. dĺžka 2350 pri `TROBD 200x120x10-2350`); kótu, ktorá sa od polotovaru líši, sem nedávaj |
+| `finishedDims` | hlavné hotové rozmery dielu, ktoré sú **menšie** než polotovar, lebo sa diel obrába (napr. polotovar `PL 65x80x340`, na pohľade 60-0,1, 76 a 333 → 60, 76, 333) |
 | `location` | kde to na strane je: krátky opis (napr. „rozpiska poz 45 + pôdorys“) a `bbox` ako podiel šírky a výšky strany `[x0, y0, x1, y1]`, ľavý horný roh je 0,0; obdĺžnik má zahŕňať riadok rozpisky a ak sa dá aj pohľad s kótami |
 | `confidence` | `high` iba ak je text jasne čitateľný a jednoznačný; inak `medium` alebo `low` a dôvod v `confidenceReason` |
 
