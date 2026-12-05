@@ -8,8 +8,10 @@ Schválenie a zmenu profilov smú obmedziť zoznamy EOS_LASER_APPROVERS a EOS_LA
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
+from urllib.parse import urlsplit
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -32,6 +34,17 @@ MAX_PDF_BYTES = 20 * 1024 * 1024
 SOURCES = {"N": "N – norma", "L": "L – literatúra", "P": "P – prax", "V": "V – overené výrobou"}
 GEOMETRY_FIELDS = ("dlzka", "prepichy", "sirka", "vyska", "plocha", "dielov")
 COOKIE = "eos_kto"
+SUGGESTIONS = json.loads((Path(__file__).resolve().parents[1] / "calc" / "laser_dodavatelia_navrhy.json").read_text(encoding="utf-8"))
+LASER_CATEGORY = "Laserové rezanie"
+
+
+def _key(text) -> str:
+    return "".join(ch for ch in str(text or "").casefold() if ch.isalnum())
+
+
+def _domain(url) -> str:
+    host = urlsplit(url if "//" in str(url or "") else f"//{url or ''}").hostname or ""
+    return host.removeprefix("www.")
 
 
 def _num(raw, *, integer: bool = False) -> float | int | None:
@@ -250,7 +263,10 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
 
     # --- profily s verziami ---------------------------------------------------------------
     def rates_page_ctx(request, pid, rates, chyby, ok, readonly, kto):
-        return {"active": "laser", "profiles": profiles.list(), "rates": rates, "profile_id": pid,
+        names = sorted({s["name"] for s in (prevadzka.list("dodavatelia") if prevadzka else [])
+                        if "laser" in (s.get("category", "") + " " + s.get("supplies", "")).casefold()}
+                       | {s["name"] for s in SUGGESTIONS["suppliers"]}, key=str.casefold)
+        return {"active": "laser", "profiles": profiles.list(), "rates": rates, "profile_id": pid, "supplier_names": names,
                 "versions": profiles.versions(pid) if pid else [], "chyby": chyby, "ok": ok,
                 "readonly": readonly, "kto": kto}
 
@@ -296,9 +312,72 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
         audit("laser.rates.saved", profile=pid, version=version, materials=len(rates["materials"]))
         return remember(RedirectResponse(f"/laser/sadzby?profil={pid}&ok=1", status_code=303), form)
 
-    # --- história cien dodávateľov (fáza 4) ------------------------------------------------
+    # --- dodávatelia laseru: návrhy z webu, vlastné firmy, história cien ------------------
+    def known_suppliers() -> list[dict]:
+        return prevadzka.list("dodavatelia") if prevadzka else []
+
+    def is_known(s: dict, known: list[dict]) -> dict | None:
+        for k in known:
+            if _key(k.get("name")) == _key(s.get("name")) or (s.get("web") and _domain(k.get("web")) == _domain(s["web"])):
+                return k
+        return None
+
+    def add_supplier(record: dict) -> dict:
+        known = known_suppliers()
+        existing = is_known(record, known)
+        if existing:
+            return existing
+        base = P.slug(record["name"], "d")
+        record["id"] = base if not any(r["id"] == base for r in known) else P.new_id("d")
+        return prevadzka.save("dodavatelia", record)
+
+    @app.post("/laser/dodavatelia/pridat", response_class=HTMLResponse)
+    async def supplier_add(request: Request):
+        if prevadzka is None:
+            raise HTTPException(503)
+        form = await request.form()
+        if form.get("navrh") is not None:
+            try:
+                s = SUGGESTIONS["suppliers"][int(str(form.get("navrh")))]
+            except (ValueError, IndexError):
+                raise HTTPException(404, "Neznámy návrh.") from None
+            record = {"name": s["name"], "category": LASER_CATEGORY, "status": "verify",
+                      "supplies": s["supplies"], "location": s.get("location") or "", "web": s.get("web") or "",
+                      "email": s.get("email") or "",
+                      "note": f"Návrh z webu ({s['source']}, zistené {SUGGESTIONS['found']}). Overiť kontakt, e-mail na dopyty a ponuku."}
+        else:
+            name, email = str(form.get("name") or "").strip()[:300], str(form.get("email") or "").strip()[:300]
+            if not name:
+                return supplier_page(request, err=["Vyplňte názov firmy."], status=422)
+            if email and ("@" not in email or " " in email):
+                return supplier_page(request, err=["E-mail nemá správny tvar."], status=422)
+            record = {"name": name, "category": LASER_CATEGORY, "status": "verify",
+                      "supplies": str(form.get("supplies") or "").strip()[:500] or "Laserové rezanie",
+                      "location": str(form.get("location") or "").strip()[:300],
+                      "web": str(form.get("web") or "").strip()[:300], "email": email,
+                      "note": str(form.get("note") or "").strip()[:1000]}
+        try:
+            saved = add_supplier({k: v for k, v in record.items() if v != ""} | {"name": record["name"]})
+        except P.RecordError as e:
+            return supplier_page(request, err=[str(e)], status=422)
+        audit("laser.supplier.added", supplier=saved["id"])
+        return RedirectResponse(f"/laser/dodavatelia?ok={saved['id']}", status_code=303)
+
+    def supplier_page(request: Request, ok: str = "", err: list[str] | None = None, status: int = 200):
+        known = known_suppliers()
+        mine = sorted((s for s in known if "laser" in (s.get("category", "") + " " + s.get("supplies", "")).casefold()),
+                      key=lambda s: s.get("name", "").casefold())
+        suggestions = [{**s, "idx": i, "known": is_known(s, known)} for i, s in enumerate(SUGGESTIONS["suppliers"])]
+        added = next((s for s in known if s["id"] == ok), None) if ok else None
+        return sablony.TemplateResponse(request, "laser_dodavatelia.html", {
+            "active": "laser", "rows": price_history(), "mine": mine, "suggestions": suggestions,
+            "found": SUGGESTIONS["found"], "added": added, "err": err or []}, status_code=status)
+
     @app.get("/laser/dodavatelia", response_class=HTMLResponse)
-    def supplier_history(request: Request):
+    def supplier_history(request: Request, ok: str = ""):
+        return supplier_page(request, ok)
+
+    def price_history() -> list[dict]:
         rows = []
         for path in sorted(jobs.root.glob("JOB-*.json")) if jobs.root.is_dir() else []:
             try:
@@ -314,7 +393,7 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
                                      "thickness": LP.value(p, "thicknessMm"), "qty": LP.value(p, "quantity"),
                                      "unit": it["unitPriceEur"], "lead": o["leadTimeDays"], "source": o["source"]})
         rows.sort(key=lambda r: r["at"], reverse=True)
-        return sablony.TemplateResponse(request, "laser_dodavatelia.html", {"active": "laser", "rows": rows})
+        return rows
 
     # --- diely zákazky (fázy 1b–4) ---------------------------------------------------------
     def job_page(request: Request, job_ref: str, msg: list[str] | None = None, err: list[str] | None = None,

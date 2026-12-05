@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Dodávatelia laseru: návrhy firiem a vlastné firmy - 2026-12-05
+
+- Stránka **Laser → Dodávatelia** (`/laser/dodavatelia`): vaši dodávatelia laseru (s upozornením na chýbajúci e-mail), formulár **Pridať vlastnú firmu** a **Návrhy z webu** – 18 slovenských firiem, ktoré na webe alebo vo firemnom katalógu uvádzajú laserové rezanie na zákazku (`scripts/calc/laser_dodavatelia_navrhy.json`, každá so zdrojom, zistené 2026-12-05, bez cien). **Pridať** zapíše firmu medzi dodávateľov (kategória Laserové rezanie, stav Na overenie, poznámka so zdrojom); rovnakú firmu nezdvojí. História cien ostala na tej istej stránke.
+- Sadzby a zdroje: odkaz na dodávateľov a ponuka názvov firiem pri zakladaní profilu dodávateľa. Návod a dopyt v Laser – diely odkazujú na novú stránku.
+- Testy: 447 → 448. Bez novej závislosti.
+
 ## Návod EOS Laser v aplikácii - 2026-12-05
 
 - Nová stránka **Laser → Návod** (`/laser/navod`, šablóna `scripts/web/templates/laser_navod.html`): používateľský návod v 12 kapitolách so snímkami obrazovky s fiktívnymi údajmi (`scripts/web/static/laser-navod-*.webp`). Odkaz z kalkulačky, sadzieb aj dielov zákazky.
