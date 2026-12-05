@@ -173,6 +173,25 @@ class VytazenieTests(unittest.TestCase):
         self.assertNotIn("Ručná skúška", klient.poziadavky[0]["system"])
         self.assertNotIn("Tajný zákazník", req)                                  # názov zákazky do AI nejde
 
+    def test_no_forced_tool_choice_and_reminder_when_tool_is_not_called(self):
+        """Niektoré modely nepodporujú tool_choice typu tool/any; nástroj sa nevynucuje, chýbajúci sa pripomenie."""
+        self.povol_ai()
+
+        class NajprvText(FiktivnyKlient):
+            def create(self, **kw):
+                self.poziadavky.append(kw)
+                if len(self.poziadavky) == 1:
+                    return {"stop_reason": "end_turn", "content": [{"type": "text", "text": "Čítam výkres."}]}
+                return {"stop_reason": "tool_use",
+                        "content": [{"type": "tool_use", "name": VV.RESULT_TOOL_NAME, "input": self.vstup}]}
+
+        klient = NajprvText(VSTUP_AI)
+        n = VV.vytaz(self.sklad, "JOB-2026-9001", klient, vyrezy=False)
+        self.assertEqual(n["apiCalls"], 2)
+        self.assertTrue(all("tool_choice" not in kw for kw in klient.poziadavky))
+        self.assertEqual(klient.poziadavky[1]["messages"][-1]["role"], "user")
+        self.assertEqual(len(klient.poziadavky[0]["messages"]), 1)       # prvá požiadavka sa dodatočne nemenila
+
     @unittest.skipIf(VY is None, "výrezy potrebujú .[pdf] (pypdfium2, Pillow)")
     def test_crops_are_saved_to_job_files(self):
         self.povol_ai()

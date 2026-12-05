@@ -1,5 +1,10 @@
 # CHANGELOG
 
+
+## Oprava: vyťaženie výkresu s modelmi bez vynúteného nástroja - 2026-12-05
+
+Na serveri vyťaženie zlyhalo s chybou 400 `tool_choice: type "tool" and "any" are not supported for this model`. `scripts/ai/vytazenie_vykresu.py` už nevynucuje nástroj; ak ho Claude nezavolá, dostane pripomienku a skúsi to znova (najviac 3 požiadavky na výkres). Nový test bez `tool_choice`. Testy 446 → 447.
+=======
 ## Návod EOS Laser v aplikácii - 2026-12-05
 
 - Nová stránka **Laser → Návod** (`/laser/navod`, šablóna `scripts/web/templates/laser_navod.html`): používateľský návod v 12 kapitolách so snímkami obrazovky s fiktívnymi údajmi (`scripts/web/static/laser-navod-*.webp`). Odkaz z kalkulačky, sadzieb aj dielov zákazky.

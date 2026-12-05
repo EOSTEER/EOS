@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T123057Z-agent-kontrola-oprava-vytazenia-tool-choic",
+  "cas": "2026-12-05T12:30:57Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: oprava vyťaženia (tool_choice nepodporovaný modelom)",
+  "text": "Čo sa mení: vyťaženie výkresu nevynucuje nástroj cez tool_choice (model na serveri ho odmietol chybou 400). Ak Claude nástroj nezavolá, dostane pripomienku a skúsi to znova, najviac 3 požiadavky na výkres.\nNa čo sa pozrieť: pri modeloch s rozšíreným uvažovaním môže výnimočne prísť druhá požiadavka; počet je v audite (drawing.extract calls).\nTesty: 447 passed, 0 failed, 0 skipped.",
+  "zavaznost": "dolezite",
+  "vetva": "fix/vytazenie-tool-choice",
+  "commit": null,
+  "subory": [
+    "scripts/ai/vytazenie_vykresu.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
