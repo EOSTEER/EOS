@@ -32,7 +32,7 @@ from scripts.ai.nastroje import Nastroje
 from scripts.status import spravy as S
 from scripts.export_viewer import AREAS, TRANSLATIONS, load_schemas, load_translations
 
-from . import claude_chat, prevadzka_ui
+from . import claude_chat, parametre_ui, prevadzka_ui
 from .sklad import JOB_RE as JOB_REF_RE, KATEGORIE, Sklad
 from .tailnet_identity import authorized_user
 
@@ -194,12 +194,14 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
         jednotna = K.vypocitaj(k, jednotna_sadzba=k["sadzby"]["pracaEurH"])
         predaj = (K.vypocitaj(k, jednotna_sadzba=k["sadzby"]["predajEurH"])
                   if k["sadzby"].get("predajEurH") else None)
-        return {"k": k, "v": v, "jobRef": job_ref, "porovnanie": K.porovnanie(k, v),
+        return {"k": k, "v": v, "jobRef": job_ref, "porovnanie": K.porovnanie(k, v), **pui["kontext_kalkulacie"](k),
                 "jednotna": jednotna, "predaj": predaj, "chyba": chyba,
                 "diely": list(dict.fromkeys([o["diel"] for o in k["operacie"]] + [m["diel"] for m in k["material"]]))}
 
     def vykresli_kalkulaciu(request: Request, job_ref: str, k: dict | None, chyba: str | None = None):
         return sablony.TemplateResponse(request, "_kalkulacia.html", kontext_kalkulacie(job_ref, k, chyba))
+
+    pui = parametre_ui.register(app, sablony, sklad, vykresli_kalkulaciu)  # ADR-0034
 
     @app.get("/", response_class=HTMLResponse)
     def zakazky(request: Request, importovane: str = "", preskocene: str = ""):

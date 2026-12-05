@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eos.local/tools/parametre.schema.json",
+  "title": "Parametre a vzorce výpočtu v0",
+  "description": "Nástrojový formát pre UI v0 (ADR-0021, ADR-0034). Nie je kontrakt EOS. Ukladá sa iba v intake/_eos/parametre.json mimo gitu. Každá hodnota a vzorec má zdroj s triedou N/L/P/V (EOS-002 §4) a históriu zmien. Nahradí ho katalóg vzorcov a hodnôt so SourceReference po návrhu kontraktu.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "parametre", "vzorce", "nastavenia"],
+  "properties": {
+    "formatVersion": { "const": "0.1.0" },
+    "parametre": { "type": "array", "items": { "$ref": "#/$defs/parameter" } },
+    "vzorce": { "type": "array", "items": { "$ref": "#/$defs/vzorec" } },
+    "nastavenia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prahNavrhuVzorca"],
+      "properties": {
+        "prahNavrhuVzorca": { "type": "integer", "minimum": 1, "description": "Po koľkých ručných opravách toho istého vzorca EOS navrhne zmeniť vzorec. Nastavenie aplikácie, nie technická hodnota." }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,40}$" },
+    "zdroj": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trieda", "citacia"],
+      "properties": {
+        "trieda": { "enum": ["N", "L", "P", "V"] },
+        "citacia": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "srcRef": { "type": ["string", "null"], "pattern": "^SRC-[0-9]{6}$" }
+      }
+    },
+    "zmena": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cas", "kto", "pole", "povodne", "nove", "dovod"],
+      "properties": {
+        "cas": { "type": "string", "format": "date-time" },
+        "kto": { "type": "string", "minLength": 1 },
+        "pole": { "type": "string" },
+        "povodne": {},
+        "nove": {},
+        "dovod": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nazov", "jednotka", "hodnota", "zdroj", "alternativy", "historia"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nazov": { "type": "string", "minLength": 1 },
+        "jednotka": { "type": "string" },
+        "hodnota": { "type": "number" },
+        "zdroj": { "$ref": "#/$defs/zdroj" },
+        "alternativy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["hodnota", "zdroj"],
+            "properties": { "hodnota": { "type": "number" }, "zdroj": { "$ref": "#/$defs/zdroj" } }
+          }
+        },
+        "historia": { "type": "array", "items": { "$ref": "#/$defs/zmena" } }
+      }
+    },
+    "vzorec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nazov", "vyraz", "jednotka", "vstupy", "zdroj", "historia"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nazov": { "type": "string", "minLength": 1 },
+        "vyraz": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "jednotka": { "type": "string" },
+        "vstupy": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "type": "string" } },
+        "platnost": { "type": ["string", "null"] },
+        "zdroj": { "$ref": "#/$defs/zdroj" },
+        "historia": { "type": "array", "items": { "$ref": "#/$defs/zmena" } }
+      }
+    }
+  }
+}

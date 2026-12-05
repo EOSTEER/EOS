@@ -11,6 +11,68 @@
 <button class="x" title="Odstrániť {{ popis }}" aria-label="Odstrániť {{ popis }}" hx-post="/zakazka/{{ jobRef }}/odober/{{ cast }}/{{ r.id }}"
         hx-confirm="Odstrániť {{ popis }}?" hx-target="#kalkulacia" hx-swap="innerHTML">×</button>
 {%- endmacro %}
+{% macro zdroj_chip(z) -%}<span class="chip zdroj-{{ z.trieda }}" title="{{ TRIEDY[z.trieda] }}: {{ z.citacia }}">{{ z.trieda }}</span>{%- endmacro %}
+{% macro hodnota(cast, r, popis) -%}
+{% set info = rozpis.get(cast ~ "." ~ r.id) %}
+{% if info and info.vzorec %}
+  <span class="vypocitane">{{ r[info.pole]|cas }}</span>
+  {% if info.oprava %}<span class="chip warn" title="Ručná oprava: {{ info.oprava.dovod }}">opravené</span>
+  {% elif info.vzorec.chyba %}<span class="chip bad" title="{{ info.vzorec.chyba }}">chyba vzorca</span>
+  {% else %}<span class="chip blue" title="Zo vzorca {{ info.vzorec.nazov }}">ƒ</span>{{ zdroj_chip(info.vzorec.zdroj) }}{% endif %}
+{% else %}{{ caller() }}{% endif %}
+{%- endmacro %}
+{% macro rozpis_riadok(cast, r, stlpcov) -%}
+{% set info = rozpis.get(cast ~ "." ~ r.id) %}
+{% if info %}
+<tr class="rozpis-riadok"><td colspan="{{ stlpcov }}">
+<details class="rozpis"{% if info.dokaz and info.dokaz.kontrola != "sedi" %} open{% endif %}>
+  <summary>
+    {% if info.vzorec and not info.vzorec.chyba %}<span class="mono">{{ info.vzorec.cisla }}{% if info.vzorec.nasobok != 1 %} · ×{{ info.vzorec.nasobok|cas }}{% endif %} = {{ info.vzorec.hodnota|cas }} {{ info.vzorec.jednotka }}</span>{% endif %}
+    {% if info.dokaz %}<span class="chip {{ {'sedi': 'ok', 'otazka': 'warn', 'chyba': 'bad'}[info.dokaz.kontrola] }}">výkres: {{ {'sedi': 'sedí', 'otazka': 'otázka', 'chyba': 'chyba'}[info.dokaz.kontrola] }}</span>{% endif %}
+    <span class="small muted">vzorec, zdroj a výkres</span>
+  </summary>
+  <div class="rozpis-telo">
+    <div class="rozpis-vzorec">
+    {% if info.vzorec and info.vzorec.chyba %}
+      <div class="err">Vzorec {{ info.vzorec.id }} sa nedá spočítať: {{ info.vzorec.chyba }}</div>
+    {% elif info.vzorec %}
+      {% set f = info.vzorec %}
+      <div class="lbl">{{ f.nazov }} <a class="small" href="/parametre#v-{{ f.id }}">{{ f.id }}</a></div>
+      <div class="vzorec mono">{{ f.text }}</div>
+      <div class="vzorec mono">= {{ f.cisla }}{% if f.nasobok != 1 %} · {{ f.nasobok|cas }} ks{% endif %} = <b>{{ f.hodnota|cas }} {{ f.jednotka }}</b></div>
+      <ul class="zdroje small">
+        <li>{{ zdroj_chip(f.zdroj) }} vzorec: {{ f.zdroj.citacia }}{% if f.platnost %} · platí pre: {{ f.platnost }}{% endif %}</li>
+        {% for x in f.parametre %}<li>{{ zdroj_chip(x.zdroj) }} <a href="/parametre#p-{{ x.id }}">{{ x.nazov }}</a> = {{ x.hodnota|cas }} {{ x.jednotka }}: {{ x.zdroj.citacia }}</li>{% endfor %}
+        {% for v in f.vstupy %}<li><span class="chip">výkres</span> {{ v.meno }} = {{ v.hodnota|cas }} {{ v.popis }}</li>{% endfor %}
+      </ul>
+      {% if info.oprava %}
+      <div class="oprava-info">Ručne opravené na <b>{{ info.oprava.hodnota|cas }}</b> ({{ LUDIA.get(info.oprava.kto, info.oprava.kto) }}, {{ info.oprava.cas[:10] }}): {{ info.oprava.dovod }}
+        <button class="link small" hx-post="/zakazka/{{ jobRef }}/oprava/{{ cast }}/{{ r.id }}/zrusit" hx-target="#kalkulacia" hx-swap="innerHTML">vrátiť na vzorec</button></div>
+      {% endif %}
+      <form class="pridaj" hx-post="/zakazka/{{ jobRef }}/oprava/{{ cast }}/{{ r.id }}" hx-target="#kalkulacia" hx-swap="innerHTML">
+        <span class="lbl">Opraviť iba tento riadok</span>
+        <input class="num" type="text" inputmode="decimal" name="hodnota" value="{{ r[info.pole]|cas }}" aria-label="Opravená hodnota, {{ popis }}" required>
+        <input type="text" name="dovod" placeholder="Prečo? (povinné)" aria-label="Dôvod opravy, {{ popis }}" required>
+        <select name="kto" required aria-label="Kto opravuje"><option value="">Kto…</option>{% for k_, v_ in LUDIA_ZMIEN.items() %}<option value="{{ k_ }}">{{ v_ }}</option>{% endfor %}</select>
+        <button type="submit">Opraviť</button>
+      </form>
+    {% endif %}
+    </div>
+    {% if info.dokaz %}
+    <figure class="dokaz">
+      <img src="/zakazka/{{ jobRef }}/subor/{{ info.dokaz.subor }}" alt="Výrez výkresu: {{ info.dokaz.miesto or popis }}" loading="lazy">
+      <figcaption class="small">
+        <span class="chip {{ {'sedi': 'ok', 'otazka': 'warn', 'chyba': 'bad'}[info.dokaz.kontrola] }}">{{ {'sedi': 'kontrola sedí', 'otazka': 'otázka', 'chyba': 'chyba'}[info.dokaz.kontrola] }}</span>
+        {{ info.dokaz.vykres or "" }}{% if info.dokaz.strana %}, str. {{ info.dokaz.strana }}{% endif %}{% if info.dokaz.miesto %} · {{ info.dokaz.miesto }}{% endif %}
+        {% if info.dokaz.text %}<div>{{ info.dokaz.text }}</div>{% endif %}
+      </figcaption>
+    </figure>
+    {% endif %}
+  </div>
+</details>
+</td></tr>
+{% endif %}
+{%- endmacro %}
 <datalist id="diely">{% for d in diely %}<option value="{{ d }}">{% endfor %}</datalist>
 <section class="grid2" aria-label="Súhrn kalkulácie">
   <div class="panel">
@@ -58,6 +120,18 @@
       <div>Jednotne {{ k.sadzby.pracaEurH|cas }} €/h<br><b>{{ jednotna.spolu|eur }} €</b></div>
       {% if predaj %}<div>„Doporučený predaj“ {{ k.sadzby.predajEurH|cas }} €/h<br><b>{{ predaj.spolu|eur }} €</b> <span class="small muted">({{ predaj.zaKus|eur }} €/ks)</span></div>{% endif %}
     </div>
+    {% if scenare %}
+    <h3 style="margin-top:16px">Norma ↔ prax</h3>
+    {% for s in scenare %}
+    <div class="lbl" style="margin-top:6px">{{ s.nazov }}</div>
+    <div class="scen">{% for m in s.moznosti %}
+      <div class="{{ 'scen-akt' if m.aktualna else '' }}">{{ zdroj_chip(m.zdroj) }} {{ m.hodnota|cas }} {{ s.jednotka }}{% if m.aktualna %} <span class="small muted">(používa sa)</span>{% endif %}<br>
+        <b>{{ m.spolu|eur }} €</b>{% if not m.aktualna %} <span class="{{ 'diff-pos' if m.rozdiel > 0 else 'diff-neg' }}">{{ m.rozdiel|rozdiel }} €</span>{% endif %}
+        <div class="small muted" title="{{ m.zdroj.citacia }}">{{ m.zdroj.citacia|truncate(48) }}</div></div>
+    {% endfor %}</div>
+    {% endfor %}
+    <p class="small muted">Prepnúť platnú hodnotu môžeš na stránke <a href="/parametre">Parametre</a> (s dôvodom).</p>
+    {% endif %}
     <h3 style="margin-top:16px">Upozornenia ({{ k.upozornenia|length }})</h3>
     {% if k.upozornenia %}
     <ul class="alerts">
@@ -78,29 +152,34 @@
   <p class="small muted">Čas na kus a počet kusov uprav priamo v tabuľke; po opustení poľa sa kalkulácia uloží a prepočíta.</p>
   <div class="tbl">
   <table>
-    <thead><tr><th>Proces</th><th class="num">Čas na kus (min)</th><th class="num">Ks</th><th class="num">Min spolu</th><th class="num">Sadzba €/h</th><th class="num">Cena €</th><th>Bunka v Exceli</th><th><span class="sr-only">Odstrániť</span></th></tr></thead>
+    <thead><tr><th>Proces</th><th class="num">Čas na kus (min)</th><th class="num">Ks</th><th class="num">Min spolu</th><th class="num">Sadzba €/h</th><th class="num">Cena €</th><th class="num">Skutočne min/ks</th><th>Bunka v Exceli</th><th><span class="sr-only">Odstrániť</span></th></tr></thead>
     <tbody>
     {% for diel in diely %}
       {% set ops = k.operacie|selectattr("diel", "equalto", diel)|list %}
       {% if ops %}
-      <tr class="group"><td colspan="8">{{ diel }}</td></tr>
+      <tr class="group"><td colspan="9">{{ diel }}</td></tr>
       {% for o in ops %}{% set r = v.operacie[o.id] %}
       <tr>
         <td>{{ o.proces }}{% if o.polozkaPonuky and o.polozkaPonuky != "Priame mzdy" %} <span class="chip">{{ o.polozkaPonuky }}</span>{% endif %}</td>
-        <td class="num"><input class="num" type="text" inputmode="decimal" name="casNaKusMin" value="{{ o.casNaKusMin|cas }}"
-             aria-label="Čas na kus, {{ diel }}, {{ o.proces }}" hx-post="/zakazka/{{ jobRef }}/operacia/{{ o.id }}" hx-trigger="change" {{ hx|safe }}></td>
+        <td class="num">{% call hodnota("operacie", o, diel ~ ", " ~ o.proces) %}<input class="num" type="text" inputmode="decimal" name="casNaKusMin" value="{{ o.casNaKusMin|cas }}"
+             aria-label="Čas na kus, {{ diel }}, {{ o.proces }}" hx-post="/zakazka/{{ jobRef }}/operacia/{{ o.id }}" hx-trigger="change" {{ hx|safe }}>{% endcall %}</td>
         <td class="num">{{ pole("operacie", o, "kusov", "Kusov, " ~ diel ~ ", " ~ o.proces) }}</td>
         <td class="num">{{ r.minutSpolu|cas }}</td>
         <td class="num">{% if r.inaSadzba %}<span class="chip bad">{{ r.sadzba|cas }}</span>
             <button class="link small" hx-post="/zakazka/{{ jobRef }}/operacia/{{ o.id }}/sadzba" {{ hx|safe }}>zjednotiť</button>{% else %}{{ r.sadzba|cas }}{% endif %}</td>
         <td class="num">{{ r.cena|eur }}</td>
+        {% set skut = o.get("skutocnyCasNaKusMin") %}
+        <td class="num"><input class="num" type="text" inputmode="decimal" name="hodnota" value="{{ skut|cas if skut is not none else '' }}" placeholder="–"
+             aria-label="Skutočný čas na kus, {{ diel }}, {{ o.proces }}" hx-post="/zakazka/{{ jobRef }}/skutocnost/{{ o.id }}" hx-trigger="change" {{ hx|safe }}>
+          {% if skut %}{% set odch = (o.casNaKusMin - skut) / skut %}<div class="small {{ 'diff-pos' if odch > 0 else 'diff-neg' }}" title="(odhad − skutočnosť) / skutočnosť">{{ odch|percento }}</div>{% endif %}</td>
         <td><span class="mono small muted">{{ o.zdrojBunka or "" }}</span></td>
         <td>{{ zmaz("operacie", o, "operáciu " ~ o.proces ~ " (" ~ diel ~ ")") }}</td>
       </tr>
+      {{ rozpis_riadok("operacie", o, 9) }}
       {% endfor %}
       {% endif %}
     {% endfor %}
-    {% if not k.operacie %}<tr><td colspan="8" class="muted">Zatiaľ bez operácií.</td></tr>{% endif %}
+    {% if not k.operacie %}<tr><td colspan="9" class="muted">Zatiaľ bez operácií.</td></tr>{% endif %}
     </tbody>
   </table>
   </div>
@@ -115,8 +194,7 @@
   </form>
 </section>
 
-<div class="grid2">
-  <section class="panel" aria-labelledby="h-mat">
+<section class="panel" aria-labelledby="h-mat">
     <h3 id="h-mat">Materiál ({{ k.material|length }})</h3>
     <div class="tbl">
     <table>
@@ -124,8 +202,9 @@
       <tbody>
       {% for m in k.material %}
       <tr><td>{{ m.diel }}</td><td>{{ m.polotovar or "–" }}{% if m.norma %} <span class="chip">{{ m.norma }}</span>{% endif %}</td><td>{{ m.material or "–" }}</td>
-        <td class="num">{{ pole("material", m, "kg", "kg, " ~ m.diel) }}</td><td class="num">{{ pole("material", m, "eurZaKg", "€/kg, " ~ m.diel) }}</td><td class="num">{{ (m.kg * m.eurZaKg)|eur }}</td>
+        <td class="num">{% call hodnota("material", m, m.diel) %}{{ pole("material", m, "kg", "kg, " ~ m.diel) }}{% endcall %}</td><td class="num">{{ pole("material", m, "eurZaKg", "€/kg, " ~ m.diel) }}</td><td class="num">{{ (m.kg * m.eurZaKg)|eur }}</td>
         <td>{{ zmaz("material", m, "materiál pre " ~ m.diel) }}</td></tr>
+      {{ rozpis_riadok("material", m, 7) }}
       {% else %}<tr><td colspan="7" class="muted">Bez materiálu.</td></tr>{% endfor %}
       </tbody>
     </table>
@@ -139,7 +218,8 @@
       <input class="num" type="text" inputmode="decimal" name="b" placeholder="€/kg" aria-label="Cena za kg">
       <button type="submit">Pridať</button>
     </form>
-  </section>
+</section>
+<div class="grid2">
   <section class="panel" aria-labelledby="h-nak">
     <h3 id="h-nak">Nákup a ďalšie položky</h3>
     <div class="tbl">

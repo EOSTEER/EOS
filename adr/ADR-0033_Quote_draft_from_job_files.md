@@ -88,6 +88,8 @@ Marco dostane zo súborov zákazky zoznam materiálu a dielov s cenami a odkazmi
 
 ## Related Documents
 
+- `adr/ADR-0034_Extraction_checks_and_sourced_calculation.md` (návrh: AI iba číta, výpočet robí kód so zdrojmi)
+
 - `adr/ADR-0019_Keep_real_job_intake_outside_git.md`
 - `adr/ADR-0024_Supplier_price_search_with_Claude_API.md`
 - `adr/ADR-0028_Quote_export_to_PDF_and_Excel.md`

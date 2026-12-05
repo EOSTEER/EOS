@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Parametre a vzorce{% endblock %}
+{% macro zdroj(z) -%}
+<span class="chip zdroj-{{ z.trieda }}" title="{{ TRIEDY[z.trieda] }}">{{ z.trieda }} · {{ TRIEDY[z.trieda] }}</span> <span class="small">{{ z.citacia }}</span>
+{%- endmacro %}
+{% macro kto_vyber(id) -%}
+<select name="kto" id="{{ id }}" required aria-label="Kto mení">
+  <option value="">Kto mení…</option>{% for k, v in LUDIA_ZMIEN.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+</select>
+{%- endmacro %}
+{% macro trieda_vyber(predvolena="P") -%}
+<select name="trieda" aria-label="Trieda zdroja">{% for k, v in TRIEDY.items() %}<option value="{{ k }}" {% if k == predvolena %}selected{% endif %}>{{ k }} · {{ v }}</option>{% endfor %}</select>
+{%- endmacro %}
+{% macro historia(h) -%}
+{% if h %}
+<details class="hist"><summary class="small muted">História ({{ h|length }})</summary>
+<ul class="hist-list">{% for z in h|reverse %}{% if loop.index <= 10 %}
+  <li><span class="mono small">{{ z.cas[:16]|replace("T", " ") }}</span> · <b>{{ LUDIA.get(z.kto, z.kto) }}</b> ·
+    {% if z.povodne %}{{ z.povodne.hodnota if z.povodne.hodnota is defined else z.povodne.vyraz }} → {% endif %}{{ z.nove.hodnota if z.nove.hodnota is defined else z.nove.vyraz }}
+    <div class="small muted">{{ z.dovod }}</div></li>
+{% endif %}{% endfor %}</ul>
+</details>
+{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<div class="head">
+  <div>
+    <div class="eyebrow">ADR-0034 · MET-001</div>
+    <h1>Parametre a vzorce</h1>
+    <p class="muted">Každé číslo vo výpočte má zdroj: <b>N</b> norma, <b>L</b> literatúra, <b>P</b> prax firmy, <b>V</b> overené na výrobe.
+      Zmena sa uloží s menom a dôvodom a hneď prepočíta všetky kalkulácie, ktoré ju používajú.</p>
+  </div>
+</div>
+
+{% if chyba %}<div class="err" role="alert">{{ chyba }}</div>{% endif %}
+{% if zmena %}
+<section class="ok-msg" role="status">
+  <b>Uložené: {{ zmena }}.</b>
+  {% if dopad %} Dopad na zákazky:
+  <ul class="dopad">{% for d in dopad %}
+    <li><a href="/zakazka/{{ d.jobRef }}">{{ d.jobRef }}</a> {{ d.nazov or "" }}: {{ d.pred|eur }} € → <b>{{ d.po|eur }} €</b>
+      <span class="{{ 'diff-pos' if d.rozdiel > 0 else 'diff-neg' }}">({{ d.rozdiel|rozdiel }} €)</span></li>
+  {% endfor %}</ul>
+  {% else %} Cena žiadnej zákazky sa nezmenila.{% endif %}
+</section>
+{% endif %}
+
+{% if navrhy %}
+<section class="panel navrh" aria-labelledby="h-navrhy">
+  <h2 id="h-navrhy">Návrhy na zmenu vzorca</h2>
+  <p class="small muted">Tieto vzorce ľudia opravili v kalkuláciách aspoň {{ p.nastavenia.prahNavrhuVzorca }}-krát. Ak sa opravy opakujú rovnakým smerom, je lepšie zmeniť vzorec než opravovať riadky.</p>
+  {% for n in navrhy %}
+  <div class="navrh-box">
+    <h3>{{ n.nazov }} <span class="chip">{{ n.vzorec }}</span></h3>
+    <p>Opravené {{ n.pocet }}×{% if n.priemernyPomer %}, v priemere na <b>{{ "%.0f"|format(n.priemernyPomer * 100) }} %</b> hodnoty zo vzorca{% endif %}.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Zákazka</th><th>Diel</th><th class="num">Vzorec</th><th class="num">Oprava</th><th>Dôvod</th><th>Kto</th></tr></thead>
+      <tbody>{% for o in n.polozky %}<tr><td><a href="/zakazka/{{ o.jobRef }}">{{ o.jobRef }}</a></td><td>{{ o.diel }}</td>
+        <td class="num">{{ o.vzorec|cas }}</td><td class="num">{{ o.oprava|cas }}</td><td class="small">{{ o.dovod }}</td><td>{{ LUDIA.get(o.kto, o.kto) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="panel" aria-labelledby="h-par">
+  <h2 id="h-par">Hodnoty ({{ p.parametre|length }})</h2>
+  {% for x in p.parametre %}
+  <article class="param" id="p-{{ x.id }}">
+    <div class="param-head">
+      <div>
+        <h3>{{ x.nazov }} <span class="chip">{{ x.id }}</span></h3>
+        <div class="param-val"><span class="kpi">{{ x.hodnota|cas }}</span> {{ x.jednotka }}</div>
+        <div>{{ zdroj(x.zdroj) }}</div>
+        <div class="small muted">Používa {{ pouzitie[x.id] }} {{ "kalkulácia" if pouzitie[x.id] == 1 else "kalkulácie" }}.</div>
+      </div>
+      {% if x.alternativy %}
+      <div class="alt">
+        <div class="lbl">Iné hodnoty so zdrojom</div>
+        {% for a in x.alternativy %}
+        <form class="alt-row" method="post" action="/parametre/{{ x.id }}/alternativa/{{ loop.index0 }}">
+          <span><b>{{ a.hodnota|cas }}</b> {{ x.jednotka }} · {{ zdroj(a.zdroj) }}</span>
+          <input type="text" name="dovod" placeholder="Prečo prepnúť?" aria-label="Dôvod prepnutia" required>
+          {{ kto_vyber("kto-alt-" ~ x.id ~ "-" ~ loop.index0) }}
+          <button type="submit">Použiť túto</button>
+        </form>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <details class="edit"><summary>Zmeniť hodnotu alebo pridať alternatívu</summary>
+      <form class="pridaj" method="post" action="/parametre/{{ x.id }}/hodnota">
+        <span class="lbl">Nová hodnota</span>
+        <input class="num" type="text" inputmode="decimal" name="hodnota" value="{{ x.hodnota|cas }}" aria-label="Hodnota" required>
+        <input type="text" name="dovod" placeholder="Dôvod zmeny (povinné)" aria-label="Dôvod" required>
+        {{ kto_vyber("kto-" ~ x.id) }}
+        <span class="small muted" style="flex-basis:100%">Ak sa mení aj zdroj, vyplň ho; inak ostane pôvodný.</span>
+        {{ trieda_vyber() }}<input type="text" name="citacia" placeholder="Nový zdroj (napr. norma, kniha, meranie)" aria-label="Nový zdroj">
+        <button class="primary" type="submit">Uložiť a prepočítať</button>
+      </form>
+      <form class="pridaj" method="post" action="/parametre/{{ x.id }}/alternativa/nova">
+        <span class="lbl">Pridať alternatívu (na porovnanie, nemení výpočet)</span>
+        <input class="num" type="text" inputmode="decimal" name="hodnota" placeholder="Hodnota" aria-label="Hodnota alternatívy" required>
+        {{ trieda_vyber() }}<input type="text" name="citacia" placeholder="Zdroj (povinné)" aria-label="Zdroj alternatívy" required>
+        {{ kto_vyber("kto-na-" ~ x.id) }}
+        <button type="submit">Pridať</button>
+      </form>
+    </details>
+    {{ historia(x.historia) }}
+  </article>
+  {% else %}<p class="muted">Zatiaľ žiadne parametre. Pridaj prvý nižšie, vždy so zdrojom.</p>{% endfor %}
+  <details class="edit"><summary>Pridať parameter</summary>
+    <form class="pridaj" method="post" action="/parametre/novy">
+      <input type="text" name="id" placeholder="skratka, napr. hustota_ocel" aria-label="Skratka" required pattern="[a-z][a-z0-9_]{0,40}">
+      <input type="text" name="nazov" placeholder="Názov" aria-label="Názov" required>
+      <input class="num" type="text" inputmode="decimal" name="hodnota" placeholder="Hodnota" aria-label="Hodnota" required>
+      <input class="num" type="text" name="jednotka" placeholder="Jednotka" aria-label="Jednotka">
+      {{ trieda_vyber("N") }}<input type="text" name="citacia" placeholder="Zdroj (povinné)" aria-label="Zdroj" required>
+      {{ kto_vyber("kto-novy-p") }}
+      <button class="primary" type="submit">Pridať</button>
+    </form>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="h-vz">
+  <h2 id="h-vz">Vzorce ({{ p.vzorce|length }})</h2>
+  <p class="small muted">Vzorec je text uložený v EOS, nie v programe. Povolené: čísla, skratky vstupov a parametrov, + − * / **, zátvorky, min, max, pi.</p>
+  {% for x in p.vzorce %}
+  <article class="param" id="v-{{ x.id }}">
+    <h3>{{ x.nazov }} <span class="chip">{{ x.id }}</span>
+      {% if pocet_oprav.get(x.id) %}<span class="chip warn">opravený {{ pocet_oprav[x.id] }}×</span>{% endif %}</h3>
+    <div class="vzorec mono">{{ x.vyraz }}{% if x.jednotka %} <span class="muted">[{{ x.jednotka }}]</span>{% endif %}</div>
+    <div>{{ zdroj(x.zdroj) }}</div>
+    {% if x.vstupy %}<div class="small muted">Vstupy z výkresu: {% for m, popis in x.vstupy.items() %}<span class="mono">{{ m }}</span> {{ popis }}{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+    {% if x.platnost %}<div class="small">Platí pre: {{ x.platnost }}</div>{% endif %}
+    <details class="edit"><summary>Upraviť vzorec</summary>
+      <form class="pridaj" method="post" action="/vzorce/{{ x.id }}">
+        <input class="mono" type="text" name="vyraz" value="{{ x.vyraz }}" aria-label="Vzorec" required style="flex:2 1 320px">
+        <input type="text" name="dovod" placeholder="Dôvod zmeny (povinné)" aria-label="Dôvod" required>
+        {{ kto_vyber("kto-v-" ~ x.id) }}
+        {{ trieda_vyber() }}<input type="text" name="citacia" placeholder="Nový zdroj (ak sa mení)" aria-label="Nový zdroj">
+        <button class="primary" type="submit">Uložiť a prepočítať</button>
+      </form>
+    </details>
+    {{ historia(x.historia) }}
+  </article>
+  {% else %}<p class="muted">Zatiaľ žiadne vzorce.</p>{% endfor %}
+  <details class="edit"><summary>Pridať vzorec</summary>
+    <form class="pridaj" method="post" action="/vzorce/novy">
+      <input type="text" name="id" placeholder="skratka, napr. hmotnost_plech" aria-label="Skratka" required pattern="[a-z][a-z0-9_]{0,40}">
+      <input type="text" name="nazov" placeholder="Názov" aria-label="Názov" required>
+      <input class="mono" type="text" name="vyraz" placeholder="napr. t * s * d * hustota_ocel / 1000000" aria-label="Vzorec" required style="flex:2 1 320px">
+      <input class="num" type="text" name="jednotka" placeholder="Jednotka" aria-label="Jednotka">
+      <input type="text" name="vstupy" placeholder="Vstupy: t=hrúbka [mm]; s=šírka [mm]" aria-label="Vstupy">
+      <input type="text" name="platnost" placeholder="Platí pre (rozsah)" aria-label="Platnosť">
+      {{ trieda_vyber("L") }}<input type="text" name="citacia" placeholder="Zdroj (povinné)" aria-label="Zdroj" required>
+      {{ kto_vyber("kto-novy-v") }}
+      <button class="primary" type="submit">Pridať</button>
+    </form>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="h-pres">
+  <h2 id="h-pres">Odhad oproti skutočnosti</h2>
+  <p class="small muted">Po dokončení zákazky zapíš skutočný čas pri operácii v kalkulácii. Odchýlka = (odhad − skutočnosť) / skutočnosť; kladná znamená, že vzorec čas nadhodnocuje.</p>
+  {% if presnost %}
+  <div class="tbl"><table>
+    <thead><tr><th>Vzorec</th><th class="num">Operácií</th><th class="num">Priemerná odchýlka</th><th class="num">Priemerná chyba</th><th>Detaily</th></tr></thead>
+    <tbody>{% for x in presnost %}
+      <tr><td>{{ x.nazov }}{% if x.vzorec %} <span class="chip">{{ x.vzorec }}</span>{% endif %}</td><td class="num">{{ x.pocet }}</td>
+        <td class="num"><span class="{{ 'diff-pos' if x.priemer > 0 else 'diff-neg' }}">{{ x.priemer|percento }}</span></td>
+        <td class="num">{{ "%.0f"|format(x.priemerAbs * 100) }} %</td>
+        <td><details><summary class="small">{{ x.pocet }} {{ "záznam" if x.pocet == 1 else "záznamy" }}</summary><ul class="small">{% for o in x.polozky %}
+          <li><a href="/zakazka/{{ o.jobRef }}">{{ o.jobRef }}</a> · {{ o.diel }} · {{ o.proces }}: odhad {{ o.odhad|cas }} min, skutočne {{ o.skutocnost|cas }} min ({{ o.odchylka|percento }})</li>{% endfor %}</ul></details></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">Zatiaľ žiadny skutočný čas.</p>{% endif %}
+</section>
+{% endblock %}

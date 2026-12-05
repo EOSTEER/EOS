@@ -59,6 +59,8 @@ Pribudne druhá úzka časť etapy E. Výkresy zákazníkov sa budú posielať A
 
 ## Related Documents
 
+- `adr/ADR-0034_Extraction_checks_and_sourced_calculation.md` (návrh: AI iba číta, výpočet robí kód so zdrojmi)
+
 - `adr/ADR-0019_Keep_real_job_intake_outside_git.md`
 - `adr/ADR-0024_Supplier_price_search_with_Claude_API.md`
 - `TECH_STACK.md` §3 (etapa E)

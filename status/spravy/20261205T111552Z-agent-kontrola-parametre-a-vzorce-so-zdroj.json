@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T111552Z-agent-kontrola-parametre-a-vzorce-so-zdroj",
+  "cas": "2026-12-05T11:15:52Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: parametre a vzorce so zdrojom (ADR-0034)",
+  "text": "Čo sa mení: návrh ADR-0034 (AI iba číta výkres, výpočet robí program podľa vzorcov so zdrojom), metodika MET-001 so vzorcami a zdrojmi a nová stránka Parametre v EOS.\nNa čo sa pozrieť:\n1. MET-001: hustota ocele 7,85 kg/dm3 podľa noriem verzus 8 kg/dm3 zo šablóny. Ktorá platí, rozhodneš v dotazníku (otázka 1).\n2. Vzorce časov zo šablóny (rezanie, sústruženie) sú zapísané ako prax firmy s neznámym pôvodom. Nie sú v gite, iba v ukážke; do EOS pôjdu po tvojom potvrdení (otázky 4 a 5).\n3. Jakle sa nemajú počítať zjednodušeným vzorcom; treba tabuľku normy alebo dodávateľa (otázky 2 a 3).\n4. Dotazník má 21 otázok, najdôležitejšie sú 1, 4, 5, 10 a 12.\nTesty: 407 passed, 0 failed, 0 skipped.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/parametre-so-zdrojmi",
+  "commit": null,
+  "subory": [
+    "adr/ADR-0034_Extraction_checks_and_sourced_calculation.md",
+    "docs/methodologies/MET-001_Vypocet_polotovaru_a_casov.md",
+    "docs/handoff/2026-12-05_vzorce-a-zdroje_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
