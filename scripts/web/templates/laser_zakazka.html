@@ -9,7 +9,7 @@
     <h1>Laser – diely zákazky</h1>
     <p class="muted">{{ z.nazov or z.jobRef }}. Výkresy, kontrola geometrie, cena, schválenie technológom, ponuka a balík pre výrobu.</p>
   </div>
-  <span class="chips"><a class="btn" href="/laser/sadzby">Sadzby a zdroje</a><a class="btn" href="/laser/dodavatelia">Ceny dodávateľov</a><a class="btn" href="/laser/navod">Návod</a></span>
+  <span class="chips"><a class="btn" href="/laser/sadzby">Sadzby a zdroje</a><a class="btn" href="/laser/dodavatelia">Dodávatelia</a><a class="btn" href="/laser/navod">Návod</a></span>
 </div>
 
 {% if msg or err %}<ul class="alerts">{% for m in err %}<li class="bad">{{ m }}</li>{% endfor %}{% for m in msg %}<li class="info">{{ m }}</li>{% endfor %}</ul>{% endif %}
@@ -102,7 +102,7 @@
     <div class="laser-save" style="margin-top:8px"><label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
       <button type="submit">Pripraviť dopyt</button></div>
   </form>
-  {% else %}<p class="muted">Žiadny dodávateľ s e-mailom. Doplňte ich na stránke <a href="/dodavatelia">Dodávatelia</a>.</p>{% endif %}
+  {% else %}<p class="muted">Žiadny dodávateľ s e-mailom. Pridajte ich na stránke <a href="/laser/dodavatelia">Dodávatelia laseru</a> (sú tam aj návrhy firiem) a doplňte e-mail.</p>{% endif %}
   {% if job.supplierRequests %}<p class="small muted">Odoslané dopyty: {% for rq in job.supplierRequests %}{{ rq.id }} ({{ rq.suppliers|join(", ") }}, {{ rq.at[:10] }}){% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
 </section>
 </div>

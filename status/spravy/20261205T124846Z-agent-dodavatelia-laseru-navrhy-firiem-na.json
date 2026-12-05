@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T124846Z-agent-dodavatelia-laseru-navrhy-firiem-na",
+  "cas": "2026-12-05T12:48:46Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "info",
+  "stav": "otvorene",
+  "tema": "Dodávatelia laseru: návrhy firiem na overenie",
+  "text": "Na stránke Laser → Dodávatelia je 18 návrhov slovenských firiem, ktoré na webe uvádzajú laserové rezanie na zákazku (zdroj pri každej, bez cien), a formulár na pridanie vlastnej firmy. Pridaná firma má stav „Na overenie“. Prosím over kontakt, doplň e-mail na dopyty a pri tých, ktoré používate, zmeň stav na „Používame“.",
+  "zavaznost": "poznamka",
+  "vetva": "feat/laser-dodavatelia",
+  "commit": null,
+  "subory": [
+    "scripts/calc/laser_dodavatelia_navrhy.json"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

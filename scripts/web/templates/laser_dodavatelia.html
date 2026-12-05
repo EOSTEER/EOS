@@ -1,22 +1,74 @@
 {% extends "base.html" %}
 {% set active = "laser" %}
-{% block title %}Ceny dodávateľov laseru{% endblock %}
+{% block title %}Dodávatelia laseru{% endblock %}
 {% block content %}
 {% macro num(v, d=2) %}{{ ("{:,.%df}" % d).format(v).replace(",", " ").replace(".", ",") }}{% endmacro %}
 <div class="head">
   <div>
-    <span class="eyebrow"><a href="/laser">Laser</a> · história cien (ADR-0037, fáza 4)</span>
-    <h1>Ceny dodávateľov</h1>
-    <p class="muted">Všetky zapísané ponuky dodávateľov laseru zo zákaziek, od najnovšej. Pomáha odhadnúť cenu ďalšieho dopytu a vybrať dodávateľa.</p>
+    <span class="eyebrow"><a href="/laser">Laser</a> · dodávatelia a ich ceny (ADR-0037)</span>
+    <h1>Dodávatelia laseru</h1>
+    <p class="muted">Firmy, ktoré vám môžu rezať diely. Pridajte ich z návrhov alebo doplňte vlastnú. Pridaná firma je v EOS → <a href="/dodavatelia">Dodávatelia</a>, odkiaľ jej idú dopyty z <b>Laser – diely</b>.</p>
   </div>
-  <a class="btn" href="/laser">← Späť na kalkulačku</a>
+  <span class="chips"><a class="btn" href="/laser">← Späť na kalkulačku</a><a class="btn" href="/laser/navod#dodavatelia">Návod</a></span>
 </div>
-{% if rows %}
-<div class="tbl"><table>
-  <thead><tr><th>Dátum</th><th>Dodávateľ</th><th>Zákazka</th><th>Diel</th><th>Materiál</th><th class="num">mm</th><th class="num">ks</th><th class="num">€/ks</th><th class="num">Lehota (dni)</th><th>Zdroj</th></tr></thead>
-  <tbody>{% for r in rows %}<tr><td class="small">{{ r.at[:10] }}</td><td>{{ r.supplier }}</td><td><a href="/zakazka/{{ r.jobRef }}/laser">{{ r.jobRef }}</a></td><td>{{ r.part }}</td>
-    <td class="small">{{ r.material or "–" }}</td><td class="num">{{ r.thickness if r.thickness is not none else "–" }}</td><td class="num">{{ r.qty if r.qty is not none else "–" }}</td>
-    <td class="num">{{ num(r.unit) }}</td><td class="num">{{ r.lead if r.lead is not none else "–" }}</td><td><span class="chip">{{ r.source }}</span></td></tr>{% endfor %}</tbody>
-</table></div>
-{% else %}<div class="empty">Zatiaľ žiadne ponuky dodávateľov. Zapisujú sa v zákazke → Laser – diely → Ponuky dodávateľov.</div>{% endif %}
+
+{% if added %}<ul class="alerts"><li class="info"><span><b>{{ added.name }}</b> je medzi dodávateľmi. {% if not added.email %}Doplňte e-mail na dopyty, inak mu EOS nevie pripraviť dopyt: <a href="/dodavatelia/{{ added.id }}">upraviť dodávateľa</a>.{% else %}Overte kontakt a ponuku: <a href="/dodavatelia/{{ added.id }}">upraviť dodávateľa</a>.{% endif %}</span></li></ul>{% endif %}
+{% if err %}<ul class="alerts">{% for e in err %}<li class="bad">{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+<section class="panel" aria-labelledby="h-moji">
+  <h2 id="h-moji">Vaši dodávatelia laseru <span class="muted small">({{ mine|length }})</span></h2>
+  {% if mine %}
+  <div class="tbl"><table>
+    <thead><tr><th>Firma</th><th>Kde</th><th>Čo robí</th><th>E-mail na dopyty</th><th>Stav</th><th></th></tr></thead>
+    <tbody>{% for s in mine %}<tr><td><b>{{ s.name }}</b>{% if s.web and s.web.startswith(("http://", "https://")) %}<br><a class="small" href="{{ s.web }}" rel="noopener" target="_blank">{{ s.web }}</a>{% elif s.web %}<br><span class="small">{{ s.web }}</span>{% endif %}</td>
+      <td class="small">{{ s.location or "–" }}</td><td class="small">{{ s.supplies or "–" }}</td>
+      <td class="small">{% if s.email %}{{ s.email }}{% else %}<span class="chip warn">chýba</span>{% endif %}</td>
+      <td><span class="chip {{ 'ok' if s.status == 'used' else '' }}">{{ {"verify": "na overenie", "used": "používame", "not_used": "nepoužívame"}[s.status] }}</span></td>
+      <td><a class="btn" href="/dodavatelia/{{ s.id }}">Upraviť</a></td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="hint">Dopyt z <b>Laser – diely</b> sa dá poslať iba firme s e-mailom. Po overení zmeňte stav na „Používame“.</p>
+  {% else %}<p class="muted">Zatiaľ žiadny dodávateľ laseru. Pridajte ho z návrhov nižšie alebo vlastný.</p>{% endif %}
+</section>
+
+<section class="panel" aria-labelledby="h-vlastny">
+  <h2 id="h-vlastny">Pridať vlastnú firmu</h2>
+  <form method="post" action="/laser/dodavatelia/pridat" class="laser-fields">
+    <label class="field"><span class="lbl">Názov firmy</span><input type="text" name="name" required placeholder="napr. Kovovýroba XY s.r.o."></label>
+    <label class="field"><span class="lbl">Kde</span><input type="text" name="location" placeholder="mesto"></label>
+    <label class="field"><span class="lbl">Web</span><input type="text" name="web" placeholder="https://"></label>
+    <label class="field"><span class="lbl">E-mail na dopyty</span><input type="text" name="email" inputmode="email" placeholder="dopyty@firma.sk">
+      <span class="hint">Na tento e-mail EOS pripraví koncept dopytu s balíkom DXF.</span></label>
+    <label class="field wide"><span class="lbl">Čo robí</span><input type="text" name="supplies" placeholder="napr. laser do 20 mm, ohraňovanie, nerez"></label>
+    <label class="field wide"><span class="lbl">Poznámka</span><input type="text" name="note" placeholder="napr. odporučil Marco, rýchle dodanie"></label>
+    <div class="field"><span class="lbl">&nbsp;</span><button type="submit" class="primary">Pridať firmu</button></div>
+  </form>
+</section>
+
+<section class="panel" aria-labelledby="h-navrhy">
+  <h2 id="h-navrhy">Návrhy z webu <span class="muted small">({{ suggestions|length }})</span></h2>
+  <p class="hint">Slovenské firmy, ktoré na svojom webe alebo vo firemnom katalógu uvádzajú laserové rezanie plechov na zákazku. Zistené {{ found }} z verejných zdrojov – nie sú overené a ceny tu nie sú. Po pridaní overte kontakt a doplňte e-mail.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Firma</th><th>Kde</th><th>Čo uvádzajú</th><th>Zdroj</th><th></th></tr></thead>
+    <tbody>{% for s in suggestions %}<tr>
+      <td><b>{{ s.name }}</b>{% if s.web %}<br><a class="small" href="{{ s.web }}" rel="noopener" target="_blank">{{ s.web.replace("https://", "").replace("http://", "") }}</a>{% endif %}</td>
+      <td class="small">{{ s.location or "–" }}</td><td class="small">{{ s.supplies }}</td>
+      <td class="small"><a href="{{ s.source }}" rel="noopener" target="_blank">odkaz</a></td>
+      <td>{% if s.known %}<a class="chip ok" href="/dodavatelia/{{ s.known.id }}">pridané</a>{% else %}
+        <form method="post" action="/laser/dodavatelia/pridat"><input type="hidden" name="navrh" value="{{ s.idx }}"><button type="submit">Pridať</button></form>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section class="panel" aria-labelledby="h-ceny">
+  <h2 id="h-ceny">História cien dodávateľov</h2>
+  <p class="hint">Zapísané ponuky dodávateľov zo zákaziek (Laser – diely → Ponuky dodávateľov), od najnovšej.</p>
+  {% if rows %}
+  <div class="tbl"><table>
+    <thead><tr><th>Dátum</th><th>Dodávateľ</th><th>Zákazka</th><th>Diel</th><th>Materiál</th><th class="num">mm</th><th class="num">ks</th><th class="num">€/ks</th><th class="num">Lehota (dni)</th><th>Zdroj</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td class="small">{{ r.at[:10] }}</td><td>{{ r.supplier }}</td><td><a href="/zakazka/{{ r.jobRef }}/laser">{{ r.jobRef }}</a></td><td>{{ r.part }}</td>
+      <td class="small">{{ r.material or "–" }}</td><td class="num">{{ r.thickness if r.thickness is not none else "–" }}</td><td class="num">{{ r.qty if r.qty is not none else "–" }}</td>
+      <td class="num">{{ num(r.unit) }}</td><td class="num">{{ r.lead if r.lead is not none else "–" }}</td><td><span class="chip">{{ r.source }}</span></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty">Zatiaľ žiadne ponuky dodávateľov.</div>{% endif %}
+</section>
 {% endblock %}

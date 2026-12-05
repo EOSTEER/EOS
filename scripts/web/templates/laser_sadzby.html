@@ -28,8 +28,10 @@
     {% for pr in profiles %}<tr{% if pr.id == profile_id %} class="group"{% endif %}><td><a href="/laser/sadzby?profil={{ pr.id }}">{{ pr.name }}</a></td><td>{{ LASER_KINDS[pr.kind] }}</td><td class="num">v{{ pr.version }}</td><td class="num">{{ pr.materials }}</td><td class="small muted">{{ (pr.updated or "")[:16].replace("T", " ") }} {{ pr.updatedBy or "" }}</td></tr>{% endfor %}
   </tbody></table></div>
   {% else %}<p class="muted">Zatiaľ nie je žiadny profil. Založte prvý – napríklad pre stroj, na ktorom budete rezať, alebo pre dodávateľa, ktorého cenník poznáte.</p>{% endif %}
+  <p class="hint">Firmy, ktoré režú na zákazku, nájdete na stránke <a href="/laser/dodavatelia">Dodávatelia laseru</a> (návrhy z webu aj vlastné). Profil dodávateľa je potrebný iba vtedy, keď poznáte jeho cenník; inak stačí zapísať jeho ponuku pri zákazke.</p>
   <form method="post" action="/laser/sadzby/novy" class="laser-save" style="margin-top:12px">
-    <label class="field"><span class="lbl">Nový profil – názov</span><input type="text" name="name" placeholder="napr. Vláknový laser hala 2" required></label>
+    <label class="field"><span class="lbl">Nový profil – názov</span><input type="text" name="name" placeholder="napr. Vláknový laser hala 2" required list="laser-firmy">
+      <datalist id="laser-firmy">{% for n in supplier_names %}<option value="{{ n }}">{% endfor %}</datalist></label>
     <label class="field"><span class="lbl">Druh</span><select name="kind">{% for k, label in LASER_KINDS.items() %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select></label>
     <label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
     <button type="submit">Založiť profil</button>
