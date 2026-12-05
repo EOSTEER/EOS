@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T110032Z-agent-dotaznik-vzorce-a-zdroje-pre-vypocet",
+  "cas": "2026-12-05T11:00:32Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "otazka",
+  "stav": "otvorene",
+  "tema": "Dotazník: vzorce a zdroje pre výpočet z výkresu",
+  "text": "Prosím vyplň dotazník. Rozhoduje, akú hustotu ocele, aké tabuľky profilov a aké vzorce časov bude EOS používať pri výpočte z výkresu (ADR-0034, MET-001). Odpovede stačí napísať priamo pod otázky v súbore alebo povedať agentovi.",
+  "zavaznost": null,
+  "vetva": "docs/adr-0034-vypocty-so-zdrojmi",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-12-05_vzorce-a-zdroje_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
