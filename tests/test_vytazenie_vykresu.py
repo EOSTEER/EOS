@@ -59,7 +59,8 @@ class KontrolyTests(unittest.TestCase):
     def test_item_checks(self):
         pripady = [
             (polozka(stockDimsOnView=[20, 30]), [("kota_sedi", "info")]),
-            (polozka(stockDimsOnView=[25]), [("kota_nesedi", "question")]),
+            (polozka(stockDimsOnView=[25]), [("kota_mensia", "question")]),
+            (polozka(stockDimsOnView=[35]), [("kota_nesedi", "question")]),
             (polozka(stock={"designation": "PL 10x20x30", "shape": "plate", "dims": {"t": 10, "w": 20, "l": 300}}),
              [("polotovar_nesedi", "error")]),
             (polozka(finishedDims=[28, 18]), [("pridavok", "info")]),

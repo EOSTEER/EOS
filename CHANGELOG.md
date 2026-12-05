@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Vyťaženie výkresu: počet v krúžku, hotové kóty, otázky pre Marca - 2026-12-05
+
+Podľa prvého ostrého čítania výkresu F58 na serveri (63 položiek, 44 riadkov bez nálezu): skill `eos-vytazenie-vykresu` výslovne berie číslo v krúžku („3ks“) ako `quantityTotal` pri každom riadku výkresu, prázdny počet pri jednodielnom výkrese ako 1 a do `stockDimsOnView` dáva iba kóty rovnaké s polotovarom (hotové rozmery patria do `finishedDims`). Kontrola rozlišuje kótu menšiu než polotovar (`kota_mensia`, možný prídavok) od kóty väčšej než polotovar (`kota_nesedi`); obe ostávajú otázkou, lebo pravidlo o prídavku určuje Marco. Dotazník 2026-12-05 doplnený o otázky 22 (skratky PL, KR, TRKR, TROBD) a 23 (význam čísla v krúžku).
+
 ## Priebeh čítania výkresov v paneli Návrh z výkresu - 2026-12-05
 
 Panel ukazuje ukazovateľ priebehu: ktorý výkres AI práve číta (napr. „výkres 2 z 4: F58_list06.pdf“), krok, percentá a ako dlho čítanie beží; po skončení koľko trvalo. `vytazenie_vykresu.vytaz` hlási priebeh cez nový parameter `priebeh`, stav v `intake/_eos/vytazenia/<zákazka>.stav.json` má polia `hotovo`, `celkom`, `zaciatok`. Nový test.
