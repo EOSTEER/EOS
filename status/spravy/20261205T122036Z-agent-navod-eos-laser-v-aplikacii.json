@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T122036Z-agent-navod-eos-laser-v-aplikacii",
+  "cas": "2026-12-05T12:20:36Z",
+  "autor": "agent",
+  "pre": "oba",
+  "typ": "info",
+  "stav": "otvorene",
+  "tema": "Návod EOS Laser v aplikácii",
+  "text": "Nová stránka Laser → Návod s postupmi a obrázkami (fiktívne údaje). PDF nahraté cez Laser – diely teraz spustí automatické vyťaženie výkresu ako bežné nahratie. Kontrola bez nálezov: šablóna a päť obrázkov WebP v static/, jeden nový test, bez novej závislosti.\nTesty: 447 passed, 0 failed, 0 skipped.",
+  "zavaznost": "poznamka",
+  "vetva": "docs/laser-navod",
+  "commit": null,
+  "subory": [
+    "scripts/web/templates/laser_navod.html"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

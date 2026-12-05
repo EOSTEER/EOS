@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% set active = "laser" %}
+{% block title %}Návod – Laser{% endblock %}
+{% block content %}
+<style>
+/* Návod EOS Laser (ADR-0036, ADR-0037): štýly iba pre túto stránku, v premenných EOS */
+.navod{--bg:var(--paper);--mute:var(--ink-2);--warnbg:var(--warn-soft);--warnink:light-dark(#6b4500,#e0b04a);font-size:16px;line-height:1.6}
+.navod-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;background:#17222b;color:#f3f5f6;border-radius:14px;padding:clamp(20px,3vw,36px)}
+.navod-hero h1{font-size:clamp(40px,6vw,60px);margin:4px 0 8px;color:#f3f5f6}.navod-hero h1 span{color:#ff7a3d}
+.navod-hero p{color:#cfd8df;margin:0 0 12px}.navod-hero .eyebrow{color:#9fb0bc}
+.navod-hero .facts{display:flex;flex-wrap:wrap;gap:6px}.navod-hero .facts span{border:1px solid #3b454e;border-radius:999px;padding:2px 10px;font-size:13px;color:#cfd8df}
+.navod-bed{background:#1f252b;background-image:linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;border-radius:10px;padding:16px;aspect-ratio:10/7}
+.navod-bed svg{width:100%;height:100%;display:block}
+.navod-bed .plate{fill:#9aa8b4;fill-opacity:.18;fill-rule:evenodd}
+.navod-bed .cut{fill:none;stroke:#ff5a1f;stroke-width:2;stroke-linejoin:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:navodcut 2.6s ease-out .3s forwards}
+@keyframes navodcut{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.navod-bed .cut{animation:none;stroke-dashoffset:0}}
+@media(max-width:760px){.navod-hero{grid-template-columns:minmax(0,1fr)}}
+.navod-toc{position:sticky;top:0;z-index:5;background:var(--sheet);border:1px solid var(--line);border-radius:999px;display:flex;gap:2px;overflow-x:auto;padding:4px}
+.navod-toc a{color:var(--ink);text-decoration:none;padding:5px 10px;border-radius:999px;font-size:14px;white-space:nowrap;flex:none}
+.navod-toc a:hover,.navod-toc a:focus-visible{background:var(--paper);outline:2px solid var(--accent)}
+.navod .stack td::before{color:var(--ink-2)}
+@media(max-width:900px){.navod-toc{position:static;border-radius:12px}}
+
+.navod section{padding:clamp(28px,4vw,48px) 0;border-bottom:1px solid var(--line)}
+.navod{max-width:1100px;margin:0 auto;width:100%}
+.navod h2{font-size:clamp(32px,4vw,42px);margin-bottom:14px;display:flex;gap:12px;align-items:baseline}
+.navod h2 .n{color:var(--accent)}
+.navod h3{font-size:24px;margin:22px 0 8px}
+.navod p,.navod li{max-width:72ch}
+.navod .note{background:var(--warnbg);color:var(--warnink);border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;max-width:72ch}
+.navod ol.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:10px;max-width:72ch}
+.navod ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.navod ol.steps li::before{content:counter(s);font:700 20px/34px "Barlow Condensed",sans-serif;text-align:center;background:var(--ink);color:var(--bg);border-radius:50%;width:34px;height:34px}
+.navod figure{margin:18px 0;background:var(--sheet);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.navod figure img{display:block;width:100%;height:auto}
+.navod figcaption{padding:8px 14px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.navod table{border-collapse:collapse;width:100%;font-size:15px;background:var(--sheet);border:1px solid var(--line);border-radius:8px}
+.navod th,.navod td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.navod th{font-weight:600;color:var(--mute);font-size:14px}
+.navod td.num,.navod th.num{text-align:right;white-space:nowrap}
+.navod .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.navod .card{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.navod .card h3{margin-top:0}
+.navod .chip{display:inline-block;font:500 13px "IBM Plex Mono",monospace;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.navod .c-blue{background:light-dark(#e1ebf3,#1d2d3b);color:light-dark(#24557a,#8fbbe0)}
+.navod .c-warn{background:var(--warnbg);color:var(--warnink)}
+.navod .c-bad{background:light-dark(#f9e1df,#3a1b19);color:light-dark(#b3261e,#f0857d)}
+.navod .c-ok{background:light-dark(#e2f1e7,#173023);color:light-dark(#2f7a4a,#6cc28c)}
+.navod .c-grey{background:var(--bg);color:var(--mute)}
+.navod .formula{font:15px/1.7 "IBM Plex Mono",monospace;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:12px 14px;max-width:72ch}
+.navod .formula b{font-family:"IBM Plex Sans",sans-serif}
+@media(max-width:700px){.navod .two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.navod table{font-size:13px}}
+@media(max-width:600px){.navod .stack thead{display:none}.navod .stack tr{display:grid;padding-block:10px}.navod .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.navod .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.navod .stack td:empty{display:none}}
+</style>
+<div class="navod">
+<div class="navod-hero">
+ <div>
+  <span class="eyebrow"><a href="/laser" style="color:inherit">Laser</a> · používateľský návod · návrh (ADR-0036, ADR-0037)</span>
+  <h1>EOS <span>Laser</span></h1>
+  <p>Orientačná cena laserového rezania z DXF, diely zákazky s revíziami, schválenie technológom, výrobný balík a dopyt dodávateľom.</p>
+  <div class="facts"><span>Menu Laser</span><span>Zákazka → Laser – diely</span><span>Laser → Sadzby a zdroje</span></div>
+ </div>
+ <div class="navod-bed" aria-hidden="true">
+  <svg viewBox="-10 -150 220 160">
+   <path class="plate" d="M0 0H180V-60A20 20 0 0 0 200 -80V-120A20 20 0 0 0 180 -140H20A20 20 0 0 0 0 -120Z M25.5 -20a5.5 5.5 0 1 0 -11 0a5.5 5.5 0 1 0 11 0Z M165.5 -20a5.5 5.5 0 1 0 -11 0a5.5 5.5 0 1 0 11 0Z M25.5 -120a5.5 5.5 0 1 0 -11 0a5.5 5.5 0 1 0 11 0Z M122 -70a22 22 0 1 0 -44 0a22 22 0 1 0 44 0Z"/>
+   <path class="cut" style="--len:660" d="M0 0H180V-60A20 20 0 0 0 200 -80V-120A20 20 0 0 0 180 -140H20A20 20 0 0 0 0 -120Z"/>
+   <circle class="cut" style="--len:140" cx="100" cy="-70" r="22"/>
+   <path class="cut" style="--len:200" d="M60 -30H140A6 6 0 0 1 140 -42H60A6 6 0 0 1 60 -30Z"/>
+   <circle class="cut" style="--len:36" cx="20" cy="-20" r="5.5"/><circle class="cut" style="--len:36" cx="160" cy="-20" r="5.5"/><circle class="cut" style="--len:36" cx="20" cy="-120" r="5.5"/>
+  </svg>
+ </div>
+</div>
+<nav class="navod-toc" aria-label="Kapitoly návodu" style="margin-top:16px"><a href="#uvod">1 Na čo slúži</a><a href="#sadzby">2 Sadzby</a><a href="#rychla">3 Rýchla cena</a><a href="#diely">4 Diely zákazky</a><a href="#detail">5 Detail dielu</a><a href="#ponuka">6 Ponuka</a><a href="#schvalenie">7 Schválenie a balík</a><a href="#dodavatelia">8 Dodávatelia</a><a href="#pdf">9 Údaje z PDF</a><a href="#casy">10 Skutočné časy</a><a href="#problemy">11 Problémy</a><a href="#spravca">12 Správca</a></nav>
+
+<section id="uvod">
+ <h2><span class="n">1</span> Na čo EOS Laser slúži</h2>
+ <p>EOS Laser prečíta výkres DXF od zákazníka, skontroluje ho a spočíta orientačnú cenu rezania. Pri zákazke vedie zoznam dielov s revíziami a stavmi, technológ diely schváli a EOS z nich zbalí výrobný balík pre dodávateľa alebo pre vlastný CAM.</p>
+ <div class="two">
+  <div class="card"><h3>Čo robí</h3><ul>
+   <li>z DXF spočíta dĺžku rezu, prepichy, rozmery, plochu a počet dier,</li>
+   <li>nájde chyby výkresu: otvorené kontúry, dvojité čiary, prekrývajúce sa kontúry, nerozložené bloky,</li>
+   <li>spočíta cenu zo sadzieb so zdrojom alebo z ponuky dodávateľa,</li>
+   <li>zapíše diely do ponuky, vedie revízie, schválenie a históriu,</li>
+   <li>pripraví ZIP s pôvodnými DXF a koncept e-mailu dodávateľom.</li></ul></div>
+  <div class="card"><h3>Čo nerobí</h3><ul>
+   <li>rozloženie dielov na tabuľu (nesting),</li>
+   <li>dráhy rezu, nábehy ani G-kód – to robí CAM softvér stroja,</li>
+   <li>geometriu z PDF – z PDF navrhne iba údaje.</li></ul>
+   <p>Cena je vždy <b>návrh</b>. Pred ponukou ju skontroluje technológ.</p></div>
+ </div>
+ <h3>Dve časti</h3>
+ <table class="stack"><thead><tr><th>Časť</th><th>Kde</th><th>Na čo</th></tr></thead><tbody>
+  <tr><td>Rýchla cena</td><td>menu <b>Laser</b></td><td>jeden DXF bez zákazky, napr. pri telefonickom dopyte; výkres sa neukladá</td></tr>
+  <tr><td>Diely zákazky</td><td>zákazka → <b>Laser – diely</b></td><td>všetky diely zákazky: revízie, kontrola, cena, ponuka, schválenie, balík, dodávatelia</td></tr>
+ </tbody></table>
+ <p class="note" style="margin-top:16px">Obrázky v návode sú s fiktívnymi údajmi (Fiktívny stroj, Fiktívny materiál A). Pravidlá označené <b>predvoľba</b> čakajú na Marcovo rozhodnutie v dotazníku <code>docs/handoff/2026-12-05_laser-kalkulacka_otazky.md</code>.</p>
+</section>
+
+<section id="sadzby">
+ <h2><span class="n">2</span> Prvé nastavenie: Sadzby a zdroje</h2>
+ <p>Kalkulačka nemá v sebe žiadne čísla. Kým nezadáte sadzby, ukáže iba geometriu výkresu, nie cenu. Sadzby sú v <b>Laser → Sadzby a zdroje</b>, rozdelené do <b>profilov</b> (vlastný stroj alebo dodávateľ).</p>
+ <ol class="steps">
+  <li><span>Založte profil: názov (napr. „Vláknový laser hala 2“) a druh <b>Vlastný stroj</b> alebo <b>Dodávateľ</b>.</span></li>
+  <li><span>Vyplňte všeobecné sadzby: sadzba stroja, presun a nábeh na kontúru, manipulácia, medzera okolo dielu, koeficient odpadu, ohyby, príprava zákazky, minimálna objednávka, prirážka, cieľová marža, DPH a najmenší rezateľný prvok.</span></li>
+  <li><span>Pridajte materiál (názov, hustota, cena za kg) a uložte. Potom k nemu pridajte hrúbky s rýchlosťou rezu a časom prepichu.</span></li>
+  <li><span>Ku každej hodnote vyberte <b>zdroj</b> a napíšte odkaz, kde sa dá overiť.</span></li>
+  <li><span>Kliknite <b>Uložiť ako novú verziu</b>. Staré verzie ostanú, takže sa dá vždy zistiť, z čoho vznikla staršia cena.</span></li>
+ </ol>
+ <table class="stack" style="margin-top:16px"><thead><tr><th>Zdroj</th><th>Význam</th><th>Príklad</th></tr></thead><tbody>
+  <tr><td><b>N</b></td><td>norma alebo záväzný predpis</td><td>hustota podľa normy materiálu</td></tr>
+  <tr><td><b>L</b></td><td>literatúra, katalóg, tabuľky výrobcu</td><td>technologická tabuľka stroja</td></tr>
+  <tr><td><b>P</b></td><td>skúsenosť z praxe, odhad technológa</td><td>čas manipulácie podľa dielne</td></tr>
+  <tr><td><b>V</b></td><td>overené na reálnej výrobe</td><td>zmeraná rýchlosť rezu, faktúra za plech</td></tr>
+ </tbody></table>
+ <p><b>Hodnota bez zdroja sa do ceny nepoužije</b> a kalkulačka napíše, čo chýba.</p>
+ <figure><img src="/static/laser-navod-sadzby.webp?v={{ static_v }}" width="1300" height="1100" loading="lazy" alt="Stránka Sadzby a zdroje s profilmi a všeobecnými sadzbami"><figcaption>Sadzby a zdroje: profily, návod k zdrojom a všeobecné sadzby (fiktívne hodnoty).</figcaption></figure>
+</section>
+
+<section id="rychla">
+ <h2><span class="n">3</span> Rýchla cena jedného DXF</h2>
+ <ol class="steps">
+  <li><span>Otvorte <b>Laser</b> v hornom menu.</span></li>
+  <li><span>Pri <b>Výkres DXF</b> vyberte súbor. Náhľad ukáže diel: <span style="color:#ff5a1f">oranžová</span> = rez, žltá prerušovaná = neuzavretá kontúra.</span></li>
+  <li><span>Vpravo vyberte materiál, hrúbku, počet kusov, ohyby, spotrebu plechu a predajnú cenu (prirážka alebo marža). Cena sa prepočíta hneď po každej zmene.</span></li>
+  <li><span>Bez výkresu vyplňte v časti <b>Geometria jedného kusu</b> aspoň dĺžku rezu. Hodnoty z výkresu opravíte zaškrtnutím <b>Upraviť hodnoty z výkresu ručne</b>.</span></li>
+ </ol>
+ <figure><img src="/static/laser-navod-rychla.webp?v={{ static_v }}" width="1300" height="1300" loading="lazy" alt="Rýchla cena: náhľad dielu, geometria, zadanie a rozpis ceny"><figcaption>Rýchla cena: náhľad dielu, geometria, zadanie a rozpis ceny (fiktívne sadzby).</figcaption></figure>
+ <div class="two">
+  <div><h3>Ako DXF pripraviť</h3><ul>
+   <li>2D, mierka 1:1, v milimetroch, <b>ASCII DXF</b> (binárny EOS nečíta),</li>
+   <li>iba rezné obrysy – bez kót, textov a razítka,</li>
+   <li>uzavreté kontúry, <b>rozložené bloky</b>,</li>
+   <li>viac dielov v jednom súbore = jedna sada,</li>
+   <li><b>predvoľba:</b> vrstvy sa nerozlišujú – ohybové čiary odstráňte.</li></ul></div>
+  <div><h3>Ako vzniká cena</h3>
+   <div class="formula"><b>Čas na kus</b> = dĺžka ÷ rýchlosť + prepichy × čas prepichu + kontúry × presun + manipulácia<br><b>Náklad</b> = čas × sadzba stroja + plech (plocha × hrúbka × hustota × €/kg) + ohyby<br><b>Predaj</b> = náklad s prirážkou alebo maržou + príprava (+ ohraňovačka) → aspoň minimálna objednávka</div></div>
+ </div>
+ <h3>Prirážka alebo marža</h3>
+ <table><thead><tr><th></th><th>Vzorec</th><th class="num">Náklad 100 €, 25 %</th></tr></thead><tbody>
+  <tr><td>Prirážka</td><td><code>predaj = náklad × (1 + p)</code></td><td class="num">125,00 €</td></tr>
+  <tr><td>Cieľová marža</td><td><code>predaj = náklad ÷ (1 − m)</code></td><td class="num">133,33 €</td></tr>
+ </tbody></table>
+ <p>Prirážka 25 % = marža 20 %. Marža 25 % = prirážka 33,3 %. <b>Predvoľba:</b> prirážka. Spotreba plechu: <b>obdĺžnik + medzera</b> (opatrnejšie, kusovky) alebo <b>netto plocha × koeficient</b> (série). Pod rozpisom ceny rozbaľte <b>Použité sadzby a ich zdroje</b>.</p>
+</section>
+
+<section id="diely">
+ <h2><span class="n">4</span> Diely zákazky</h2>
+ <p>V detaile zákazky kliknite <b>Laser – diely</b>. Rozbaľte <b>Ako postupovať</b> pre krátky návod a význam stavov.</p>
+ <ol class="steps">
+  <li><span>Vyberte jeden alebo viac DXF (prípadne PDF). Viac súborov naraz = každý súbor je diel s číslom podľa názvu súboru.</span></li>
+  <li><span>Pri jednom súbore môžete zadať <b>číslo dielu</b> (číslo výkresu) a <b>revíziu</b>.</span></li>
+  <li><span>Kliknite <b>Nahrať a analyzovať</b>. Originály sa uložia do <code>vykresy/</code> zákazky a nikdy sa neprepíšu.</span></li>
+ </ol>
+ <p><b>Revízie:</b> rovnaké číslo dielu s inou revíziou = nová revízia; stará ostane v histórii a schválenie sa zruší. Rovnaká revízia s iným súborom sa odmietne.</p>
+ <figure><img src="/static/laser-navod-diely.webp?v={{ static_v }}" width="1300" height="1140" loading="lazy" alt="Diely zákazky so stavmi a cenou"><figcaption>Diely zákazky: nahratie, zoznam so stavmi a cenou, pridanie do ponuky.</figcaption></figure>
+ <h3>Stavy dielu</h3>
+ <table class="stack"><thead><tr><th>Stav</th><th>Čo znamená</th><th>Čo urobiť</th></tr></thead><tbody>
+  <tr><td><span class="chip c-grey">Čaká na analýzu</span></td><td>diel nemá DXF</td><td>nahrajte DXF s rovnakým číslom dielu</td></tr>
+  <tr><td><span class="chip c-blue">Analýza hotová</span></td><td>výkres je prečítaný bez chýb</td><td>doplňte druh dielu, materiál, hrúbku a kusy</td></tr>
+  <tr><td><span class="chip c-warn">Treba pripraviť v CAD</span></td><td>geometria sa z podkladov nedá získať (napr. iba PDF)</td><td>pripravte DXF v CAD a nahrajte ho</td></tr>
+  <tr><td><span class="chip c-bad">Kontrola zlyhala</span></td><td>geometria má chybu</td><td>opravte v CAD, nahrajte novú revíziu</td></tr>
+  <tr><td><span class="chip c-warn">Čaká na schválenie</span></td><td>údaje úplné, cena spočítaná</td><td>technológ skontroluje a schváli</td></tr>
+  <tr><td><span class="chip c-ok">Schválené pre výrobu</span></td><td>technológ schválil revíziu a cenu</td><td>vytvorte výrobný balík</td></tr>
+  <tr><td><span class="chip c-ok">Exportované</span></td><td>diel je vo výrobnom balíku</td><td>–</td></tr>
+ </tbody></table>
+ <figure><img src="/static/laser-navod-chyba.webp?v={{ static_v }}" width="1300" height="920" loading="lazy" alt="Diel s chybou geometrie, dve kontúry sa pretínajú"><figcaption>Diel s chybou geometrie: dve kontúry sa pretínajú, stav „Kontrola zlyhala“.</figcaption></figure>
+</section>
+
+<section id="detail">
+ <h2><span class="n">5</span> Detail dielu</h2>
+ <p>Kliknite na číslo dielu. Vľavo je geometria s výsledkom kontroly, vpravo cena, schválenie a údaje z výkresu, dole tabuľka <b>Údaje dielu</b>.</p>
+ <figure><img src="/static/laser-navod-detail.webp?v={{ static_v }}" width="1300" height="1120" loading="lazy" alt="Detail dielu s geometriou, cenou a schválením"><figcaption>Detail dielu: geometria bez nálezov, cena s rozpisom a schválenie technológom.</figcaption></figure>
+ <div class="two">
+  <div><h3>Údaje dielu</h3><ul>
+   <li>pri každom údaji je <b>pôvod</b> (z DXF, ručne, návrh AI) a <b>istota</b>; prázdny údaj EOS nikdy nedoplní odhadom,</li>
+   <li>novú hodnotu zadajte a kliknite <b>OK</b>; OK bez zmeny hodnotu <b>potvrdí</b>,</li>
+   <li><b>zmena vyplneného údaja potrebuje dôvod</b>, zapíše sa do histórie a zruší schválenie,</li>
+   <li>povinné: druh dielu, materiál, hrúbka, počet kusov.</li></ul></div>
+  <div><h3>Spôsob ceny</h3><ul>
+   <li><b>Výroba:</b> vlastná (sadzby stroja) alebo externý dodávateľ (jeho ponuka),</li>
+   <li><b>Profil sadzieb:</b> dáva aj prirážku, prípravu, minimum a ohyby – aj pri dodávateľovi,</li>
+   <li><b>Ponuka dodávateľa:</b> vyberte zapísanú ponuku (kapitola 8),</li>
+   <li>potom <b>Uložiť spôsob ceny</b>.</li></ul></div>
+ </div>
+ <p class="note"><b>Predvoľba:</b> každý diel nesie vlastnú prípravu zákazky a minimum. Pri piatich dieloch je príprava v cene päťkrát.</p>
+</section>
+
+<section id="ponuka">
+ <h2><span class="n">6</span> Pridať do ponuky</h2>
+ <p>Na stránke dielov kliknite <b>Pridať do ponuky</b>. Diely s úplnou cenou sa zapíšu do konceptu ponuky zákazky (ak koncept nie je, vznikne nový): číslo dielu, revízia, materiál, hrúbka, kusy a cena za kus. V poznámke položky je profil a jeho verzia. Opakované pridanie položky prepíše, nezdvojí. Ponuku ďalej upravíte a pošlete ako doteraz v časti <b>Ponuky</b>.</p>
+</section>
+
+<section id="schvalenie">
+ <h2><span class="n">7</span> Schválenie a výrobný balík</h2>
+ <ol class="steps">
+  <li><span>V detaile dielu v stave <b>Čaká na schválenie</b> skontrolujte geometriu, údaje a cenu.</span></li>
+  <li><span>Do poľa <b>Technológ</b> napíšte meno a kliknite <b>Schváliť pre výrobu</b>.</span></li>
+ </ol>
+ <p>EOS uloží meno, čas, kontrolný súčet výkresu, profil s verziou a cenu. Zmena súboru, údaja alebo ceny schválenie zruší; zrušiť sa dá aj ručne s dôvodom. <b>Predvoľba:</b> schvaľujú sa iba ploché diely (iba rez) bez chýb.</p>
+ <h3>Výrobný balík (ZIP)</h3>
+ <table class="stack"><thead><tr><th>Voľba</th><th>Možnosť</th><th>Čo obsahuje</th></tr></thead><tbody>
+  <tr><td>Pre koho</td><td><b>Interný</b></td><td>aj odhad času, schválenie a profil – pre vlastnú výrobu a CAM</td></tr>
+  <tr><td></td><td><b>Pre dodávateľa</b></td><td>bez cien, marže, zákazníka, mien a interných poznámok</td></tr>
+  <tr><td>Účel</td><td><b>Výroba</b></td><td>iba schválené diely, označia sa ako exportované</td></tr>
+  <tr><td></td><td><b>Nacenenie</b></td><td>ploché diely bez chýb s úplnými údajmi, aj pred schválením</td></tr>
+ </tbody></table>
+ <div class="formula" style="margin-top:14px">JOB-2026-0001/<br>&nbsp;&nbsp;manufacturing_manifest.csv · .json · README.txt<br>&nbsp;&nbsp;S235_5mm/<br>&nbsp;&nbsp;&nbsp;&nbsp;D-100_REV-A_QTY-10.dxf &nbsp;<span style="color:var(--mute)">← pôvodné DXF bez úprav</span></div>
+ <p>Balík sa uloží do <code>vyroba/</code> zákazky a stiahnete ho kliknutím na jeho číslo.</p>
+</section>
+
+<section id="dodavatelia">
+ <h2><span class="n">8</span> Dodávatelia</h2>
+ <div class="two">
+  <div><h3>Dopyt dodávateľom</h3><ol class="steps">
+   <li><span>Dodávatelia musia byť v EOS → <b>Dodávatelia</b> s e-mailom.</span></li>
+   <li><span>Zaškrtnite dodávateľov a kliknite <b>Pripraviť dopyt</b>.</span></li>
+   <li><span>V Gmaile vznikne koncept e-mailu s balíkom pre každého. <b>EOS nič neodošle sám.</b></span></li></ol></div>
+  <div><h3>Ponuka a porovnanie</h3><ol class="steps">
+   <li><span>V <b>Ponuky dodávateľov</b> vyplňte dodávateľa, číslo ponuky, zdroj (písomná = V) a lehotu.</span></li>
+   <li><span>Pri dieloch cenu za kus a jednorazový poplatok, potom <b>Uložiť</b>.</span></li>
+   <li><span>V detaile dielu nastavte <b>externý dodávateľ</b> a vyberte jeho ponuku.</span></li></ol></div>
+ </div>
+ <p>Tabuľka <b>Porovnanie</b> zoradí ponuky za celé množstvo od najnižšej. <b>Laser → Ceny dodávateľov</b> ukazuje históriu cien naprieč zákazkami.</p>
+</section>
+
+<section id="pdf">
+ <h2><span class="n">9</span> Údaje z PDF výkresu</h2>
+ <p>PDF výkresy zákazky číta spoločné <b>vyťaženie výkresu</b> (ADR-0034), rovnaké ako pre kalkuláciu. Spustí sa <b>samo</b>, keď do zákazky pribudne PDF výkres – aj keď ho nahráte cez <b>Laser – diely</b> s rovnakým číslom dielu ako jeho DXF. Stav vidíte v detaile zákazky v paneli <b>Návrh z výkresu</b>. Funguje iba pri zákazke, ktorá má povolené spracovanie AI.</p>
+ <ol class="steps">
+  <li><span>Nahrajte PDF výkres dielu (číslo dielu rovnaké ako pri DXF) a počkajte, kým vyťaženie dobehne.</span></li>
+  <li><span>V detaile dielu kliknite <b>Načítať návrh z vyťaženia</b>. EOS nájde výkres s číslom dielu.</span></li>
+  <li><span>Pri každom návrhu (hrúbka, rozmery, kusy, názov) vidíte istotu a miesto na výkrese. <b>Prevziať</b> iba správne údaje. Akosť z výkresu je iba na kontrolu – materiál vyberte zo svojho profilu.</span></li>
+ </ol>
+ <p>Z PDF sa nikdy nevytvorí rezná geometria. Diel iba s PDF má stav <span class="chip c-warn">Treba pripraviť v CAD</span>.</p>
+</section>
+
+<section id="casy">
+ <h2><span class="n">10</span> Skutočné časy a CAM</h2>
+ <p>Po výrobe nahrajte na stránke dielov CSV so skutočnými časmi rezu z CAM alebo zo stroja (oddeľovač bodkočiarka):</p>
+ <div class="formula">partNumber;revision;cutTimeMinPerPiece<br>D-100;A;0,42</div>
+ <p>Detail dielu ukáže <b>Skutočnosť vs. odhad</b> s odchýlkou v %. Sadzby sa samy nemenia – pri opakovanej odchýlke upravte rýchlosť rezu v profile so zdrojom V. Ak správca nastaví priečinok pre CAM, interný výrobný balík sa doň rozbalí.</p>
+</section>
+
+<section id="problemy">
+ <h2><span class="n">11</span> Časté problémy</h2>
+ <table class="stack"><thead><tr><th>Problém</th><th>Príčina a riešenie</th></tr></thead><tbody>
+  <tr><td>Cena sa nedá spočítať</td><td>v profile chýba číslo alebo zdroj; zoznam je pri výsledku, doplňte v Sadzbách a zdrojoch</td></tr>
+  <tr><td>Hrúbka sa nedá vybrať</td><td>pre materiál chýba rýchlosť rezu pri tejto hrúbke; pridajte ju v profile</td></tr>
+  <tr><td>„Kontrola zlyhala“</td><td>otvorená kontúra, dvojité čiary, prekrytie alebo nerozložený blok; opravte v CAD, nová revízia</td></tr>
+  <tr><td>„Súbor nevyzerá ako DXF“</td><td>uložte výkres ako ASCII DXF</td></tr>
+  <tr><td>Revízia sa odmietla</td><td>rovnaké číslo a revízia s iným súborom; zadajte novú revíziu</td></tr>
+  <tr><td>Diel sa nedá schváliť</td><td>nie je v stave Čaká na schválenie, nie je plochý alebo nemá úplnú cenu</td></tr>
+  <tr><td>Zmena sa neuloží</td><td>pri zmene vyplneného údaja chýba dôvod</td></tr>
+  <tr><td>Ohybové čiary sú v reze</td><td>vrstvy sa zatiaľ nerozlišujú; odstráňte ich z DXF</td></tr>
+  <tr><td>„Výkres sa zmenil“ pri balíku</td><td>súbor sa po schválení zmenil; nahrajte novú revíziu a schváľte znova</td></tr>
+ </tbody></table>
+</section>
+
+<section id="spravca">
+ <h2><span class="n">12</span> Pre správcu</h2>
+ <table class="stack"><thead><tr><th>Čo</th><th>Kde</th></tr></thead><tbody>
+  <tr><td>Profily sadzieb</td><td><code>intake/_eos/laser/profily/&lt;id&gt;/v0001.json</code> – každá verzia samostatný súbor, mimo gitu</td></tr>
+  <tr><td>Diely zákazky</td><td><code>intake/_eos/laser/zakazky/JOB-….json</code>, mimo gitu</td></tr>
+  <tr><td>Výkresy a balíky</td><td>priečinok zákazky <code>vykresy/</code> a <code>vyroba/</code>, v manifeste</td></tr>
+  <tr><td>Kto schvaľuje</td><td><code>EOS_LASER_APPROVERS</code> – e-maily oddelené čiarkou; bez nastavenia každý s prístupom</td></tr>
+  <tr><td>Kto mení sadzby</td><td><code>EOS_LASER_RATES</code></td></tr>
+  <tr><td>Priečinok pre CAM</td><td><code>EOS_LASER_CAM_DIR</code></td></tr>
+  <tr><td>Rozhodnutia</td><td>ADR-0036, ADR-0037, RFC-0004; dotazník pre Marca v <code>docs/handoff/</code></td></tr>
+ </tbody></table>
+</section>
+
+<p class="small muted">Návod k návrhu EOS Laser. Snímky obrazovky s fiktívnymi údajmi. Zdroj: <code>scripts/web/templates/laser_navod.html</code>.</p>
+</div>
+<script>{
+for (const c of document.querySelectorAll('.navod .stack td:not([data-l])')) {
+  let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan;
+  c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '';
+}
+}</script>
+{% endblock %}

@@ -9,7 +9,7 @@
     <h1>Laser – diely zákazky</h1>
     <p class="muted">{{ z.nazov or z.jobRef }}. Výkresy, kontrola geometrie, cena, schválenie technológom, ponuka a balík pre výrobu.</p>
   </div>
-  <span class="chips"><a class="btn" href="/laser/sadzby">Sadzby a zdroje</a><a class="btn" href="/laser/dodavatelia">Ceny dodávateľov</a></span>
+  <span class="chips"><a class="btn" href="/laser/sadzby">Sadzby a zdroje</a><a class="btn" href="/laser/dodavatelia">Ceny dodávateľov</a><a class="btn" href="/laser/navod">Návod</a></span>
 </div>
 
 {% if msg or err %}<ul class="alerts">{% for m in err %}<li class="bad">{{ m }}</li>{% endfor %}{% for m in msg %}<li class="info">{{ m }}</li>{% endfor %}</ul>{% endif %}

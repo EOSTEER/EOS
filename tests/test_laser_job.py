@@ -234,6 +234,19 @@ class LaserJobPageTests(unittest.TestCase):
         q = self.stored()["parts"][0]["values"]["quantity"]
         self.assertEqual((q["value"], q["origin"], q["validation"]), (12, "ai", "confirmed"))
 
+    def test_manual_page_and_pdf_upload_starts_extraction(self):
+        r = self.client.get("/laser/navod")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("Na čo EOS Laser slúži", r.text)
+        self.assertIn("/static/laser-navod-detail.webp", r.text)
+        self.assertEqual(self.client.get("/static/laser-navod-detail.webp").status_code, 200)
+        started = []
+        self.app.state.laser_on_pdf = started.append
+        self.upload()
+        self.assertEqual(started, [])  # DXF vyťaženie nespúšťa
+        self.client.post(f"{self.url}/subory", files={"subory": ("D-100.pdf", b"%PDF fiktivny")}, data={"revizia": "A"})
+        self.assertEqual(started, [JOB])
+
     def test_supplier_offer_rfq_and_actuals(self):
         self.upload()
         self.fill()
