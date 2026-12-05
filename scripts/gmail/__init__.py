@@ -273,7 +273,10 @@ class Gmail:
         return msg
 
     def create_draft(self, to: str, subject: str, body: str, in_reply_to: str = "", references: str = "") -> None:
-        msg = self.build_draft(to, subject, body, in_reply_to, references)
+        self.save_draft(self.build_draft(to, subject, body, in_reply_to, references))
+
+    def save_draft(self, msg: EmailMessage) -> None:
+        """Uloží hotovú správu (napr. s prílohou) do konceptov Gmailu. Nič neodošle."""
         def run(m):
             typ, data = m.append(self._folder(m, "\\Drafts"), "\\Draft", imaplib.Time2Internaldate(time.time()), msg.as_bytes())
             if typ != "OK":

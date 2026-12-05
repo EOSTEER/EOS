@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## Návrh ADR-0037: modul EOS Laser, fázy 1b–4 (Draft) - 2026-12-05
+
+[ADR-0037](adr/ADR-0037_Laser_module_parts_approval_packages.md) a jeho implementácia na schválenie, s dočasnými predvoľbami a otázkami 9–21 v dotazníku pre Marca:
+- **Diely zákazky** (`/zakazka/{job}/laser`, tlačidlo Laser – diely v detaile zákazky): nahratie DXF a PDF do `vykresy/`, revízie, stavy zo zadania, údaje s pôvodom, istotou a overením, ručné zmeny s dôvodom, história. Nástrojový formát `scripts/calc/laser_job.schema.json` v `intake/_eos/laser/zakazky/`.
+- **Kontroly geometrie** v `scripts/calc/dxf.py` štandardnou knižnicou: duplicity (vylúčené z dĺžky rezu), samoprienik, prienik kontúr, nulové kontúry, bloky, jednotky, malé diery podľa profilu.
+- **Profily s verziami** (`scripts/calc/laser_profiles.py`, `intake/_eos/laser/profily/<id>/v<NNNN>.json`); starý `sadzby.json` sa prevezme ako verzia 1. **Prirážka vs. marža** a **cena dodávateľa** v `scripts/calc/laser.py`; rozpis ceny má prirážku ako samostatný riadok.
+- **Ponuka**: diely do konceptu ponuky zákazky, nové voliteľné pole `laserPart` v `prevadzka.schema.json`.
+- **Schválenie a výrobný balík ZIP** (`scripts/calc/laser_package.py`): interný a pre dodávateľa, na výrobu a na nacenenie; DXF bez úprav, manifest CSV a JSON; balík pre dodávateľa bez interných údajov. **Dopyt dodávateľom** ako koncept v Gmaile s prílohou (nová `Gmail.save_draft`), ponuky dodávateľov, porovnanie, história cien `/laser/dodavatelia`.
+- **Údaje z PDF výkresov** sa preberajú zo spoločného vyťaženia výkresu (ADR-0034, `intake/_eos/vytazenia/`), iba pri `aiProcessingAllowed: true`; laser sám Claude nevolá. Prevezme sa iba potvrdený údaj.
+- **CAM cez súbory**: `EOS_LASER_CAM_DIR`, skutočné časy z CSV a odchýlka od odhadu. Oprávnenia `EOS_LASER_APPROVERS`, `EOS_LASER_RATES`.
+- Testy: `tests/test_laser.py` (16 metód), `tests/test_laser_job.py` (12 metód), 0 failures/errors/skipped. Bez novej závislosti.
+
+## Návrh RFC-0004: modul EOS Laser (Draft) - 2026-12-05
+
+[RFC-0004](docs/rfc/RFC-0004_EOS_Laser_Module.md) odpovedá na zadanie „EOS Laser“: posúdenie dnešného EOS (čo sa dá použiť a v čom sa zadanie nezhoduje s architektúrou, napr. databáza, REST API, roly), architektúra modulu `scripts/laser/` v existujúcej aplikácii, nástrojový formát dielov zákazky so zdrojom a istotou každého údaja, stavy dielu, cesty v UI, postup v UI, výber knižníc (Shapely a ezdxf cez ADR, PyMuPDF iba po rozhodnutí o licencii AGPL), plán vo fázach 1a–4, testy, riziká, kritériá prijatia MVP a otvorené rozhodnutia R1–R8. Kód bez zmien.
+
+## Návrh ADR-0036: kalkulačka laserového rezania z DXF (Draft) - 2026-12-05
+
+[ADR-0036](adr/ADR-0036_Laser_cutting_quote_calculator_from_DXF.md) a jeho implementácia na schválenie:
+- **Stránka Laser** (`/laser`, nová položka v hornom menu): nahratie DXF, náhľad dielu s reznou dráhou, geometria jedného kusu (dá sa opraviť ručne alebo zadať bez výkresu), materiál, hrúbka, kusy, ohyby, spotreba plechu. Cena sa prepočíta cez HTMX, s rozpisom, časom na stroji a zoznamom použitých sadzieb so zdrojom. Nápovedy pri každom poli a vysvetlenie vzorca. Výsledok je označený ako návrh. Výkres sa neukladá.
+- **Sadzby a zdroje** (`/laser/sadzby`): všeobecné sadzby, materiály a hrúbky, každá hodnota so zdrojom N/L/P/V a odkazom. Ukladá sa do `intake/_eos/laser/sadzby.json` mimo gitu vo formáte `scripts/calc/laser_sadzby.schema.json` (nástrojový formát, nie kontrakt EOS). Hodnota bez zdroja sa do výpočtu nepoužije. Zmena sa zapíše do auditného logu.
+- Nové moduly `scripts/calc/dxf.py` (ASCII DXF iba štandardnou knižnicou) a `scripts/calc/laser.py` (čistý výpočet bez hodnôt v kóde), `scripts/web/laser_ui.py`, šablóny `laser.html` a `laser_sadzby.html`, štýly v `eos.css`.
+- Nové `tests/test_laser.py` (fiktívna geometria a sadzby).
+- Dotazník pre Marca: `docs/handoff/2026-12-05_laser-kalkulacka_otazky.md` (model ceny, spotreba plechu, zľavy, ohyby, zdroje sadzieb). Návod v `docs/manual/UI.md`.
+
+Bez novej závislosti.
 ## Vyťaženie výkresu a kontroly v kóde (ADR-0034 krok 1 a 2, ADR-0035 Draft) - 2026-12-05
 
 - **Nástroj `scripts/ai/vytazenie_vykresu.py`** (`python -m scripts.ai.vytazenie_vykresu JOB-…`): pošle každý PDF výkres zákazky do Claude API ako dokument, Claude vyplní formulár cez nástroj `zapis_vytazenie` (pozícia, počet, polotovar, akosť, kóty, miesto na výkrese s obdĺžnikom, istota, odkazy na CAD a listy, otázky). Kód výsledok upraví, vynechá neplatné údaje a uloží návrh do `intake/_eos/vytazenia/<zákazka>.json` mimo gitu. Bez `aiProcessingAllowed: true` nič neodošle. Do AI ide iba PDF, nie názov zákazky ani e-mail. Udalosť `drawing.extract` v audite.

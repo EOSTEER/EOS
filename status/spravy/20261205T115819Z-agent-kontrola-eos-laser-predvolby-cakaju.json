@@ -1,0 +1,21 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T115819Z-agent-kontrola-eos-laser-predvolby-cakaju",
+  "cas": "2026-12-05T11:58:19Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: EOS Laser – predvoľby čakajú na tvoje rozhodnutie",
+  "text": "Čo sa mení: menu Laser (rýchla cena z DXF, sadzby so zdrojom v profiloch s verziami) a v zákazke Laser – diely (revízie, stavy, kontrola geometrie, údaje s pôvodom a dôvodom zmeny, cena z vlastného stroja alebo od dodávateľa, ponuka, schválenie, výrobný balík, dopyt dodávateľom, údaje z vyťaženia výkresu, skutočné časy).\nPredvoľby urobil agent a čakajú na teba (dotazník): vzorec ceny podľa verejného popisu itkap.sk (otázky 1–5), prirážka namiesto marže (9), každá kontúra = jeden prepich, iba ploché diely na schválenie (12), príprava a minimum pri každom diele (15), vrstvy DXF sa nerozlišujú (11), schvaľovať môže každý s prístupom (13).\nV EOS nie sú žiadne sadzby: kým ich nezadáš so zdrojom, laser ukáže iba geometriu.\nTesty: 442 passed, 0 failed, 0 skipped.",
+  "zavaznost": "dolezite",
+  "vetva": null,
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-12-05_laser-kalkulacka_otazky.md",
+    "scripts/calc/laser.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

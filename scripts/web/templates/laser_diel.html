@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% set active = "zakazky" %}
+{% block title %}{{ p.partNumber }} · Laser {{ z.jobRef }}{% endblock %}
+{% block content %}
+{% macro num(v, d=2) %}{{ ("{:,.%df}" % d).format(v).replace(",", " ").replace(".", ",") }}{% endmacro %}
+{% set st = laser_status(p) %}
+{% set ORIGIN = {"dxf": "z DXF", "pdf-text": "z PDF", "ai": "návrh AI", "customer-list": "zoznam zákazníka", "manual": "ručne"} %}
+{% set CONF = {"high": "vysoká", "medium": "stredná", "low": "nízka"} %}
+{% set mats = rates.materials if rates else [] %}
+<div class="head">
+  <div>
+    <span class="eyebrow"><a href="/">Zákazky</a> / <a href="/zakazka/{{ z.jobRef }}">{{ z.jobRef }}</a> / <a href="/zakazka/{{ z.jobRef }}/laser">Laser</a> / {{ p.id }}</span>
+    <h1>{{ p.partNumber }} <span class="muted">rev. {{ p.revision or "–" }}</span></h1>
+    <p class="muted">{{ p["values"].name.value or "" }}{% if p.file %} · <a href="/zakazka/{{ z.jobRef }}/subor/{{ p.file.path|urlencode }}">{{ p.file.name }}</a>{% endif %}{% if p.pdf %} · <a href="/zakazka/{{ z.jobRef }}/subor/{{ p.pdf.path|urlencode }}">{{ p.pdf.name }}</a>{% endif %}</p>
+  </div>
+  <span class="chip {{ LASER_STATUS[st][2] }}" title="{{ LASER_STATUS[st][1] }}">{{ LASER_STATUS[st][0] }}</span>
+</div>
+<p class="hint">{{ LASER_STATUS[st][1] }}</p>
+{% if msg or err %}<ul class="alerts">{% for m in err %}<li class="bad">{{ m }}</li>{% endfor %}{% for m in msg %}<li class="info">{{ m }}</li>{% endfor %}</ul>{% endif %}
+
+<div class="grid2">
+<div class="laser-col">
+  <section class="panel" aria-labelledby="h-nahlad">
+    <h2 id="h-nahlad">Geometria</h2>
+    {% if preview %}
+    <div class="laser-bed"><svg viewBox="{{ preview.viewBox }}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Náhľad dielu {{ p.partNumber }}">
+      {% for x in preview.paths if x.closed %}<path class="plate" d="{{ x.d }}"/>{% endfor %}
+      {% for x in preview.paths %}<path class="cut{% if not x.closed %} open{% endif %}" d="{{ x.d }}"/>{% endfor %}
+    </svg></div>
+    <p class="small muted">{{ num(preview.w, 1) }} × {{ num(preview.h, 1) }} mm · {{ p.geometry.holes }} dier · parser {{ p.geometry.parserVersion }} · SHA-256 {{ p.file.sha256[:12] }}…</p>
+    {% else %}<div class="empty">{{ "Diel nemá DXF. Geometriu treba pripraviť v CAD a nahrať ako DXF s rovnakým číslom dielu." if not p.file else "Výkres sa nedá zobraziť." }}</div>{% endif %}
+    {% set issues = p.issues + extra_issues %}
+    {% if issues %}<ul class="alerts" style="margin-top:10px">{% for i in issues %}<li class="{{ 'bad' if i.severity == 'error' else '' }}"><b>{{ "Chyba" if i.severity == "error" else "Upozornenie" }}:</b> {{ i.message }}</li>{% endfor %}</ul>
+    {% elif p.geometry %}<p class="small" style="color:var(--ok)">Kontrola geometrie bez nálezov (otvorené kontúry, duplicity, prieniky, nulové kontúry, jednotky).</p>{% endif %}
+    {% if not p.cadRequired %}
+    <details style="margin-top:10px"><summary class="small">Označiť na prípravu v CAD</summary>
+      <form method="post" action="/zakazka/{{ z.jobRef }}/laser/{{ p.id }}/cad" class="laser-save">
+        <label class="field"><span class="lbl">Čo treba pripraviť</span><input type="text" name="dovod" required placeholder="napr. rozvin z 3D, oddeliť ohybové čiary"></label>
+        <label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
+        <button type="submit">Označiť</button>
+      </form></details>
+    {% endif %}
+  </section>
+
+</div>
+
+<div class="laser-col">
+  <section class="panel" aria-labelledby="h-cena">
+    <h2 id="h-cena">Cena <span class="chip warn">návrh</span></h2>
+    <form method="post" action="/zakazka/{{ z.jobRef }}/laser/{{ p.id }}/cena" class="laser-fields">
+      <label class="field"><span class="lbl">Výroba</span><select name="mode">{% for k, l in LASER_MODES.items() %}<option value="{{ k }}" {% if p.pricing.mode == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <span class="hint">Vlastná výroba počíta zo sadzieb stroja. Externý dodávateľ berie cenu z jeho ponuky.</span></label>
+      <label class="field"><span class="lbl">Profil sadzieb</span><select name="profil"><option value="">predvolený</option>
+        {% for pr in internal + supplier_profiles %}<option value="{{ pr.id }}" {% if p.pricing.profileId == pr.id %}selected{% endif %}>{{ pr.name }} (v{{ pr.version }})</option>{% endfor %}</select>
+        <span class="hint">Z profilu sa berie aj prirážka, príprava, minimum a ohyby (aj pri dodávateľovi).</span></label>
+      <label class="field"><span class="lbl">Ponuka dodávateľa</span><select name="offer"><option value="">–</option>
+        {% for o in offers %}{% set it = o["items"]|selectattr("partId", "equalto", p.id)|first %}<option value="{{ o.id }}" {% if p.pricing.offer and p.pricing.offer.offerId == o.id %}selected{% endif %}>{{ o.supplier }} – {{ num(it.unitPriceEur) }} €/ks ({{ o.id }})</option>{% endfor %}</select>
+        <span class="hint">{{ "Zapíšte ponuku dodávateľa na stránke zákazky." if not offers else "Iba pri výrobe u dodávateľa." }}</span></label>
+      <label class="field"><span class="lbl">Predajná cena</span><select name="commercial">{% for k, l in LASER_COMMERCIAL.items() %}<option value="{{ k }}" {% if p.pricing.commercial == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <span class="hint">Prirážka 25 % = marža 20 %. Marža 25 % = prirážka 33,3 %.</span></label>
+      <label class="field"><span class="lbl">Spotreba plechu</span><select name="usage">{% for k, l in LASER_USAGE.items() %}<option value="{{ k }}" {% if p.pricing.usage == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <input type="hidden" name="kto" value="{{ kto or '' }}">
+      <div class="field"><span class="lbl">&nbsp;</span><button type="submit">Uložiť spôsob ceny</button></div>
+    </form>
+    <div style="margin-top:12px">
+    {% if result %}{% set sadzby_url = "/laser/sadzby" ~ ("?profil=" ~ rates.profile.id if rates and rates.profile else "") %}{% include "_laser_vysledok.html" %}
+    {% elif not rates %}<p class="muted">Nie je žiadny profil sadzieb. Založte ho na stránke <a href="/laser/sadzby">Sadzby a zdroje</a>.</p>
+    {% else %}<p class="muted">Na cenu doplňte materiál, hrúbku a počet kusov{{ ", pri dodávateľovi aj jeho ponuku" if p.pricing.mode == "external" }}.</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-schvalenie">
+    <h2 id="h-schvalenie">Schválenie technológom</h2>
+    {% if p.approval and st in ("approved", "exported") %}
+    <p>Schválil <b>{{ p.approval.by }}</b> {{ p.approval.at[:16].replace("T", " ") }} UTC: revízia {{ p.revision or "–" }}, profil {{ p.approval.profileId }} v{{ p.approval.profileVersion }}, {{ num(p.approval.unitPriceEur) }} €/ks, spolu {{ num(p.approval.totalEur) }} €.</p>
+    <form method="post" action="/zakazka/{{ z.jobRef }}/laser/{{ p.id }}/zrusit-schvalenie" class="laser-save">
+      <label class="field"><span class="lbl">Dôvod zrušenia</span><input type="text" name="dovod" required></label>
+      <label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
+      <button type="submit">Zrušiť schválenie</button></form>
+    {% elif st == "awaiting-approval" %}
+    <p class="hint">Schválením potvrdzujete geometriu tejto revízie, údaje a cenu. Zmena súboru, údaja alebo ceny schválenie zruší. Na výrobu sa zatiaľ schvaľujú iba ploché diely.</p>
+    <form method="post" action="/zakazka/{{ z.jobRef }}/laser/{{ p.id }}/schvalit" class="laser-save">
+      <label class="field"><span class="lbl">Technológ</span><input type="text" name="kto" value="{{ kto or '' }}" required></label>
+      <button type="submit" class="primary">Schváliť pre výrobu</button></form>
+    {% else %}<p class="muted">Schváliť sa dá diel v stave „{{ LASER_STATUS["awaiting-approval"][0] }}“.</p>{% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="h-ai">
+    <h2 id="h-ai">Údaje z vyťaženia výkresu (AI)</h2>
+    {% if not ai_allowed %}<p class="muted">Zákazka nemá v manifeste povolené spracovanie AI (<code>aiProcessingAllowed</code>). Výkres sa do Claude neposiela.</p>
+    {% else %}
+    <form method="post" action="/zakazka/{{ z.jobRef }}/laser/{{ p.id }}/ai" class="laser-save">
+      <input type="hidden" name="kto" value="{{ kto or '' }}">
+      <button type="submit">{{ "Načítať návrh znova" if p.aiProposal else "Načítať návrh z vyťaženia" }}</button>
+      <span class="hint">PDF výkresy zákazky číta jedno spoločné vyťaženie (ADR-0034): <code>python -m scripts.ai.vytazenie_vykresu {{ z.jobRef }}</code>. Tu sa z neho vyberie výkres s číslom tohto dielu. Nič sa nezapíše bez vášho potvrdenia; geometria z PDF sa negeneruje.</span>
+    </form>
+    {% endif %}
+    {% if p.aiProposal %}
+    <div class="tbl" style="margin-top:10px"><table><thead><tr><th>Údaj</th><th>Návrh</th><th>Istota</th><th>Kde na výkrese</th><th></th></tr></thead><tbody>
+      {% for it in p.aiProposal["items"] %}<tr><td>{{ LASER_VALUES[it.key][0] if it.key in LASER_VALUES else it.key }}</td><td>{{ it.value if it.value is not none else "–" }}{% if it.note %}<br><span class="small muted">{{ it.note }}</span>{% endif %}</td>
+        <td><span class="chip {{ 'ok' if it.confidence == 'high' else 'warn' }}">{{ CONF[it.confidence] }}</span></td><td class="small">{{ it.originRef or "–" }}</td>
+        <td>{% if it.key in LASER_VALUES and it.key != "material" and it.value is not none %}<form method="post" action="/zakazka/{{ z.jobRef }}/laser/{{ p.id }}/ai/{{ it.key }}"><input type="hidden" name="kto" value="{{ kto or '' }}"><button type="submit">Prevziať</button></form>
+          {% elif it.key == "material" %}<span class="small muted">vyberte v údajoch</span>{% elif it.key not in LASER_VALUES %}<span class="small muted">iba na kontrolu</span>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if p.aiProposal.questions %}<h3 style="margin-top:10px">Otázky na zákazníka alebo technológa</h3><ul>{% for q in p.aiProposal.questions %}<li>{{ q }}</li>{% endfor %}</ul>{% endif %}
+    <p class="small muted">{{ p.aiProposal.model }} · {{ p.aiProposal.at[:16].replace("T", " ") }} · {{ p.aiProposal.by or "–" }}</p>
+    {% endif %}
+  </section>
+
+  {% if actual or p.actuals %}
+  <section class="panel" aria-labelledby="h-skut">
+    <h2 id="h-skut">Skutočnosť vs. odhad</h2>
+    {% if actual %}<p>Skutočný čas {{ num(actual.cutTimeMinPerPiece) }} min/ks, odhad {{ num(actual.estimate) }} min/ks{% if actual.deviation is not none %}, odchýlka <b class="{{ 'diff-pos' if actual.deviation > 0 else 'diff-neg' }}">{{ "+" if actual.deviation > 0 }}{{ num(actual.deviation, 1) }} %</b>{% endif %} ({{ actual.source }}).</p>
+    <p class="hint">Ak sa odchýlka opakuje, upravte rýchlosť rezu v profile a ako zdroj uveďte V (overené výrobou).</p>{% endif %}
+  </section>
+  {% endif %}
+</div>
+</div>
+
+<section class="panel" aria-labelledby="h-udaje">
+    <h2 id="h-udaje">Údaje dielu</h2>
+    <p class="hint">Pri každom údaji je jeho pôvod a istota. Zmena už vyplneného údaja potrebuje dôvod a zapíše sa do histórie. Prázdny údaj EOS nikdy nedoplní odhadom.</p>
+    <datalist id="laser-hrubky">{% for m in mats %}{% for t in m.thicknesses %}<option value="{{ t.thicknessMm }}">{% endfor %}{% endfor %}</datalist>
+    <div class="tbl"><table class="laser-values"><thead><tr><th>Údaj</th><th>Hodnota</th><th>Pôvod</th><th>Zmeniť</th></tr></thead><tbody>
+    {% for key, (label, unit, kind) in LASER_VALUES.items() %}{% set v = p["values"][key] %}
+      <tr><td><b>{{ label }}</b>{% if unit %} <span class="unit">({{ unit }})</span>{% endif %}</td>
+        <td class="num">{% if v.value is none and key in LASER_REQUIRED %}<span class="chip warn">chýba</span>{% elif v.value is none %}–{% elif key == "classification" %}{{ LASER_CLASS[v.value] }}{% elif key == "material" %}{{ (mats|selectattr("id", "equalto", v.value)|map(attribute="name")|first) or v.value }}{% elif kind == "number" %}{{ num(v.value, 2) }}{% else %}{{ v.value }}{% endif %}</td>
+        <td class="small">{% if v.origin %}{{ ORIGIN[v.origin] }}{% if v.confidence %} · {{ CONF[v.confidence] }}{% endif %}{% if v.validation == "confirmed" %} · <span style="color:var(--ok)">potvrdené</span>{% endif %}{% else %}–{% endif %}</td>
+        <td><form method="post" action="/zakazka/{{ z.jobRef }}/laser/{{ p.id }}/pole/{{ key }}" class="laser-inline">
+          {% if key == "classification" %}<select name="hodnota" aria-label="{{ label }}"><option value="">–</option>{% for k, l in LASER_CLASS.items() %}<option value="{{ k }}" {% if v.value == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+          {% elif key == "material" and mats %}<select name="hodnota" aria-label="{{ label }}"><option value="">–</option>{% for m in mats %}<option value="{{ m.id }}" {% if v.value == m.id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}</select>
+          {% else %}<input class="{{ '' if kind == 'text' else 'num' }}" type="text" name="hodnota" value="{{ v.value if v.value is not none else '' }}" aria-label="{{ label }}" {% if key == "thicknessMm" %}list="laser-hrubky"{% endif %}>{% endif %}
+          {% if v.value is not none %}<input type="text" name="dovod" placeholder="dôvod zmeny" aria-label="Dôvod zmeny – {{ label }}">{% endif %}
+          <input type="hidden" name="kto" value="{{ kto or '' }}">
+          <button type="submit" title="{{ 'Uložiť alebo potvrdiť hodnotu' }}">{{ "OK" }}</button></form></td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% if not kto %}<p class="hint">Tip: meno sa zapamätá po prvom formulári s poľom „Kto“ (napr. schválenie nižšie).</p>{% endif %}
+  </section>
+
+<details class="panel"><summary><b>Revízie, ručné zmeny a história</b></summary>
+  {% if p.revisions %}<h3>Predošlé revízie</h3><ul class="files">{% for r in p.revisions|reverse %}<li>rev. {{ r.revision or "–" }} · {{ r.file.name if r.file else "bez DXF" }} · stav {{ LASER_STATUS[r.status][0] if r.status in LASER_STATUS else r.status }} · odložené {{ r.archivedAt[:10] }}</li>{% endfor %}</ul>{% endif %}
+  {% if p.overrides %}<h3>Ručné zmeny</h3><div class="tbl"><table><thead><tr><th>Kedy</th><th>Kto</th><th>Údaj</th><th>Pôvodne</th><th>Nové</th><th>Dôvod</th></tr></thead><tbody>
+    {% for o in p.overrides|reverse %}<tr><td class="small">{{ o.at[:16].replace("T", " ") }}</td><td class="small">{{ o.by or "–" }}</td><td>{{ LASER_VALUES[o.field][0] if o.field in LASER_VALUES else o.field }}</td><td>{{ o.old if o.old is not none else "–" }}</td><td>{{ o.new if o.new is not none else "–" }}</td><td class="small">{{ o.reason or "–" }}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}
+  <h3>História</h3><div class="tbl"><table><tbody>{% for h in history|reverse %}<tr><td class="small">{{ h.at[:16].replace("T", " ") }}</td><td class="small">{{ h.by or "–" }}</td><td class="small">{{ h.action }}</td><td class="small">{{ h.detail }}</td></tr>{% endfor %}</tbody></table></div>
+</details>
+{% endblock %}

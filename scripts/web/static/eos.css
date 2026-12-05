@@ -381,3 +381,38 @@ details.rozpis > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap:
 .dokaz figcaption { padding: 6px 10px; background: var(--sheet); border-top: 1px solid var(--line-2); }
 .scen-akt { border-color: var(--ink) !important; }
 @media (max-width: 800px) { .rozpis-telo { grid-template-columns: 1fr; } }
+/* Laser (ADR-0036): náhľad dielu na rošte stroja, polia s nápovedou */
+.laser { display: grid; gap: 20px; }
+.laser-col { display: grid; gap: 20px; min-width: 0; align-content: start; }
+.laser-upload { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.laser-upload .hint { flex: 1 1 280px; }
+.hint { display: block; color: var(--ink-2); font-size: .8rem; line-height: 1.35; }
+.unit { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.laser-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px 16px; }
+.field { display: grid; gap: 3px; align-content: start; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+.field input, .field select { width: 100%; }
+.field input[readonly] { background: var(--paper); color: var(--ink-2); }
+.check { display: flex; gap: 6px; align-items: center; margin: 2px 0; }
+.laser-usage { border: 0; padding: 0; margin: 14px 0 0; display: grid; gap: 4px; }
+.laser-bed { background: #1f252b; background-image: linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size: 22px 22px; border-radius: 8px; padding: 14px; }
+.laser-bed svg { display: block; width: 100%; height: clamp(220px, 38vh, 420px); }
+.laser-bed .plate { fill: #9aa8b4; fill-opacity: .22; fill-rule: evenodd; }
+.laser-bed .cut { fill: none; stroke: #ff5a1f; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.laser-bed .cut.open { stroke: #ffd23f; stroke-dasharray: 5 4; }
+.laser-result .kpis { margin-bottom: 12px; }
+.laser-help summary { cursor: pointer; }
+.laser-help-body { margin-top: 8px; max-width: 80ch; }
+.laser-help-body ol, .laser-help-body ul { padding-left: 1.2em; }
+.laser-rates { display: grid; gap: 20px; }
+.laser-rates td input[type="text"]:not(.num) { width: 100%; min-width: 12em; }
+.laser-mat-head { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: end; margin-bottom: 10px; }
+.laser-mat-head .field { flex: 1 1 260px; }
+.laser-save { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; }
+tr.new td { background: var(--paper); }
+.laser-inline { display: flex; flex-wrap: nowrap; gap: 4px; align-items: center; }
+.laser-inline input.num { width: 7.5em; }
+.laser-inline input[name="dovod"] { width: 11em; }
+.laser-inline select { max-width: 14em; }
+.laser-values td { vertical-align: top; }
+.laser-profiles tr.group td a { font-weight: 700; }
