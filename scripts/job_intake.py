@@ -93,7 +93,7 @@ def schema_errors(manifest: object) -> list[str]:
     ]
 
 
-def cmd_new(job_ref: str, title: str, by: str, intake: Path = INTAKE) -> Path:
+def cmd_new(job_ref: str, title: str, by: str, intake: Path = INTAKE, ai_allowed: bool = False) -> Path:
     job_dir = intake / job_ref
     if job_dir.exists():
         raise SystemExit(f"{job_dir} už existuje")
@@ -102,7 +102,7 @@ def cmd_new(job_ref: str, title: str, by: str, intake: Path = INTAKE) -> Path:
         "jobRef": job_ref,
         "title": title,
         "confidentiality": "confidential",
-        "aiProcessingAllowed": False,
+        "aiProcessingAllowed": bool(ai_allowed),
         "createdAt": now(),
         "createdBy": by,
         "updatedAt": now(),

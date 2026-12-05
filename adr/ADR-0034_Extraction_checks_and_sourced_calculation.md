@@ -45,6 +45,13 @@ Návrh ponuky z výkresu sa delí na štyri kroky. Každý má jedného vlastní
 7. **Formát vyťaženia** je nástrojový JSON `scripts/ai/vytazenie_vykresu.schema.json` (rovnako ako ADR-0029 a ADR-0033, nie kontrakt EOS). Pre ADR-0029 aj ADR-0033 je spoločný, výkres sa číta raz.
 8. Pravidlá ADR-0019 a ADR-0033 o `aiProcessingAllowed` a mene odosielateľa platia bez zmeny.
 
+### Rozhodnutia Software Architecta (2026-12-05)
+
+9. **Vyťaženie sa spúšťa automaticky.** Po nahratí nového PDF do Výkresov (ručne, presunutím, z prílohy v Gmaile) sa pri zákazke s povoleným AI na pozadí spustí vyťaženie, kontroly a návrh kalkulácie. Vyhodnotenie na 10 až 20 starých zákazkách sa nečaká, lebo každý riadok ostáva návrhom („návrh AI“), kým ho človek nepotvrdí, a nič sa neposiela.
+10. **Nová zákazka z UI má AI predvolene povolené** (`aiProcessingAllowed: true`) s vypínačom v detaile zákazky. Príkazový riadok `job_intake.py new` ostáva pri `false`. Celé predvolené povolenie sa vypne premennou `EOS_AI_PREDVOLENE=0`. Rozhodnuté podľa dočasného pravidla ADR-0033, kým Marco neodpovie na dotazník o údajoch.
+11. **Priradenie tvaru polotovaru k vzorcu** (plech, tyč, rúra, jakel → vzorec hmotnosti a jeho vstupy) je údaj v `parametre.json`, meniteľný na stránke Parametre. Tvar bez priradenia dostane riadok bez hmotnosti a otázku.
+12. **Návrh kalkulácie:** polotovar → riadok materiálu so vzorcom, výrezom a výsledkom kontroly; nakupovaný diel → riadok nákupu. Kusy = kusy na zostavu × kusy zostavy na jej liste × množstvo zákazky. Ceny ostávajú 0, doplní ich človek. Pri ďalšom vyťažení sa nahradia iba nepotvrdené riadky.
+
 ### Poradie práce
 
 1. Marco odpovie na dotazník `docs/handoff/2026-12-05_vzorce-a-zdroje_otazky.md` (platné zdroje, hustota, prídavky, pôvod vzorcov v šablóne).

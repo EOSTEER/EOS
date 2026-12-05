@@ -46,7 +46,8 @@ def _kto(kto: str) -> str:
 def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu) -> dict:
     """Pridá trasy. Vráti funkcie, ktoré app.py použije pri kalkulácii."""
     cesta = sklad.intake / "_eos" / "parametre.json"
-    sablony.env.globals.update(TRIEDY=PR.TRIEDY, LUDIA_ZMIEN=LUDIA_ZMIEN)
+    sablony.env.globals.update(TRIEDY=PR.TRIEDY, LUDIA_ZMIEN=LUDIA_ZMIEN, NAZVY_TVAROV=PR.NAZVY_TVAROV,
+                               ROZMERY_TVARU=PR.ROZMERY_TVARU)
     sablony.env.filters["percento"] = lambda v: ("+" if v > 0 else "−" if v < 0 else "±") + f"{abs(v) * 100:.0f} %"
 
     def parametre() -> dict:
@@ -167,6 +168,19 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu) -> dict:
         p = parametre()
         return zmen(request, p, lambda: PR.uprav_vzorec(p, vid, vyraz, kto=_kto(kto), dovod=dovod,
                                                         zdroj=_zdroj(trieda, citacia)), f"vzorec {vid}")
+
+    @app.post("/parametre/priradenie/{tvar}", response_class=HTMLResponse)
+    def prirad(request: Request, tvar: str, vzorec: str = Form(""), vstupy: str = Form(""), kto: str = Form("")):
+        """Ktorý vzorec počíta hmotnosť polotovaru daného tvaru z vyťaženého výkresu (ADR-0034)."""
+        p = parametre()
+
+        def nove():
+            vst = {}
+            for cast in filter(None, (x.strip() for x in vstupy.replace("\n", ";").split(";"))):
+                meno, _, rozmer = cast.partition("=")
+                vst[meno.strip()] = rozmer.strip()
+            return PR.prirad(p, tvar, vzorec, vst, kto=_kto(kto))
+        return zmen(request, p, nove, f"priradenie tvaru {PR.NAZVY_TVAROV.get(tvar, tvar)}")
 
     # --- v kalkulácii ---------------------------------------------------------------
     def nacitaj_kalk(job_ref: str) -> dict:

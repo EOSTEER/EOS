@@ -10,6 +10,20 @@
     "formatVersion": { "const": "0.1.0" },
     "parametre": { "type": "array", "items": { "$ref": "#/$defs/parameter" } },
     "vzorce": { "type": "array", "items": { "$ref": "#/$defs/vzorec" } },
+    "priradenia": {
+      "type": "object",
+      "description": "Ktorý vzorec počíta hmotnosť polotovaru daného tvaru z vyťaženého výkresu (ADR-0034). Kľúč = tvar z vytazenie_vykresu.schema.json, vstupy = premenná vzorca → rozmer z výkresu (t, w, l, d, a, b).",
+      "propertyNames": { "enum": ["plate", "round_bar", "round_tube", "rect_tube"] },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["vzorec", "vstupy"],
+        "properties": {
+          "vzorec": { "$ref": "#/$defs/id" },
+          "vstupy": { "type": "object", "additionalProperties": { "enum": ["t", "w", "l", "d", "a", "b"] } }
+        }
+      }
+    },
     "nastavenia": {
       "type": "object",
       "additionalProperties": false,

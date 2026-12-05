@@ -32,7 +32,7 @@ from scripts.ai.nastroje import Nastroje
 from scripts.status import spravy as S
 from scripts.export_viewer import AREAS, TRANSLATIONS, load_schemas, load_translations
 
-from . import claude_chat, laser_ui, parametre_ui, prevadzka_ui
+from . import claude_chat, laser_ui, parametre_ui, prevadzka_ui, vytazenie_ui
 from .sklad import JOB_RE as JOB_REF_RE, KATEGORIE, Sklad
 from .tailnet_identity import authorized_user
 
@@ -105,8 +105,10 @@ MAX_IMPORT_FILES = 300  # najviac súborov naraz pri presune zákaziek na strán
 
 
 def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | None = None,
-               allowed_hosts: set[str] | None = None, gmail_config: Path | None = None, imap_factory=None) -> FastAPI:
-    sklad = Sklad(intake or root / "intake")
+               allowed_hosts: set[str] | None = None, gmail_config: Path | None = None, imap_factory=None,
+               vytazenie_klient=None, vytazenie_synchronne: bool = False) -> FastAPI:
+    # EOS_AI_PREDVOLENE=0 vypne predvolené povolenie AI pre nové zákazky (ADR-0034, rozhodnutie 2026-12-05).
+    sklad = Sklad(intake or root / "intake", ai_predvolene=os.getenv("EOS_AI_PREDVOLENE", "1") != "0")
     povolene = LOCAL_HOSTS | {h.strip().lower() for h in (allowed_hosts or set()) if h.strip()}
     povolene |= {h.strip().lower() for h in os.environ.get("EOS_ALLOWED_HOSTS", "").split(",") if h.strip()}
     for setting in ("EOS_SERVE_ORIGIN", "EOS_CF_ORIGIN"):  # ADR-0026, ADR-0030
@@ -204,6 +206,20 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
         return sablony.TemplateResponse(request, "_kalkulacia.html", kontext_kalkulacie(job_ref, k, chyba))
 
     pui = parametre_ui.register(app, sablony, sklad, vykresli_kalkulaciu)  # ADR-0034
+    vyt = vytazenie_ui.register(app, sablony, sklad, vykresli_kalkulaciu, synchronne=vytazenie_synchronne,
+                                **({"klient": vytazenie_klient} if vytazenie_klient else {}))
+
+    def podpis_vykresov(job_ref: str) -> frozenset:
+        try:
+            return frozenset(f["sha256"] for f in sklad.zakazka(job_ref)["subory"]
+                             if f.get("category") == "drawing" and f["path"].lower().endswith(".pdf"))
+        except KeyError:
+            return frozenset()
+
+    def po_nahrati(job_ref: str, pred: frozenset) -> None:
+        """Nový PDF výkres → automatické vyťaženie (ADR-0034), ak má zákazka povolené AI."""
+        if podpis_vykresov(job_ref) - pred:
+            vyt["spusti"](job_ref)
 
     @app.get("/", response_class=HTMLResponse)
     def zakazky(request: Request, importovane: str = "", preskocene: str = ""):
@@ -255,6 +271,7 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
             except ValueError as error:
                 raise HTTPException(422, str(error)) from None
             vytvorene.append(job_ref)
+            pred = podpis_vykresov(job_ref)
             for priecinok, subor in polozky:
                 meno = Path((subor.filename or "").replace("\\", "/")).name
                 if not meno or meno.startswith("."):
@@ -263,6 +280,7 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
                     sklad.uloz_podklad(job_ref, priecinok, meno, await subor.read())
                 except ValueError:
                     preskocene.append(f"{job_ref}/{meno}")
+            po_nahrati(job_ref, pred)
         ciel = {"importovane": ",".join(vytvorene)}
         if preskocene:
             ciel["preskocene"] = ", ".join(preskocene)
@@ -288,7 +306,7 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
                         key=lambda q: q.get("updatedAt", ""), reverse=True)
         return sablony.TemplateResponse(request, "zakazka.html", {
             "z": z, "preskocene": preskocene, "order_summary": order_summary_of(job_ref, z), "ponuky": ponuky,
-            **kontext_kalkulacie(job_ref, k),
+            **kontext_kalkulacie(job_ref, k), **vyt["kontext"](job_ref),
         })
 
     @app.post("/zakazka/{job_ref}/ponuka")
@@ -468,7 +486,7 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
                 chyba=str(error), nazov=nazov, kto=kto, gmail=gmail, source=message,
                 order=order, thread=vlakno), status_code=422)
         return await uloz_podklady(job_ref, priecinok, subory,
-                                   uloz_prilohy_z_gmailu(gmail, vlakno, message, job_ref, form))
+                                   uloz_prilohy_z_gmailu(gmail, vlakno, message, job_ref, form), pred=frozenset())
 
     def uloz_prilohy_z_gmailu(gmail, vlakno: str, message: dict, job_ref: str, form) -> list[str]:
         """Prílohy objednávky, ktoré používateľ zaškrtol (`prilohy` = poradie), do zvoleného druhu podkladu.
@@ -496,8 +514,10 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
                 preskocene.append(meno)
         return preskocene
 
-    async def uloz_podklady(job_ref: str, priecinok: str, subory: list[UploadFile], preskocene: list[str] | None = None):
+    async def uloz_podklady(job_ref: str, priecinok: str, subory: list[UploadFile], preskocene: list[str] | None = None,
+                            pred: frozenset | None = None):
         preskocene = list(preskocene or [])
+        pred = podpis_vykresov(job_ref) if pred is None else pred
         for f in subory:
             if not f.filename:
                 continue
@@ -505,6 +525,7 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
                 sklad.uloz_podklad(job_ref, priecinok, f.filename, await f.read())
             except ValueError:
                 preskocene.append(f.filename)
+        po_nahrati(job_ref, pred)
         ciel = f"/zakazka/{job_ref}"
         if preskocene:
             ciel += "?" + urlencode({"preskocene": ", ".join(preskocene)})

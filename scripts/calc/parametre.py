@@ -20,6 +20,10 @@ from . import vzorce as V
 
 SCHEMA = json.loads(Path(__file__).with_name("parametre.schema.json").read_text(encoding="utf-8"))
 TRIEDY = {"N": "norma", "L": "literatúra", "P": "prax firmy", "V": "overené na výrobe"}
+# Rozmery, ktoré vyťaženie výkresu vracia pre každý tvar polotovaru (vytazenie_vykresu.schema.json).
+ROZMERY_TVARU = {"plate": ("t", "w", "l"), "round_bar": ("d", "l"), "round_tube": ("d", "t", "l"),
+                 "rect_tube": ("a", "b", "t", "l")}
+NAZVY_TVAROV = {"plate": "plech", "round_bar": "kruhová tyč", "round_tube": "kruhová rúra", "rect_tube": "jakel"}
 
 
 def _cas() -> str:
@@ -50,6 +54,16 @@ def chyby(p: Any) -> list[str]:
             continue
         if nezname:
             out.append(f"vzorec {v['id']}: neznáma premenná {', '.join(sorted(nezname))}")
+    vzorce = {v["id"]: v for v in p["vzorce"]}
+    for tvar, pr in (p.get("priradenia") or {}).items():
+        v = vzorce.get(pr["vzorec"])
+        if v is None:
+            out.append(f"priradenie {tvar}: neznámy vzorec {pr['vzorec']}")
+        elif set(pr["vstupy"]) != set(v["vstupy"]):
+            out.append(f"priradenie {tvar}: vstupy {', '.join(sorted(pr['vstupy']))} nesedia so vzorcom "
+                       f"{v['id']} ({', '.join(sorted(v['vstupy']))})")
+        elif set(pr["vstupy"].values()) - set(ROZMERY_TVARU[tvar]):
+            out.append(f"priradenie {tvar}: tvar {tvar} má iba rozmery {', '.join(ROZMERY_TVARU[tvar])}")
     return out
 
 
@@ -176,6 +190,20 @@ def pridaj_vzorec(p: dict, *, id_: str, nazov: str, vyraz: str, jednotka: str, v
                         "platnost": platnost, "zdroj": zdroj, "historia": [
                             {"cas": _cas(), "kto": kto, "pole": "vznik", "povodne": None,
                              "nove": {"vyraz": vyraz.strip()}, "dovod": "nový vzorec"}]})
+    c = chyby(n)
+    if c:
+        raise ValueError("; ".join(c[:3]))
+    return n
+
+
+def prirad(p: dict, tvar: str, vzorec_id: str, vstupy: dict[str, str], *, kto: str) -> dict:
+    """Priradí tvaru polotovaru vzorec hmotnosti. ``vstupy``: premenná vzorca → rozmer z výkresu."""
+    if tvar not in ROZMERY_TVARU:
+        raise ValueError(f"neznámy tvar {tvar}")
+    if not (kto or "").strip():
+        raise ValueError("Chýba, kto priradenie mení.")
+    n = deepcopy(p)
+    n.setdefault("priradenia", {})[tvar] = {"vzorec": vzorec_id, "vstupy": dict(vstupy)}
     c = chyby(n)
     if c:
         raise ValueError("; ".join(c[:3]))

@@ -73,6 +73,13 @@
 </td></tr>
 {% endif %}
 {%- endmacro %}
+{% macro navrh_chip(cast, r) -%}
+{% if r.navrh and not r.navrh.potvrdene %}
+<span class="chip {{ {'sedi': 'blue', 'otazka': 'warn', 'chyba': 'bad'}[r.navrh.kontrola] }}" title="{{ r.navrh.nalezy|join(' · ') or 'Kontrola sedí' }}">návrh AI{% if r.navrh.kontrola != 'sedi' %} · {{ {'otazka': 'otázka', 'chyba': 'chyba'}[r.navrh.kontrola] }}{% endif %}</span>
+<button class="link small" hx-post="/zakazka/{{ jobRef }}/navrh/{{ cast }}/{{ r.id }}/potvrdit" hx-target="#kalkulacia" hx-swap="innerHTML">potvrdiť</button>
+{% if r.navrh.nalezy %}<div class="small muted">{{ r.navrh.nalezy|join(" · ") }}</div>{% endif %}
+{% endif %}
+{%- endmacro %}
 <datalist id="diely">{% for d in diely %}<option value="{{ d }}">{% endfor %}</datalist>
 <section class="grid2" aria-label="Súhrn kalkulácie">
   <div class="panel">
@@ -201,7 +208,7 @@
       <thead><tr><th>Diel</th><th>Polotovar</th><th>Materiál</th><th class="num">kg</th><th class="num">€/kg</th><th class="num">€</th><th></th></tr></thead>
       <tbody>
       {% for m in k.material %}
-      <tr><td>{{ m.diel }}</td><td>{{ m.polotovar or "–" }}{% if m.norma %} <span class="chip">{{ m.norma }}</span>{% endif %}</td><td>{{ m.material or "–" }}</td>
+      <tr><td>{{ m.diel }} {{ navrh_chip("material", m) }}</td><td>{{ m.polotovar or "–" }}{% if m.norma %} <span class="chip">{{ m.norma }}</span>{% endif %}</td><td>{{ m.material or "–" }}</td>
         <td class="num">{% call hodnota("material", m, m.diel) %}{{ pole("material", m, "kg", "kg, " ~ m.diel) }}{% endcall %}</td><td class="num">{{ pole("material", m, "eurZaKg", "€/kg, " ~ m.diel) }}</td><td class="num">{{ (m.kg * m.eurZaKg)|eur }}</td>
         <td>{{ zmaz("material", m, "materiál pre " ~ m.diel) }}</td></tr>
       {{ rozpis_riadok("material", m, 7) }}
@@ -227,8 +234,8 @@
       <thead><tr><th>Položka</th><th class="num">€/ks</th><th class="num">Ks</th><th class="num">€</th><th>V cene</th><th></th></tr></thead>
       <tbody>
       {% for n in k.nakup + k.dalsie %}
-      <tr><td>{{ n.nazov }}{% if n.polozkaPonuky and n.polozkaPonuky not in ["Nakupované diely", n.nazov] %} <span class="chip">{{ n.polozkaPonuky }}</span>{% endif %}</td>
-        {% set cast = "nakup" if n in k.nakup else "dalsie" %}
+      {% set cast = "nakup" if n in k.nakup else "dalsie" %}
+      <tr><td>{{ n.nazov }}{% if n.polozkaPonuky and n.polozkaPonuky not in ["Nakupované diely", n.nazov] %} <span class="chip">{{ n.polozkaPonuky }}</span>{% endif %} {{ navrh_chip(cast, n) }}</td>
         <td class="num">{{ pole(cast, n, "eurZaKs", "€/ks, " ~ n.nazov) }}</td><td class="num">{{ pole(cast, n, "kusov", "Kusov, " ~ n.nazov) }}</td><td class="num">{{ (n.eurZaKs * n.kusov)|eur }}</td>
         <td><button class="{{ '' if n.zapocitat else 'primary' }}" hx-post="/zakazka/{{ jobRef }}/nakup/{{ n.id }}/zapocitat" {{ hx|safe }}
               aria-pressed="{{ 'true' if n.zapocitat else 'false' }}" title="{{ 'Vyradiť z ceny' if n.zapocitat else 'Pridať do ceny' }}">{{ "Áno" if n.zapocitat else "Nie" }}</button></td>

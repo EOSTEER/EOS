@@ -27,8 +27,10 @@ NAZOV_RE = re.compile(r"[^\w.\- ()+,]", re.UNICODE)
 
 
 class Sklad:
-    def __init__(self, intake: Path):
+    def __init__(self, intake: Path, ai_predvolene: bool = False):
         self.intake = Path(intake)
+        # Nová zákazka z UI má AI povolené, ak to Software Architect zapol (ADR-0034, rozhodnutie 2026-12-05).
+        self.ai_predvolene = ai_predvolene
         self.kalkulacie = self.intake / "_eos" / "kalkulacie"
 
     def zakazky(self) -> list[dict]:
@@ -102,8 +104,17 @@ class Sklad:
             raise ValueError("Vyplň názov zákazky aj kto ju zakladá.")
         self.intake.mkdir(parents=True, exist_ok=True)
         job_ref = self.dalsie_cislo()
-        job_intake.cmd_new(job_ref, nazov, kto, intake=self.intake)
+        job_intake.cmd_new(job_ref, nazov, kto, intake=self.intake, ai_allowed=self.ai_predvolene)
         return job_ref
+
+    def nastav_ai(self, job_ref: str, povolene: bool) -> None:
+        """Zapne alebo vypne spracovanie podkladov zákazky cez AI (aiProcessingAllowed v manifeste)."""
+        z = self.zakazka(job_ref)
+        manifest = job_intake.load_manifest(z["priecinok"])
+        if manifest["aiProcessingAllowed"] != povolene:
+            manifest["aiProcessingAllowed"] = bool(povolene)
+            manifest["updatedAt"] = job_intake.now()
+            job_intake.save_manifest(z["priecinok"], manifest)
 
     def uloz_podklad(self, job_ref: str, priecinok: str, nazov_suboru: str, obsah: bytes) -> str:
         """Uloží nahratý súbor do priečinka zákazky a doplní ho do manifestu (job_intake scan)."""

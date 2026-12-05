@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T120941Z-agent-kontrola-eos-z-vykresu-sam-navrhne-m",
+  "cas": "2026-12-05T12:09:41Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: EOS z výkresu sám navrhne materiál do kalkulácie",
+  "text": "Čo sa mení: keď do zákazky pribudne výkres, EOS ho sám prečíta a do kalkulácie pridá riadky „návrh AI“: polotovary s hmotnosťou zo vzorca, výrezom výkresu a výsledkom kontroly, nakupované diely v nákupe. Riadok potvrdíš, opravíš s dôvodom alebo zmažeš.\nNa čo sa pozrieť:\n1. Na stránke Parametre je nová tabuľka „tvar polotovaru → vzorec“. Bez vzorca pre tvar (napr. tyč) dostane riadok hmotnosť 0 a otázku.\n2. Kusy sa počítajú: kusy na zostavu × kusy zostavy na jej liste × množstvo zákazky. Ak výkres neuvádza počet zostáv (napr. koľko stĺpov), treba ho opraviť.\n3. Ceny za kg a kus návrh nevyplní; dopĺňaš ich ty.\nTesty: 418 passed, 0 failed, 0 skipped.",
+  "zavaznost": "poznamka",
+  "vetva": "feature/automaticke-vytazenie",
+  "commit": null,
+  "subory": [
+    "docs/manual/UI.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

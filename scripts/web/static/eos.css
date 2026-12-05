@@ -381,6 +381,8 @@ details.rozpis > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap:
 .dokaz figcaption { padding: 6px 10px; background: var(--sheet); border-top: 1px solid var(--line-2); }
 .scen-akt { border-color: var(--ink) !important; }
 @media (max-width: 800px) { .rozpis-telo { grid-template-columns: 1fr; } }
+.vytazenie .vyt-head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.vytazenie form { display: inline; }
 /* Laser (ADR-0036): náhľad dielu na rošte stroja, polia s nápovedou */
 .laser { display: grid; gap: 20px; }
 .laser-col { display: grid; gap: 20px; min-width: 0; align-content: start; }
