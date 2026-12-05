@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Oprava: vyťaženie výkresu s modelmi bez vynúteného nástroja - 2026-12-05
+
+Na serveri vyťaženie zlyhalo s chybou 400 `tool_choice: type "tool" and "any" are not supported for this model`. `scripts/ai/vytazenie_vykresu.py` už nevynucuje nástroj; ak ho Claude nezavolá, dostane pripomienku a skúsi to znova (najviac 3 požiadavky na výkres). Nový test bez `tool_choice`. Testy 446 → 447.
+
 ## Automatický návrh kalkulácie z výkresu (ADR-0034 krok 3 a 4) - 2026-12-05
 
 - **Automatické vyťaženie:** nové PDF vo Výkresoch (nahratie, presunutie, príloha z Gmailu) spustí na pozadí vyťaženie, kontroly a návrh kalkulácie (`scripts/web/vytazenie_ui.py`). Stav v `intake/_eos/vytazenia/<zákazka>.stav.json`, panel **Návrh z výkresu** v detaile zákazky sa obnovuje, kým beží. Chýbajúci kľúč alebo chyba API sa ukáže ako stav, nezhodí stránku.
