@@ -15,8 +15,18 @@
   {% elif not s %}
     <p class="muted">Výkresy sa prečítajú samé po nahratí PDF do <b>Výkresov</b>.</p>
   {% else %}
-    <p><span class="chip {{ {'bezi': 'blue', 'hotovo': 'ok', 'chyba': 'bad'}[s.stav] }}">{{ STAVY_VYTAZENIA[s.stav] }}</span>
-      <span class="small muted">{{ s.cas[:16]|replace("T", " ") }} UTC · {{ s.text }}</span></p>
+    {% if s.stav == "bezi" %}
+      {% set pct = ((s.hotovo or 0) * 100 / (s.celkom or 1))|round|int %}
+      <div class="priebeh" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-label="Priebeh čítania výkresov">
+        <div class="priebeh-pas" style="width: {{ [pct, 4]|max }}%"></div>
+      </div>
+      <p class="priebeh-text"><b>{{ s.text }}</b>
+        <span class="small muted">· krok {{ [(s.hotovo or 0) + 1, s.celkom or 1]|min }} z {{ s.celkom or 1 }} · {{ pct }} %{% if s.zaciatok %} · beží {{ s.zaciatok|trvanie }}{% endif %}</span></p>
+      <p class="small muted">Čas závisí od počtu a veľkosti výkresov. Stránku môžeš zavrieť, čítanie pokračuje na serveri.</p>
+    {% else %}
+    <p><span class="chip {{ {'hotovo': 'ok', 'chyba': 'bad'}[s.stav] }}">{{ STAVY_VYTAZENIA[s.stav] }}</span>
+      <span class="small muted">{{ s.cas[:16]|replace("T", " ") }} UTC{% if s.zaciatok %} · trvalo {{ s.zaciatok|trvanie(s.cas) }}{% endif %} · {{ s.text }}</span></p>
+    {% endif %}
   {% endif %}
   {% if z.aiPovolene and (not s or s.stav != "bezi") %}
   <form method="post" action="/zakazka/{{ jobRef }}/vytazenie"

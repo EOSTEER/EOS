@@ -28,6 +28,25 @@ def _cas() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _krokov(navrh: dict) -> int:
+    """Krokov vyťaženia: každý PDF súbor + kontroly a výrezy (zhodne s vytazenie_vykresu.vytaz)."""
+    return len({d["file"] for d in navrh["drawings"]}) + 1
+
+
+def trvanie(od: str | None, do: str | None = None) -> str:
+    """„1 min 20 s“ od začiatku behu po ``do`` alebo teraz."""
+    if not od:
+        return ""
+    fmt = "%Y-%m-%dT%H:%M:%SZ"
+    try:
+        start = datetime.strptime(od, fmt).replace(tzinfo=timezone.utc)
+        koniec = datetime.strptime(do, fmt).replace(tzinfo=timezone.utc) if do else datetime.now(timezone.utc)
+    except ValueError:
+        return ""
+    s = max(0, int((koniec - start).total_seconds()))
+    return f"{s // 60} min {s % 60} s" if s >= 60 else f"{s} s"
+
+
 def predvoleny_klient() -> Any:
     """Klient Claude API s kľúčom ako chat a hľadanie cien. Bez kľúča alebo balíka vyhodí RuntimeError."""
     try:
@@ -53,6 +72,7 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
     bezi: set[str] = set()
     znova: set[str] = set()
     sablony.env.globals["STAVY_VYTAZENIA"] = STAVY
+    sablony.env.filters["trvanie"] = trvanie
 
     def cesta_stavu(job_ref: str):
         return priecinok / f"{job_ref}.stav.json"
@@ -73,9 +93,15 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
 
     def beh(job_ref: str) -> None:
         while True:
-            zapis_stav(job_ref, "bezi", "AI číta výkresy a program ich kontroluje.")
+            zaciatok = _cas()
+            zapis_stav(job_ref, "bezi", "Pripája sa ku Claude API.", hotovo=0, celkom=1, zaciatok=zaciatok)
+
+            def priebeh(hotovo: int, celkom: int, text: str) -> None:
+                zapis_stav(job_ref, "bezi", text, hotovo=hotovo, celkom=celkom + 1, zaciatok=zaciatok)
+
             try:
-                navrh = VV.vytaz(sklad, job_ref, klient(), model=model())
+                navrh = VV.vytaz(sklad, job_ref, klient(), model=model(), priebeh=priebeh)
+                priebeh(_krokov(navrh), _krokov(navrh), "Zapisuje sa návrh do kalkulácie")
                 with zamok:  # kalkuláciu medzitým mohol niekto meniť v UI
                     z = sklad.zakazka(job_ref)
                     k, chyby = NK.navrhni(sklad.nacitaj_kalkulaciu(job_ref), navrh, PR.nacitaj(parametre_cesta),
@@ -83,9 +109,9 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
                     sklad.uloz_kalkulaciu(k)
                 pocty = {s: sum(1 for n in navrh["findings"] if n["severity"] == s) for s in ("error", "question")}
                 zapis_stav(job_ref, "hotovo", f"{len(navrh['items'])} položiek z {len(navrh['drawings'])} strán.",
-                           chyby=pocty["error"], otazky=pocty["question"], nevypocitane=chyby)
+                           chyby=pocty["error"], otazky=pocty["question"], nevypocitane=chyby, zaciatok=zaciatok)
             except Exception as e:  # stav ukáže príčinu; kľúč sa nikde nevypisuje
-                zapis_stav(job_ref, "chyba", f"{type(e).__name__}: {e}"[:500])
+                zapis_stav(job_ref, "chyba", f"{type(e).__name__}: {e}"[:500], zaciatok=zaciatok)
                 audit("drawing.extract.failed", job=job_ref, error=type(e).__name__)
             with zamok:
                 if job_ref in znova:

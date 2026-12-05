@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Priebeh čítania výkresov v paneli Návrh z výkresu - 2026-12-05
+
+Panel ukazuje ukazovateľ priebehu: ktorý výkres AI práve číta (napr. „výkres 2 z 4: F58_list06.pdf“), krok, percentá a ako dlho čítanie beží; po skončení koľko trvalo. `vytazenie_vykresu.vytaz` hlási priebeh cez nový parameter `priebeh`, stav v `intake/_eos/vytazenia/<zákazka>.stav.json` má polia `hotovo`, `celkom`, `zaciatok`. Nový test.
+
 
 ## Oprava: vyťaženie výkresu s modelmi bez vynúteného nástroja - 2026-12-05
 
