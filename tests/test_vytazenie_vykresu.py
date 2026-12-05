@@ -173,6 +173,25 @@ class VytazenieTests(unittest.TestCase):
         self.assertNotIn("Ručná skúška", klient.poziadavky[0]["system"])
         self.assertNotIn("Tajný zákazník", req)                                  # názov zákazky do AI nejde
 
+    def test_no_forced_tool_choice_and_reminder_when_tool_is_not_called(self):
+        """Niektoré modely nepodporujú tool_choice typu tool/any; nástroj sa nevynucuje, chýbajúci sa pripomenie."""
+        self.povol_ai()
+
+        class NajprvText(FiktivnyKlient):
+            def create(self, **kw):
+                self.poziadavky.append(kw)
+                if len(self.poziadavky) == 1:
+                    return {"stop_reason": "end_turn", "content": [{"type": "text", "text": "Čítam výkres."}]}
+                return {"stop_reason": "tool_use",
+                        "content": [{"type": "tool_use", "name": VV.RESULT_TOOL_NAME, "input": self.vstup}]}
+
+        klient = NajprvText(VSTUP_AI)
+        n = VV.vytaz(self.sklad, "JOB-2026-9001", klient, vyrezy=False)
+        self.assertEqual(n["apiCalls"], 2)
+        self.assertTrue(all("tool_choice" not in kw for kw in klient.poziadavky))
+        self.assertEqual(klient.poziadavky[1]["messages"][-1]["role"], "user")
+        self.assertEqual(len(klient.poziadavky[0]["messages"]), 1)       # prvá požiadavka sa dodatočne nemenila
+
     @unittest.skipIf(VY is None, "výrezy potrebujú .[pdf] (pypdfium2, Pillow)")
     def test_crops_are_saved_to_job_files(self):
         self.povol_ai()
@@ -276,6 +295,24 @@ class AutomatickeVytazenieUiTests(unittest.TestCase):
         self.client.post(f"/zakazka/{job}/ai")
         self.assertFalse(Sklad(self.intake).zakazka(job)["aiPovolene"])
         self.assertEqual(self.client.post(f"/zakazka/{job}/vytazenie").status_code, 409)
+
+    def test_progress_is_reported_and_shown_while_running(self):
+        kroky = []
+        sklad = Sklad(self.intake, ai_predvolene=True)
+        job = sklad.nova_zakazka("Priebeh", "test")
+        sklad.uloz_podklad(job, "vykresy", "a.pdf", b"%PDF-1.4 a")
+        sklad.uloz_podklad(job, "vykresy", "b.pdf", b"%PDF-1.4 b")
+        VV.vytaz(sklad, job, FiktivnyKlient(VSTUP_AI), vyrezy=False, priebeh=lambda *a: kroky.append(a))
+        self.assertEqual([(h, c) for h, c, _ in kroky], [(0, 3), (1, 3), (2, 3)])
+        self.assertIn("výkres 2 z 2", kroky[1][2])
+        stav = self.intake / "_eos" / "vytazenia" / f"{job}.stav.json"
+        stav.write_text(json.dumps({"stav": "bezi", "cas": "2026-01-01T00:00:10Z", "text": "AI číta výkres 2 z 2: b.pdf",
+                                    "hotovo": 1, "celkom": 4, "zaciatok": "2026-01-01T00:00:00Z"}), encoding="utf-8")
+        r = self.client.get(f"/zakazka/{job}/vytazenie/stav")
+        self.assertIn('role="progressbar"', r.text)
+        self.assertIn('aria-valuenow="25"', r.text)
+        self.assertIn("krok 2 z 4", r.text)
+        self.assertIn('hx-trigger="every 3s"', r.text)
 
     def test_missing_key_is_reported_not_raised(self):
         from scripts.web import vytazenie_ui

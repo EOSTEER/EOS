@@ -188,7 +188,6 @@ def poziadavka(pdf: bytes, nazov: str, model: str) -> dict:
     """Parametre pre client.messages.create: jeden PDF výkres ako dokument. Do textu nejde zákazník ani e-mail."""
     return {
         "model": model, "max_tokens": MAX_TOKENS, "system": pokyny(), "tools": [RESULT_TOOL],
-        "tool_choice": {"type": "tool", "name": RESULT_TOOL_NAME},
         "messages": [{"role": "user", "content": [
             {"type": "document", "source": {"type": "base64", "media_type": "application/pdf",
                                             "data": base64.b64encode(pdf).decode("ascii")}, "title": nazov},
@@ -196,16 +195,27 @@ def poziadavka(pdf: bytes, nazov: str, model: str) -> dict:
     }
 
 
+def _as_param(block: Any) -> Any:
+    """Blok odpovede späť do správy (ako v hladanie_cien)."""
+    return block if isinstance(block, dict) else block.model_dump(exclude_none=True)
+
+
 def vytaz_subor(pdf: bytes, nazov: str, client: Any, model: str) -> tuple[dict, int]:
+    """Bez vynúteného nástroja (tool_choice), lebo niektoré modely ho nepodporujú (napr. s rozšíreným
+    uvažovaním). Ak Claude nástroj nezavolá, dostane krátku pripomienku a skúsi to znova."""
     req = poziadavka(pdf, nazov, model)
+    messages = req.pop("messages")
     for calls in range(1, MAX_REQUESTS + 1):
-        resp = client.messages.create(**req)
-        for block in list(_get(resp, "content", []) or []):
+        resp = client.messages.create(messages=messages, **req)
+        content = list(_get(resp, "content", []) or [])
+        for block in content:
             if _get(block, "type") == "tool_use" and _get(block, "name") == RESULT_TOOL_NAME:
                 raw = _get(block, "input") or {}
                 return (raw if isinstance(raw, dict) else {}), calls
         if _get(resp, "stop_reason") == "max_tokens":
             raise ChybaVytazenia(f"{nazov}: odpoveď presiahla limit dĺžky (príliš veľa položiek na jednom výkrese).")
+        messages = messages + [{"role": "assistant", "content": [_as_param(b) for b in content] or "…"},
+                               {"role": "user", "content": f"Zapíš výsledok nástrojom {RESULT_TOOL_NAME}, iba raz."}]
     raise ChybaVytazenia(f"{nazov}: Claude nevrátil formulár ani po {MAX_REQUESTS} pokusoch.")
 
 
@@ -214,8 +224,12 @@ def vykresy_zakazky(zakazka: dict) -> list[dict]:
 
 
 def vytaz(sklad: Any, job_ref: str, client: Any, *, model: str = DEFAULT_MODEL, vyrezy: bool = True,
-          now: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> dict:
-    """Celý krok: kontrola povolenia, vyťaženie každého PDF, úprava, kontroly, výrezy, uloženie návrhu."""
+          now: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+          priebeh: Callable[[int, int, str], None] | None = None) -> dict:
+    """Celý krok: kontrola povolenia, vyťaženie každého PDF, úprava, kontroly, výrezy, uloženie návrhu.
+
+    ``priebeh(hotovo, celkom, text)`` dostane stav pred každým krokom (výkresy + kontroly a výrezy)."""
+    hlas = priebeh or (lambda *_: None)
     z = sklad.zakazka(job_ref)
     if z.get("aiPovolene") is not True:
         raise ChybaVytazenia(f"{job_ref}: manifest nemá aiProcessingAllowed: true (ADR-0019). Výkresy nejdú do AI.")
@@ -223,7 +237,9 @@ def vytaz(sklad: Any, job_ref: str, client: Any, *, model: str = DEFAULT_MODEL, 
     if not subory:
         raise ChybaVytazenia(f"{job_ref}: zákazka nemá PDF výkres v kategórii Výkresy.")
     surove, volania = [], 0
-    for f in subory:
+    celkom = len(subory) + 1  # každý výkres + kontroly a výrezy
+    for i, f in enumerate(subory):
+        hlas(i, celkom, f"AI číta výkres {i + 1} z {len(subory)}: {Path(f['path']).name}")
         cesta = sklad.cesta_suboru(job_ref, f["path"])
         pdf = cesta.read_bytes()
         if len(pdf) > MAX_PDF_BYTES:
@@ -231,6 +247,7 @@ def vytaz(sklad: Any, job_ref: str, client: Any, *, model: str = DEFAULT_MODEL, 
         raw, calls = vytaz_subor(pdf, Path(f["path"]).name, client, model)
         surove.append((f["path"], hashlib.sha256(pdf).hexdigest(), raw))
         volania += calls
+    hlas(len(subory), celkom, "Program kontroluje údaje a vyrezáva miesta z výkresov")
     navrh = normalizuj(surove, job_ref, model=model, api_calls=volania, now=now())
     navrh["findings"] = KO.skontroluj(navrh, z["subory"])
     if vyrezy:

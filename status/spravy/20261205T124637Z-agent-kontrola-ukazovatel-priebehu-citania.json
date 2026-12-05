@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T124637Z-agent-kontrola-ukazovatel-priebehu-citania",
+  "cas": "2026-12-05T12:46:37Z",
+  "autor": "agent",
+  "pre": "oba",
+  "typ": "info",
+  "stav": "otvorene",
+  "tema": "Kontrola: ukazovateľ priebehu čítania výkresov",
+  "text": "Čo sa mení: panel Návrh z výkresu ukazuje počas čítania ukazovateľ priebehu (ktorý výkres, krok, percentá, ako dlho beží) a po skončení, koľko čítanie trvalo. Bez zmeny výpočtu ani dát kalkulácie.\nTesty: 449 passed, 0 failed, 0 skipped.",
+  "zavaznost": "poznamka",
+  "vetva": "feature/priebeh-vytazenia",
+  "commit": null,
+  "subory": [
+    "scripts/web/templates/_vytazenie.html"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
