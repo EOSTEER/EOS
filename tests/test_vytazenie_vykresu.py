@@ -297,6 +297,24 @@ class AutomatickeVytazenieUiTests(unittest.TestCase):
         self.assertFalse(Sklad(self.intake).zakazka(job)["aiPovolene"])
         self.assertEqual(self.client.post(f"/zakazka/{job}/vytazenie").status_code, 409)
 
+    def test_progress_is_reported_and_shown_while_running(self):
+        kroky = []
+        sklad = Sklad(self.intake, ai_predvolene=True)
+        job = sklad.nova_zakazka("Priebeh", "test")
+        sklad.uloz_podklad(job, "vykresy", "a.pdf", b"%PDF-1.4 a")
+        sklad.uloz_podklad(job, "vykresy", "b.pdf", b"%PDF-1.4 b")
+        VV.vytaz(sklad, job, FiktivnyKlient(VSTUP_AI), vyrezy=False, priebeh=lambda *a: kroky.append(a))
+        self.assertEqual([(h, c) for h, c, _ in kroky], [(0, 3), (1, 3), (2, 3)])
+        self.assertIn("výkres 2 z 2", kroky[1][2])
+        stav = self.intake / "_eos" / "vytazenia" / f"{job}.stav.json"
+        stav.write_text(json.dumps({"stav": "bezi", "cas": "2026-01-01T00:00:10Z", "text": "AI číta výkres 2 z 2: b.pdf",
+                                    "hotovo": 1, "celkom": 4, "zaciatok": "2026-01-01T00:00:00Z"}), encoding="utf-8")
+        r = self.client.get(f"/zakazka/{job}/vytazenie/stav")
+        self.assertIn('role="progressbar"', r.text)
+        self.assertIn('aria-valuenow="25"', r.text)
+        self.assertIn("krok 2 z 4", r.text)
+        self.assertIn('hx-trigger="every 3s"', r.text)
+
     def test_missing_key_is_reported_not_raised(self):
         from scripts.web import vytazenie_ui
         def bez_kluca():
