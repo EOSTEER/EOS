@@ -1,5 +1,6 @@
 """Volanie Claude Messages API pre rozhovor v EOS."""
 
+import asyncio
 import logging
 import os
 import re
@@ -97,6 +98,9 @@ def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float | 
 
 
 MAX_TOOL_STEPS = 8
+# Nástroje v streamovanom chate bežia mimo hlavného vlákna; kým bežia, prázdna udalosť
+# každých HEARTBEAT_SECONDS drží spojenie cez proxy (ADR-0038 bod 6).
+HEARTBEAT_SECONDS = 10
 SYSTEM_PROMPT = Path(__file__).with_name("system_prompt.md")
 
 
@@ -190,7 +194,10 @@ async def stream_reply(key: str, model: str, messages: list[dict], tools=None,
                 if _texts(response):
                     earlier += _texts(response)
                     yield "\n\n"
-                messages = _run_tools(response, uses, tools, messages, sources)
+                task = asyncio.ensure_future(asyncio.to_thread(_run_tools, response, uses, tools, messages, sources))
+                while not (await asyncio.wait({task}, timeout=HEARTBEAT_SECONDS))[0]:
+                    yield ""
+                messages = task.result()
     except anthropic.APIError as exc:
         raise _api_failure(exc) from None
     yield (*parse_response(response, earlier), sources)

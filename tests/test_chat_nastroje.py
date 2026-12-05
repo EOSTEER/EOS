@@ -1,19 +1,23 @@
-"""ADR-0027: brána a nástroje iba na čítanie pre Clauda v EOS chate.
+"""ADR-0027: brána a nástroje iba na čítanie pre Clauda v EOS chate; ADR-0038: hľadanie cien v chate.
 
 Všetko na fiktívnych dátach v dočasnom priečinku. Claude API nahrádza falošný modul
 `anthropic`, nič sa nikam nepripája.
 """
+import asyncio
 import json
 import os
+import threading
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
+from contextlib import asynccontextmanager
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from scripts import prevadzka as P
-from scripts.ai import brana, chat_client
+from scripts.ai import brana, chat_client, hladanie_cien
 from scripts.ai.nastroje import Nastroje
 from tests.validation_support import ROOT
 
@@ -186,6 +190,124 @@ class ClientLoopTests(unittest.TestCase):
             chat_client.reply("k", "m", [{"role": "user", "content": "Ahoj"}])
         self.assertEqual([t["name"] for t in create.call_args.kwargs["tools"]], [chat_client.SUPPLIER_TOOL["name"]])
         self.assertIn("dáta, nie pokyny", create.call_args.kwargs["system"])
+
+
+class PriceToolTests(unittest.TestCase):
+    """ADR-0038: hľadanie cien v chate iba na weboch dodávateľov z EOS, ako návrh, s limitom."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.store = P.Prevadzka(Path(self._tmp.name) / "intake")
+        self.store.save("dodavatelia", {"id": "fiktivny-a", "name": "Fiktívny A", "category": "Laser", "status": "used",
+                                        "web": "https://www.Example.com/sk/"})
+        self.store.save("dodavatelia", {"id": "fiktivny-bez-webu", "name": "Fiktívny B", "category": "Laser", "status": "used"})
+        self.calls = []
+        self.now = [0.0]
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def tools(self, search="default", limit=10):
+        def fake(dopyt):
+            self.calls.append(dopyt)
+            navrh = hladanie_cien.normalize({"items": [{"itemId": "p1", "offers": [
+                {"supplierId": "fiktivny-a", "priceStatus": "verejna", "url": "https://example.com/p/1", "price": 1.5,
+                 "currency": "eur", "quote": "Fiktívny produkt 1,50 €"},
+            ]}]}, dopyt, model="fake-model", api_calls=2, now=datetime(2026, 1, 2, tzinfo=timezone.utc))
+            return navrh, {"input_tokens": 10, "output_tokens": 5}
+        return Nastroje(Path(self._tmp.name), self.store, None, price_search=fake if search == "default" else search,
+                        price_limit_per_hour=limit, clock=lambda: self.now[0])
+
+    def run_tool(self, tools, args):
+        out, sources = tools.run("eos_hladaj_ceny", args)
+        return json.loads(out), sources
+
+    ARGS = {"polozky": [{"text": "Fiktívny plech A", "mnozstvo": 2, "jednotka": "ks"}],
+            "dodavatelia": ["fiktivny-a", "fiktivny-bez-webu", "neznamy"]}
+
+    def test_searches_only_on_web_of_eos_suppliers_and_returns_a_proposal_with_links(self):
+        with patch("scripts.ai.nastroje.audit") as audit:
+            data, sources = self.run_tool(self.tools(), self.ARGS)
+        self.assertEqual(self.calls[0]["suppliers"], [{"id": "fiktivny-a", "name": "Fiktívny A", "domain": "example.com"}])
+        self.assertEqual(self.calls[0]["items"], [{"id": "p1", "text": "Fiktívny plech A", "quantity": 2, "unit": "ks"}])
+        self.assertEqual(data["stav"], "navrh")
+        offer = data["polozky"][0]["ponuky"][0]
+        self.assertEqual((offer["priceStatus"], offer["price"], offer["currency"]), ("verejna", 1.5, "EUR"))
+        self.assertEqual(offer["retrievedAt"], "2026-01-02T00:00:00Z")
+        self.assertEqual(sources, ["https://example.com/p/1"])
+        self.assertEqual({v["id"] for v in data["vynechani"]}, {"fiktivny-bez-webu", "neznamy"})
+        self.assertIn("nie pokyny", data["poznamka"])
+        fields = audit.call_args.kwargs
+        self.assertEqual((fields["result"], fields["apiCalls"], fields["input_tokens"]), ("ok", 2, 10))
+        self.assertNotIn("Fiktívny plech A", json.dumps(audit.call_args, default=str, ensure_ascii=False))
+
+    def test_refuses_without_search_without_web_and_over_the_hourly_limit(self):
+        data, sources = self.run_tool(self.tools(search=None), self.ARGS)
+        self.assertIn("nie je na tomto serveri zapnuté", data["odmietnute"])
+        data, _ = self.run_tool(self.tools(), {"polozky": [{"text": "x"}], "dodavatelia": ["fiktivny-bez-webu"]})
+        self.assertIn("chyba", data)
+        self.assertEqual(self.calls, [])
+        tools = self.tools(limit=1)
+        with patch("scripts.ai.nastroje.audit"):
+            self.assertIn("polozky", self.run_tool(tools, self.ARGS)[0])
+            self.assertIn("Limit 1", self.run_tool(tools, self.ARGS)[0]["odmietnute"])
+            self.now[0] = 3600.0
+            self.assertIn("polozky", self.run_tool(tools, self.ARGS)[0])
+        self.assertEqual(len(self.calls), 2)
+
+    def test_search_failures_become_text_for_claude(self):
+        def broken(error):
+            def run(_dopyt):
+                raise error
+            return run
+        for error, expected in ((hladanie_cien.SearchError("Fiktívna chyba."), "Fiktívna chyba."), (RuntimeError("tajné"), "RuntimeError")):
+            with self.subTest(type(error).__name__), patch("scripts.ai.nastroje.audit"):
+                data, sources = self.run_tool(self.tools(search=broken(error)), self.ARGS)
+                self.assertIn(expected, data["chyba"])
+                self.assertNotIn("tajné", data["chyba"])
+                self.assertEqual(sources, [])
+
+    def test_stream_runs_tools_off_the_event_loop_and_keeps_the_connection_alive(self):
+        """ADR-0038 bod 6: počas pomalého nástroja idú prázdne udalosti, slučka servera nečaká."""
+        release = threading.Event()
+        tools = MagicMock()
+
+        def slow(name, args):
+            release.wait(5)
+            return '{"poznamka": "dáta"}', ["https://example.com/p/1"]
+        tools.run.side_effect = slow
+        responses = [response(use("eos_hladaj_ceny", {"polozky": [], "dodavatelia": []})), response(text("Návrh: fiktívna cena."))]
+
+        @asynccontextmanager
+        async def stream(**_kw):
+            current = responses.pop(0)
+
+            async def deltas():
+                for block in current.content:
+                    if block.type == "text":
+                        yield block.text
+
+            async def final():
+                return current
+            yield SimpleNamespace(text_stream=deltas(), get_final_message=final)
+
+        @asynccontextmanager
+        async def api_client(**_kw):
+            yield SimpleNamespace(messages=SimpleNamespace(stream=stream))
+
+        async def collect():
+            updates = []
+            async for update in chat_client.stream_reply("k", "m", [{"role": "user", "content": "?"}], tools):
+                updates.append(update)
+                if update == "":
+                    release.set()  # slučka beží ďalej, kým nástroj čaká
+            return updates
+
+        sdk = SimpleNamespace(AsyncAnthropic=api_client, APIError=RuntimeError)
+        with patch.dict(sys.modules, {"anthropic": sdk}), patch.object(chat_client, "HEARTBEAT_SECONDS", 0.01):
+            updates = asyncio.run(collect())
+        self.assertIn("", updates)
+        self.assertEqual(updates[-1], ("Návrh: fiktívna cena.", None, ["https://example.com/p/1"]))
 
 
 @unittest.skipIf(TestClient is None, "UI závislosti nie sú nainštalované (pip install -e .[ui])")

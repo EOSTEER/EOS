@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## Návrh ADR-0038: hľadanie cien v EOS chate (Draft) - 2026-12-05
+
+[ADR-0038](adr/ADR-0038_Price_search_tool_in_Claude_chat.md) a jeho implementácia na schválenie:
+- **Nový nástroj chatu `eos_hladaj_ceny`** (`scripts/ai/nastroje.py`): najviac 5 položiek a 5 dodávateľov zadaných cez id z EOS → Dodávatelia. Doménu berie EOS z poľa `web` dodávateľa, Claude ju nezadáva. Hľadanie robí nezmenené `hladanie_cien.search` (ADR-0024). Výsledok je návrh s odkazmi, ktoré sa ukážu ako zdroje pod odpoveďou; nič sa neukladá.
+- **Zapnutie na serveri** `EOS_CHAT_CENY=1` (predvolene vypnuté), limity `EOS_CENY_MAX_SEARCHES`, `EOS_CENY_MAX_FETCHES`, `EOS_CENY_ZA_HODINU`. Audit `chat.price_search` bez textu položiek. Návod: `docs/manual/SERVER.md`, `docs/manual/HLADANIE_CIEN.md`.
+- **Streamovaný chat** spúšťa nástroje mimo hlavného vlákna servera a počas nich posiela prázdne udalosti, ktoré držia spojenie (`scripts/ai/chat_client.py`, `quote-chat.js` ich nezobrazí).
+- Systémový pokyn chatu: kedy hľadať ceny a že každá cena je návrh s odkazom a časom zistenia.
+- Testy: 4 nové metódy v `tests/test_chat_nastroje.py`. Bez novej závislosti.
+
+
 ## Návrh z výkresu: filter chyby / upozornenia / otázky AI - 2026-12-06
 
 Panel **Návrh z výkresu** už nezaberá celú stránku: nad nálezmi je prepínač **Všetko / Chyby / Upozornenia / Otázky AI** s počtami (predvolene chyby, ak sú), zoznam má obmedzenú výšku s posúvaním a pri upozorneniach je prehľad podľa druhu (napr. `istota_citania`, `pocet_chyba`). Súhrnné okienka rozlišujú upozornenia z kontrol a otázky AI. Bez JavaScriptu (prepínače a CSS v `eos.css`), test v `tests/test_vytazenie_vykresu.py`.

@@ -372,6 +372,22 @@ a tento mesiac (UTC). Cena je odhad podľa cenníka v `scripts/ai/chat_client.py
 alebo zmene cien ho uprav. Presnú sumu za celý workspace ukazuje Claude Console → Usage. Neúspešná odpoveď sa
 v paneli nezapočíta, jej tokeny sú iba v auditnom logu (`chat.reply`).
 
+**Hľadanie cien v chate ([ADR-0038](../../adr/ADR-0038_Price_search_tool_in_Claude_chat.md), Draft).** Predvolene
+vypnuté. Chat potom vie na požiadanie zistiť ceny na weboch dodávateľov, ktorí sú v EOS → Dodávatelia a majú
+vyplnený web. Výsledok je návrh s odkazom, nič sa neukladá. Zapnutie:
+
+```ini
+[Service]
+Environment=EOS_CHAT_CENY=1
+# nepovinné: model hľadania a limity (predvolené hodnoty)
+Environment=EOS_AI_MODEL=claude-sonnet-5-5
+Environment=EOS_CENY_MAX_SEARCHES=5
+Environment=EOS_CENY_MAX_FETCHES=5
+Environment=EOS_CENY_ZA_HODINU=10
+```
+
+Tokeny hľadania nie sú v paneli spotreby chatu, sú v auditnom logu (`chat.price_search`) a v Claude Console → Usage.
+
 **Skúška skutočného API** pred ostrou prevádzkou a po zmene kľúča alebo modelu. Príkaz pošle iba pevný
 skúšobný text (a pri `--ceny` fiktívny príklad), nikdy údaje zákaziek, a kľúč nevypíše. Na serveri ho
 spusti s rovnakým zašifrovaným kľúčom ako službu (model doplň rovnaký ako v drop-in):

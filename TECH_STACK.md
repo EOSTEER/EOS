@@ -23,6 +23,8 @@ Jedno miesto, kde človek aj AI agent zistí, **na čom sa EOS programuje, čo j
 > **Výnimka – vyhľadanie cien (ADR-0024):** nástroj `scripts/ai/hladanie_cien.py` s voliteľnou závislosťou `.[ai]` (`anthropic`). Iné AI funkcie etapy E výnimka nepovoľuje.
 > **Pracovná vetva ADR-0026:** rovnaká závislosť v `scripts/ai/chat_client.py` pre ručný chat s návrhom dodávateľa bez priameho zápisu a Gmail SMTP cez štandardnú knižnicu. Pred nasadením platí rozhodnutie ADR. ADR-0027 pridáva nástroje iba na čítanie v `scripts/ai/nastroje.py` cez tú istú závislosť.
 >
+> **Návrh – hľadanie cien v chate (ADR-0038, Draft):** nástroj chatu `eos_hladaj_ceny` v `scripts/ai/nastroje.py` volá existujúci `scripts/ai/hladanie_cien.py` (ADR-0024) cez tú istú závislosť `.[ai]`. Bez novej závislosti.
+>
 > **Návrh – vyťaženie výkresu a výrezy (ADR-0034, ADR-0035, Draft):** `scripts/ai/vytazenie_vykresu.py` používa tú istú závislosť `.[ai]` ako hladanie_cien; výrezy výkresu v `scripts/ai/vyrezy.py` cez voliteľnú závislosť `.[pdf]` (`pypdfium2`, `Pillow`). Bez `.[pdf]` vyťaženie beží bez obrázkov.
 >
 > **Návrh – identita cez Cloudflare Access (ADR-0030, Draft):** `scripts/web/tailnet_identity.py` overí podpis tokenu Cloudflare Access cez voliteľnú závislosť `.[cloudflare]` (`PyJWT[crypto]`). Bez nej funguje iba identita z Tailscale.
@@ -134,4 +136,5 @@ py -m venv .venv
 | 2026-11-29 | 0.2 | 3 | Claude (návrh) | ADR-0031 Draft: Grafana, Loki a Alloy na serveri pre logy a audit, iba cez Tailscale |
 | 2026-11-30 | 0.2 | 4 | Claude (návrh) | ADR-0032 Draft: GitHub Actions (testy, kontrola Claude) a automatické nasadenie `eos-deploy` |
 | 2026-12-05 | 0.2 | 5 | Claude (návrh) | ADR-0034/0035 Draft: vyťaženie výkresu cez `.[ai]`, voliteľná závislosť `.[pdf]` (pypdfium2, Pillow) na výrezy |
+| 2026-12-05 | 0.2 | 7 | Claude (návrh) | ADR-0038 Draft: hľadanie cien z EOS chatu cez existujúci nástroj ADR-0024, bez novej závislosti |
 | 2026-12-05 | 0.2 | 6 | Claude (návrh) | ADR-0036/0037 Draft: modul EOS Laser bez novej závislosti; údaje z PDF preberá z vyťaženia výkresu (ADR-0034) |
