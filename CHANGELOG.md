@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Návod EOS Laser v aplikácii - 2026-12-05
+
+- Nová stránka **Laser → Návod** (`/laser/navod`, šablóna `scripts/web/templates/laser_navod.html`): používateľský návod v 12 kapitolách so snímkami obrazovky s fiktívnymi údajmi (`scripts/web/static/laser-navod-*.webp`). Odkaz z kalkulačky, sadzieb aj dielov zákazky.
+- PDF výkres nahratý cez **Laser – diely** teraz spustí automatické vyťaženie (ADR-0034, rovnako ako bežné nahratie podkladov); háčik `app.state.laser_on_pdf`.
+- Testy: 446 → 447 (`tests/test_laser_job.py`). Bez novej závislosti.
+
 ## Automatický návrh kalkulácie z výkresu (ADR-0034 krok 3 a 4) - 2026-12-05
 
 - **Automatické vyťaženie:** nové PDF vo Výkresoch (nahratie, presunutie, príloha z Gmailu) spustí na pozadí vyťaženie, kontroly a návrh kalkulácie (`scripts/web/vytazenie_ui.py`). Stav v `intake/_eos/vytazenia/<zákazka>.stav.json`, panel **Návrh z výkresu** v detaile zákazky sa obnovuje, kým beží. Chýbajúci kľúč alebo chyba API sa ukáže ako stav, nezhodí stránku.

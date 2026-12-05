@@ -209,6 +209,8 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
     vyt = vytazenie_ui.register(app, sablony, sklad, vykresli_kalkulaciu, synchronne=vytazenie_synchronne,
                                 **({"klient": vytazenie_klient} if vytazenie_klient else {}))
 
+    app.state.laser_on_pdf = vyt["spusti"]  # PDF nahraté cez Laser – diely (ADR-0037)
+
     def podpis_vykresov(job_ref: str) -> frozenset:
         try:
             return frozenset(f["sha256"] for f in sklad.zakazka(job_ref)["subory"]
