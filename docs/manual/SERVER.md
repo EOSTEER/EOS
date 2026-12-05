@@ -86,7 +86,7 @@ cd ~/eos
 git fetch origin
 git checkout main && git pull
 python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[ui,import,ai]'
+.venv/bin/python -m pip install -e '.[ui,import,ai,cloudflare,pdf]'
 .venv/bin/python -m unittest discover -s tests
 ```
 
@@ -219,6 +219,8 @@ systemctl list-timers eos-deploy.timer --no-pager
 
 Sudo pravidlo dovolí používateľovi `eos` iba reštart služby `eos-ui`, nič iné.
 
+**Po ADR-0035 (výrezy výkresov) treba `.[pdf]`.** Kópia skriptu v `/usr/local/bin` z doby pred ADR-0035 ho neinštaluje a nový commit by odmietla pre preskočený test. Raz zopakuj prvý príkaz `install` vyššie alebo pridaj do `eos-deploy.service` riadok `Environment=EOS_DEPLOY_EXTRAS=ui,import,ai,cloudflare,pdf`.
+
 Skript beží z kópie v `/usr/local/bin`, ktorá patrí rootovi. Zmena `ops/deploy/` v repozitári sa preto na server nedostane sama: po jej merge zopakuj prvé dva príkazy `install`. Je to zámer, chybný commit tak nepokazí samotné nasadzovanie.
 
 | Čo chceš | Príkaz (ako root) |
@@ -233,7 +235,7 @@ Na návrat k predchádzajúcej verzii slúži pull request s `git revert`, nie z
 ### Ručne
 
 ```bash
-su - eos -c 'cd ~/eos && git pull --ff-only && .venv/bin/python -m pip install -e ".[ui,import,ai,cloudflare]"'
+su - eos -c 'cd ~/eos && git pull --ff-only && .venv/bin/python -m pip install -e ".[ui,import,ai,cloudflare,pdf]"'
 systemctl restart eos-ui
 ```
 

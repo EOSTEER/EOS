@@ -74,6 +74,8 @@ Claude v návrhu ponuky robí menej a jednoduchšiu vec, preto je lacnejší a �
 
 ## Related Documents
 
+- `adr/ADR-0035_PDF_rendering_for_drawing_crops.md` (knižnica na výrezy, bod 5 a výrezy pri údajoch)
+
 - `adr/ADR-0003_Separate_engineering_knowledge_from_calculation_code.md`
 - `adr/ADR-0006_Treat_source_references_as_first_class_entities.md`
 - `adr/ADR-0029_Operation_time_estimate_from_drawing.md`

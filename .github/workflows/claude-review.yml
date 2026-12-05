@@ -79,7 +79,7 @@ jobs:
         if: steps.key.outputs.ok == 'true'
         run: |
           python -m venv .venv
-          .venv/bin/python -m pip install --quiet -e '.[ui,import,ai,cloudflare]'
+          .venv/bin/python -m pip install --quiet -e '.[ui,import,ai,cloudflare,pdf]'
           npm install --global --silent @anthropic-ai/claude-code
 
       - name: Kontrola Claude

@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T114150Z-agent-kontrola-vytazenie-vykresu-kontroly",
+  "cas": "2026-12-05T11:41:50Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: vyťaženie výkresu, kontroly a výrezy (ADR-0034, ADR-0035)",
+  "text": "Čo sa mení: nástroj scripts/ai/vytazenie_vykresu.py (PDF výkresu do Claude API, formulár cez tool_choice), kontroly v čistom kóde scripts/calc/kontroly.py, výrezy scripts/ai/vyrezy.py a nová voliteľná závislosť .[pdf] (pypdfium2, Pillow) podľa ADR-0035 (Draft).\nNa čo sa pozrieť:\n1. Server: raz doinštalovať .[pdf] a obnoviť kópiu /usr/local/bin/eos-deploy (SERVER.md krok 7). Stará kópia neinštaluje .[pdf] a odmietne commit pre preskočený test.\n2. Rozhodnúť ADR-0035 (pypdfium2 vs. PyMuPDF AGPL vs. Poppler).\n3. Do API ide iba PDF; názov zákazky ani e-mail nie (test). Pečiatka výkresu môže obsahovať meno zákazníka – otázka 1 v dotazníku z 2026-12-01 ostáva otvorená.\n4. Opakované vyťaženie pridá nové výrezy vedľa starých (podklady sa neprepisujú).\n5. Skutočné API sa v testoch nevolá; overiť ručne na jednej zákazke na serveri: python -m scripts.ai.vytazenie_vykresu JOB-…\nTesty: 414 passed, 0 failed, 0 skipped (Python 3.13, jsonschema 4.26, so všetkými voliteľnými závislosťami vrátane .[pdf]).",
+  "zavaznost": "dolezite",
+  "vetva": "feature/vytazenie-vykresu",
+  "commit": null,
+  "subory": [
+    "scripts/ai/vytazenie_vykresu.py",
+    "scripts/calc/kontroly.py",
+    "adr/ADR-0035_PDF_rendering_for_drawing_crops.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

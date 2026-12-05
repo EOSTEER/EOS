@@ -23,6 +23,8 @@ Jedno miesto, kde človek aj AI agent zistí, **na čom sa EOS programuje, čo j
 > **Výnimka – vyhľadanie cien (ADR-0024):** nástroj `scripts/ai/hladanie_cien.py` s voliteľnou závislosťou `.[ai]` (`anthropic`). Iné AI funkcie etapy E výnimka nepovoľuje.
 > **Pracovná vetva ADR-0026:** rovnaká závislosť v `scripts/ai/chat_client.py` pre ručný chat s návrhom dodávateľa bez priameho zápisu a Gmail SMTP cez štandardnú knižnicu. Pred nasadením platí rozhodnutie ADR. ADR-0027 pridáva nástroje iba na čítanie v `scripts/ai/nastroje.py` cez tú istú závislosť.
 >
+> **Návrh – vyťaženie výkresu a výrezy (ADR-0034, ADR-0035, Draft):** `scripts/ai/vytazenie_vykresu.py` používa tú istú závislosť `.[ai]` ako hladanie_cien; výrezy výkresu v `scripts/ai/vyrezy.py` cez voliteľnú závislosť `.[pdf]` (`pypdfium2`, `Pillow`). Bez `.[pdf]` vyťaženie beží bez obrázkov.
+>
 > **Návrh – identita cez Cloudflare Access (ADR-0030, Draft):** `scripts/web/tailnet_identity.py` overí podpis tokenu Cloudflare Access cez voliteľnú závislosť `.[cloudflare]` (`PyJWT[crypto]`). Bez nej funguje iba identita z Tailscale.
 
 > **Návrh – logy na serveri (ADR-0031, Draft):** Grafana OSS, Loki a Grafana Alloy ako služby systemd z `apt.grafana.com` na serveri EOS, iba cez Tailscale. Nie sú to závislosti Pythonu ani súčasť kódu EOS. Pred schválením ADR sa neinštalujú.
@@ -129,3 +131,4 @@ py -m venv .venv
 | 2026-11-29 | 0.2 | 2 | Claude (návrh) | ADR-0030 Draft: voliteľná závislosť `.[cloudflare]` (PyJWT[crypto]) pre identitu z Cloudflare Access |
 | 2026-11-29 | 0.2 | 3 | Claude (návrh) | ADR-0031 Draft: Grafana, Loki a Alloy na serveri pre logy a audit, iba cez Tailscale |
 | 2026-11-30 | 0.2 | 4 | Claude (návrh) | ADR-0032 Draft: GitHub Actions (testy, kontrola Claude) a automatické nasadenie `eos-deploy` |
+| 2026-12-05 | 0.2 | 5 | Claude (návrh) | ADR-0034/0035 Draft: vyťaženie výkresu cez `.[ai]`, voliteľná závislosť `.[pdf]` (pypdfium2, Pillow) na výrezy |
