@@ -1,0 +1,21 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T114150Z-agent-kontrola-eos-cita-vykres-a-sam-kontr",
+  "cas": "2026-12-05T11:41:50Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: EOS číta výkres a sám kontroluje rozpisku (ADR-0034)",
+  "text": "Čo sa mení: EOS vie poslať výkres zákazky do AI. AI vypíše rozpisku (pozícia, počet, polotovar, akosť, kóty) a program potom sám skontroluje, či kóty sedia s rozpiskou, či je polotovar väčší než hotový diel, či nechýbajú listy výkresu, CAD model alebo množstvo zákazky.\nNa čo sa pozrieť:\n1. Pokyny pre AI sú v skille eos-vytazenie-vykresu. Ak niečo chýba (napr. ako čítať vaše pečiatky alebo nemecké výkresy), povedz, doplní sa tam.\n2. AI nič nepočíta ani neodhaduje; prázdne pole je lepšie než odhad. Hmotnosť a čas počíta program podľa vzorcov, ktoré potvrdíš v dotazníku z 2026-12-05.\n3. Do kalkulácie zatiaľ nič nejde samo. Panel na potvrdenie riadkov príde v ďalšom kroku.\nTesty: 414 passed, 0 failed, 0 skipped.",
+  "zavaznost": "poznamka",
+  "vetva": "feature/vytazenie-vykresu",
+  "commit": null,
+  "subory": [
+    ".agents/skills/eos-vytazenie-vykresu/SKILL.md",
+    "scripts/calc/kontroly.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

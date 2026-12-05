@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eos.local/tools/vytazenie_vykresu.schema.json",
+  "title": "Vyťaženie výkresov zákazky v0",
+  "description": "Nástrojový formát (ADR-0034 krok 1 a 2), nie kontrakt EOS. Návrh AI z PDF výkresov zákazky a nálezy kontrol v kóde. Ukladá sa iba v intake/_eos/vytazenia/ mimo gitu. Do kalkulácie ide iba riadok, ktorý potvrdí človek.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "status", "createdAt", "model", "apiCalls", "jobRef", "orderQuantity", "drawings", "items", "questions", "findings"],
+  "properties": {
+    "formatVersion": { "const": "0.1.0" },
+    "status": { "const": "draft" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "model": { "type": "string" },
+    "apiCalls": { "type": "integer", "minimum": 0 },
+    "jobRef": { "type": "string", "pattern": "^JOB-[0-9]{4}-[0-9]{4}$" },
+    "orderQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source"],
+      "description": "Množstvo zákazky, ak je v podkladoch. Inak value null.",
+      "properties": {
+        "value": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "source": { "type": ["string", "null"], "maxLength": 300 }
+      }
+    },
+    "drawings": { "type": "array", "items": { "$ref": "#/$defs/drawing" } },
+    "items": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "itemId"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "itemId": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+  },
+  "$defs": {
+    "confidence": { "enum": ["high", "medium", "low"] },
+    "drawing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "sha256", "page", "drawingNumber", "sheet", "sheetsTotal", "title", "revision", "material", "heatTreatment", "notes", "references"],
+      "properties": {
+        "file": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "page": { "type": "integer", "minimum": 1 },
+        "drawingNumber": { "type": ["string", "null"], "maxLength": 120 },
+        "sheet": { "type": ["integer", "null"], "minimum": 1 },
+        "sheetsTotal": { "type": ["integer", "null"], "minimum": 1 },
+        "title": { "type": ["string", "null"], "maxLength": 300 },
+        "revision": { "type": ["string", "null"], "maxLength": 60 },
+        "material": { "type": ["string", "null"], "maxLength": 200 },
+        "heatTreatment": { "type": ["string", "null"], "maxLength": 300 },
+        "notes": { "type": "array", "items": { "type": "string", "maxLength": 500 } },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "text"],
+            "properties": {
+              "kind": { "enum": ["cad", "attachment", "sheet", "standard", "other"] },
+              "text": { "type": "string", "minLength": 1, "maxLength": 300 }
+            }
+          }
+        }
+      }
+    },
+    "stock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["designation", "shape", "dims"],
+      "properties": {
+        "designation": { "type": "string", "minLength": 1, "maxLength": 120, "description": "Polotovar presne ako na výkrese, napr. PL 25x465x510." },
+        "shape": { "enum": ["plate", "round_bar", "round_tube", "rect_tube", "other"] },
+        "dims": {
+          "type": "object",
+          "description": "plate: t, w, l · round_bar: d, l · round_tube: d, t, l · rect_tube: a, b, t, l (mm).",
+          "propertyNames": { "enum": ["t", "w", "l", "d", "a", "b"] },
+          "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "file", "page", "sheet", "assembly", "position", "quantity", "quantityTotal", "kind", "name", "stock", "grade", "stockDimsOnView", "finishedDims", "location", "confidence", "confidenceReason"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^P[0-9]+$" },
+        "file": { "type": "string", "minLength": 1 },
+        "page": { "type": "integer", "minimum": 1 },
+        "sheet": { "type": ["integer", "null"], "minimum": 1 },
+        "assembly": { "type": ["string", "null"], "maxLength": 200, "description": "Zostava alebo diel, ku ktorému riadok patrí, napr. STĹP (44)." },
+        "position": { "type": ["string", "null"], "maxLength": 40 },
+        "quantity": { "type": ["number", "null"], "minimum": 0, "description": "Počet kusov na jednu zostavu podľa rozpisky." },
+        "quantityTotal": { "type": ["number", "null"], "minimum": 0, "description": "Celkový počet kusov uvedený na liste dielu (napr. krúžok 3ks), ak je." },
+        "kind": { "enum": ["stock", "purchased", "subassembly", "finished_part"] },
+        "name": { "type": ["string", "null"], "maxLength": 300 },
+        "stock": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/stock" }] },
+        "grade": { "type": ["string", "null"], "maxLength": 120 },
+        "stockDimsOnView": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "Kóty na pohľade, ktoré majú zodpovedať rozmeru polotovaru (kontrola čítania)." },
+        "finishedDims": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "Hotové rozmery dielu na pohľade (kontrola prídavku)." },
+        "location": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["description", "bbox"],
+          "properties": {
+            "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+            "bbox": {
+              "type": ["array", "null"],
+              "description": "Obdĺžnik na strane ako podiel šírky a výšky: [x0, y0, x1, y1], ľavý horný roh = 0,0.",
+              "items": { "type": "number", "minimum": 0, "maximum": 1 },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "confidenceReason": { "type": ["string", "null"], "maxLength": 500 },
+        "crop": { "type": ["string", "null"], "description": "Cesta k výrezu výkresu v podkladoch zákazky, ak sa vytvoril." }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "text", "itemId", "file"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[a-z_]+$" },
+        "severity": { "enum": ["error", "question", "info"] },
+        "text": { "type": "string", "minLength": 1 },
+        "itemId": { "type": ["string", "null"] },
+        "file": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

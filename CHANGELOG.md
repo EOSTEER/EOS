@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## Vyťaženie výkresu a kontroly v kóde (ADR-0034 krok 1 a 2, ADR-0035 Draft) - 2026-12-05
+
+- **Nástroj `scripts/ai/vytazenie_vykresu.py`** (`python -m scripts.ai.vytazenie_vykresu JOB-…`): pošle každý PDF výkres zákazky do Claude API ako dokument, Claude vyplní formulár cez nástroj `zapis_vytazenie` (pozícia, počet, polotovar, akosť, kóty, miesto na výkrese s obdĺžnikom, istota, odkazy na CAD a listy, otázky). Kód výsledok upraví, vynechá neplatné údaje a uloží návrh do `intake/_eos/vytazenia/<zákazka>.json` mimo gitu. Bez `aiProcessingAllowed: true` nič neodošle. Do AI ide iba PDF, nie názov zákazky ani e-mail. Udalosť `drawing.extract` v audite.
+- **Pokyny pre Clauda sú skill `eos-vytazenie-vykresu`.** Ten istý text používa Claude Code pri ručnej skúške aj nástroj na serveri (vzor ADR-0033).
+- **Formát návrhu** `scripts/ai/vytazenie_vykresu.schema.json` (nástrojový, nie kontrakt EOS).
+- **Kontroly `scripts/calc/kontroly.py`** (čistý kód, bez AI): označenie polotovaru ↔ rozmery od AI, kóty na pohľade ↔ polotovar, hotový rozmer ≤ polotovar (prídavok), chýbajúca akosť a počet, istota čítania, chýbajúce listy výkresu, krížová kontrola počtov podzostáv medzi listami, odkaz na CAD bez modelu v zákazke, chýbajúce množstvo zákazky. Na ručnom vyťažení piatich výkresov reálnej zákazky: 34 kót sedí, 3 chyby (chýbajúce listy, CAD, množstvo), 6 otázok.
+- **Výrezy `scripts/ai/vyrezy.py`** ([ADR-0035](adr/ADR-0035_PDF_rendering_for_drawing_crops.md), Draft): podľa obdĺžnika od AI vyreže miesto z výkresu a uloží PNG do podkladov zákazky. Nová voliteľná závislosť `.[pdf]` (`pypdfium2`, `Pillow`), doplnená do `tests.yml`, `claude-review.yml`, `eos-deploy.sh` a `SERVER.md`. **Na serveri treba raz doinštalovať `.[pdf]` a obnoviť kópiu `eos-deploy`** (SERVER.md krok 7), inak automatické nasadenie odmietne nový commit pre preskočený test.
+- Testy: 407 → 414 (`tests/test_vytazenie_vykresu.py`). Panel návrhu v UI a prevzatie riadkov do kalkulácie sú ďalší krok (ADR-0034 krok 4).
+
 ## Parametre a vzorce so zdrojom v UI (ADR-0034, návrh) - 2026-12-05
 
 Šesť funkcií podľa ADR-0034 v UI v0, všetko nástrojové formáty mimo kontraktov EOS:

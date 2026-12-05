@@ -15,7 +15,7 @@ set -euo pipefail
 APP_DIR="${EOS_APP_DIR:-/home/eos/eos}"
 STATE_DIR="${EOS_DEPLOY_STATE:-$HOME/.cache/eos-deploy}"
 BRANCH="${EOS_DEPLOY_BRANCH:-main}"
-EXTRAS="${EOS_DEPLOY_EXTRAS:-ui,import,ai,cloudflare}"
+EXTRAS="${EOS_DEPLOY_EXTRAS:-ui,import,ai,cloudflare,pdf}"
 SERVICE="${EOS_SERVICE:-eos-ui.service}"
 RESTART_CMD="${EOS_RESTART_CMD:-sudo -n /usr/bin/systemctl restart $SERVICE}"
 HEALTH_URL="${EOS_HEALTH_URL:-http://127.0.0.1:8000/}"
