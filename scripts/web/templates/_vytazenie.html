@@ -40,15 +40,32 @@
     <div class="scen">
       <div>Položiek<br><b>{{ vytazenie["items"]|length }}</b></div>
       <div>Chyby<br><b class="{{ 'diff-pos' if chyby else '' }}">{{ chyby|length }}</b></div>
-      <div>Otázky<br><b>{{ otazky|length + vytazenie.questions|length }}</b></div>
+      <div>Upozornenia<br><b>{{ otazky|length }}</b></div>
+      <div>Otázky AI<br><b>{{ vytazenie.questions|length }}</b></div>
       <div>Návrh v kalkulácii<br><b>{{ navrhy.sedi }}</b> sedí · <b>{{ navrhy.otazka }}</b> otázka · <b>{{ navrhy.chyba }}</b> chyba</div>
     </div>
     {% if chyby or otazky or vytazenie.questions %}
-    <ul class="alerts" style="margin-top:10px">
-      {% for n in chyby %}<li class="bad"><span>{{ n.text }}</span><span class="meta">{{ n.code }}{% if n.file %} · {{ n.file }}{% endif %}</span></li>{% endfor %}
-      {% for n in otazky %}<li><span>{{ n.text }}</span><span class="meta">{{ n.code }}</span></li>{% endfor %}
-      {% for q in vytazenie.questions %}<li><span>{{ q.text }}</span><span class="meta">otázka AI</span></li>{% endfor %}
-    </ul>
+    {# Filter bez JavaScriptu: prepínače (radio) pred zoznamom, CSS skryje ostatné druhy. Predvolene chyby, ak sú. #}
+    {% set prvy = "chyby" if chyby else ("upozornenia" if otazky else "otazky") %}
+    {% set skupiny = otazky|groupby("code") %}
+    <div class="vyt-nalezy">
+      {% for key in ("vsetko", "chyby", "upozornenia", "otazky") %}
+      <input type="radio" class="vf-radio" name="vf-{{ jobRef }}" id="vf-{{ key }}-{{ jobRef }}" value="{{ key }}" {% if key == prvy %}checked{% endif %}>
+      {% endfor %}
+      <div class="vf-seg" role="radiogroup" aria-label="Zobraziť nálezy">
+        <label for="vf-vsetko-{{ jobRef }}" class="vf-vsetko">Všetko <b>{{ chyby|length + otazky|length + vytazenie.questions|length }}</b></label>
+        <label for="vf-chyby-{{ jobRef }}" class="vf-chyby">Chyby <b>{{ chyby|length }}</b></label>
+        <label for="vf-upozornenia-{{ jobRef }}" class="vf-upozornenia">Upozornenia <b>{{ otazky|length }}</b></label>
+        <label for="vf-otazky-{{ jobRef }}" class="vf-otazky">Otázky AI <b>{{ vytazenie.questions|length }}</b></label>
+      </div>
+      {% if skupiny|length > 1 %}<p class="vf-druhy small muted">Upozornenia podľa druhu: {% for g in skupiny %}<code>{{ g.grouper }}</code> {{ g.list|length }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+      <ul class="alerts vf-zoznam">
+        {% for n in chyby %}<li class="bad f-chyby"><span>{{ n.text }}</span><span class="meta">{{ n.code }}{% if n.file %} · {{ n.file }}{% endif %}</span></li>{% endfor %}
+        {% for n in otazky %}<li class="f-upozornenia"><span>{{ n.text }}</span><span class="meta">{{ n.code }}{% if n.file %} · {{ n.file }}{% endif %}</span></li>{% endfor %}
+        {% for q in vytazenie.questions %}<li class="info f-otazky"><span>{{ q.text }}</span><span class="meta">otázka AI</span></li>{% endfor %}
+      </ul>
+      <p class="vf-prazdne small muted">V tejto skupine nie je nič.</p>
+    </div>
     {% endif %}
     {% if navrhy.sedi %}
     <button class="primary" style="margin-top:10px" hx-post="/zakazka/{{ jobRef }}/navrh/potvrdit" hx-target="#kalkulacia" hx-swap="innerHTML">

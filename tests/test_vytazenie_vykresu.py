@@ -284,6 +284,10 @@ class AutomatickeVytazenieUiTests(unittest.TestCase):
         stranka = self.client.get(f"/zakazka/{job}").text
         self.assertIn("Návrh pripravený", stranka)
         self.assertIn("návrh AI", stranka)
+        self.assertIn('class="alerts vf-zoznam"', stranka)  # nálezy sú za filtrom chyby / upozornenia / otázky AI
+        self.assertIn('class="vf-seg"', stranka)
+        self.assertEqual(stranka.count('class="vf-radio"'), 4)
+        self.assertEqual(stranka.count(" checked>"), 1)
         kalk = json.loads((self.intake / "_eos" / "kalkulacie" / f"{job}.json").read_text(encoding="utf-8"))
         self.assertEqual(kalk["mnozstvo"], 4)                            # z pečiatky
         self.assertEqual(kalk["material"][0]["kg"], 50 * 80 * 2 * 2 * 4)  # w·l·koef × 2 ks × 4 ks zákazky

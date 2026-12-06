@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Návrh z výkresu: filter chyby / upozornenia / otázky AI - 2026-12-06
+
+Panel **Návrh z výkresu** už nezaberá celú stránku: nad nálezmi je prepínač **Všetko / Chyby / Upozornenia / Otázky AI** s počtami (predvolene chyby, ak sú), zoznam má obmedzenú výšku s posúvaním a pri upozorneniach je prehľad podľa druhu (napr. `istota_citania`, `pocet_chyba`). Súhrnné okienka rozlišujú upozornenia z kontrol a otázky AI. Bez JavaScriptu (prepínače a CSS v `eos.css`), test v `tests/test_vytazenie_vykresu.py`.
+
 ## Vyťaženie výkresu: počet v krúžku, hotové kóty, otázky pre Marca - 2026-12-05
 
 Podľa prvého ostrého čítania výkresu F58 na serveri (63 položiek, 44 riadkov bez nálezu): skill `eos-vytazenie-vykresu` výslovne berie číslo v krúžku („3ks“) ako `quantityTotal` pri každom riadku výkresu, prázdny počet pri jednodielnom výkrese ako 1 a do `stockDimsOnView` dáva iba kóty rovnaké s polotovarom (hotové rozmery patria do `finishedDims`). Kontrola rozlišuje kótu menšiu než polotovar (`kota_mensia`, možný prídavok) od kóty väčšej než polotovar (`kota_nesedi`); obe ostávajú otázkou, lebo pravidlo o prídavku určuje Marco. Dotazník 2026-12-05 doplnený o otázky 22 (skratky PL, KR, TRKR, TROBD) a 23 (význam čísla v krúžku).
