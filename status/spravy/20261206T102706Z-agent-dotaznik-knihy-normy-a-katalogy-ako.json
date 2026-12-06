@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261206T102706Z-agent-dotaznik-knihy-normy-a-katalogy-ako",
+  "cas": "2026-12-06T10:27:06Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "otazka",
+  "stav": "otvorene",
+  "tema": "Dotazník: knihy, normy a katalógy ako zdroje vzorcov",
+  "text": "Prosím vyplň dotazník. Rozhoduje, ktoré knihy a normy firma kúpi (napr. Strojnické tabulky, DIN 6935) a ktoré vzorce doplníme ako prvé. Odpovede stačí napísať pod otázky alebo povedať agentovi.",
+  "zavaznost": null,
+  "vetva": "docs/zdroje-kniznica-otazky",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-12-06_zdroje-a-kniznica_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
