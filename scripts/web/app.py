@@ -28,7 +28,7 @@ from scripts.calc import import_sablona as I
 from scripts.calc import kalkulacia as K
 from scripts import gmail as G
 from scripts import prevadzka as P
-from scripts.ai.nastroje import Nastroje
+from scripts.ai.nastroje import Nastroje, price_search_from_settings
 from scripts.status import spravy as S
 from scripts.export_viewer import AREAS, TRANSLATIONS, load_schemas, load_translations
 
@@ -171,7 +171,9 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
         else:
             G.delete_config(path)
     prevadzka = P.Prevadzka(sklad.intake)
-    eos_nastroje = Nastroje(root, prevadzka, nastenka)
+    # ADR-0038: hľadanie cien v chate iba pri EOS_CHAT_CENY=1 (predvolene vypnuté).
+    eos_nastroje = Nastroje(root, prevadzka, nastenka,
+                            price_search=price_search_from_settings() if os.getenv("EOS_CHAT_CENY") == "1" else None)
     supplier_proposal = claude_chat.register(app, sablony, sklad.intake / "_eos" / "chat", nastenka, eos_nastroje)
     prevadzka_ui.register(app, sablony, prevadzka, gmail_provider, gmail_saver, supplier_proposal)
     laser_ui.register(app, sablony, sklad.intake, sklad, prevadzka, prevadzka_ui.next_quote_number,

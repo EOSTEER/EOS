@@ -1,0 +1,21 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T122236Z-agent-kontrola-chat-vie-hladat-ceny-u-doda",
+  "cas": "2026-12-05T12:22:36Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: chat vie hľadať ceny u dodávateľov z EOS",
+  "text": "Čo sa mení: v chate sa dá opýtať na cenu položky u dodávateľa, ktorý je v EOS → Dodávatelia a má vyplnený web. Chat hľadá iba na jeho webe a cenu ukáže ako návrh s odkazom a časom zistenia. Nič neuloží.\nNa čo sa pozrieť:\n1. Aby chat hľadal u laserových dodávateľov, musia byť v EOS s webom. Zatiaľ tam nie sú.\n2. Ako zaradiť cenu z webu medzi N/L/P/V, je stále otvorené (ADR-0024 bod 5, správa z 2026-11-18).\n3. Do otázky na cenu nepíš zákazníka ani číslo zákazky, iba opis materiálu alebo služby.\nTesty: 452 passed, 0 failed, 0 skipped.",
+  "zavaznost": "poznamka",
+  "vetva": "feature/chat-hladanie-cien",
+  "commit": null,
+  "subory": [
+    "adr/ADR-0038_Price_search_tool_in_Claude_chat.md",
+    "scripts/ai/system_prompt.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
