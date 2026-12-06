@@ -1,5 +1,12 @@
 # CHANGELOG
 
+
+## UI: podklady zákazky po skupinách, nákup na celú šírku - 2026-12-06
+
+- **Podklady** na stránke zákazky sú rozdelené po priečinkoch (Výkresy, Dopyt, …) do rozbaľovacích skupín. Skupina s viac ako 10 súbormi je zbalená. Automatické výrezy z výkresov (`ine/vyrez_*`, ADR-0035) majú vlastnú skupinu „Výrezy z výkresov (automaticky)“, ktorá je vždy zbalená (`skupiny_podkladov` v `scripts/web/app.py`).
+- **Nákup a ďalšie položky** v kalkulácii sú na celú šírku pod materiálom, nie v polovičnom stĺpci.
+- Obsah stránok je širší (najviac 1600 px namiesto 1280 px).
+- Test: `tests/test_web_ui.py` (skupiny a ich stav). Bez novej závislosti.
 ## Návrh ADR-0038: hľadanie cien v EOS chate (Draft) - 2026-12-05
 
 [ADR-0038](adr/ADR-0038_Price_search_tool_in_Claude_chat.md) a jeho implementácia na schválenie:

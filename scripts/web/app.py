@@ -48,6 +48,27 @@ PRIECINKY = {"vykresy": "Výkresy", "modely": "3D modely", "dopyt": "Dopyt", "po
              "objednavka": "Objednávka", "vyroba": "Výroba", "merania": "Merania",
              "korespondencia": "Korešpondencia", "ine": "Iné"}
 
+# Skupina s viac podkladmi sa na stránke zákazky zobrazí zbalená; výrezy z výkresov vždy zbalené.
+SKUPINA_OTVORENA_DO = 10
+VYREZY = "vyrezy"
+
+
+def skupiny_podkladov(subory: list[dict]) -> list[dict]:
+    """Podklady zákazky po priečinkoch v poradí PRIECINKY; automatické výrezy (ADR-0035) zvlášť na konci."""
+    skupiny: dict[str, list[dict]] = {}
+    for f in subory:
+        cesta = str(f.get("path", ""))
+        priecinok = cesta.split("/", 1)[0] if "/" in cesta else ""
+        if priecinok == "ine" and cesta.split("/")[-1].startswith("vyrez_"):
+            priecinok = VYREZY
+        skupiny.setdefault(priecinok, []).append(f)
+    poradie = [*PRIECINKY, *sorted(k for k in skupiny if k not in PRIECINKY and k != VYREZY), VYREZY]
+    nazvy = {**PRIECINKY, VYREZY: "Výrezy z výkresov (automaticky)", "": "Bez priečinka"}
+    return [{"kluc": k, "nazov": nazvy.get(k, k), "subory": skupiny[k],
+             "otvorena": k != VYREZY and len(skupiny[k]) <= SKUPINA_OTVORENA_DO}
+            for k in poradie if k in skupiny]
+
+
 TU = Path(__file__).resolve().parent
 ROOT = TU.parents[1]
 
@@ -137,6 +158,7 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
     sablony.env.filters["cas"] = cas
     sablony.env.filters["rozdiel"] = rozdiel
     sablony.env.filters["zmena"] = zmena
+    sablony.env.globals["skupiny_podkladov"] = skupiny_podkladov
     sablony.env.globals.update(LUDIA=S.LUDIA, PRE=S.PRE, TYPY=S.TYPY, ZAVAZNOST=S.ZAVAZNOST,
                                PRIECINKY=PRIECINKY, POLOZKY_PONUKY=POLOZKY_PONUKY)
     # Verzia statických súborov v odkazoch (?v=…): po aktualizácii EOS prehliadač nenačíta starý CSS/JS z cache.

@@ -22,7 +22,7 @@ a { color: var(--blue); }
 h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: .01em; margin: 0; text-wrap: balance; }
 h1 { font-size: 2.2rem; line-height: 1.05; } h2 { font-size: 1.5rem; } h3 { font-size: 1.15rem; }
 code, .mono { font-family: var(--mono); font-size: .85em; }
-.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 20px 48px; display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+.wrap { max-width: 1600px; margin: 0 auto; padding: 20px 20px 48px; display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
 .top { background: var(--ink); color: var(--paper); }
 .top .wrap { padding-block: 10px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
 .brand { font-family: var(--display); font-weight: 700; font-size: 1.6rem; letter-spacing: .04em; color: var(--paper); text-decoration: none; }
@@ -75,6 +75,9 @@ button.link { border: 0; background: none; color: var(--blue); padding: 0; text-
 .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .files li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
 .files .desc { color: var(--ink-2); font-size: .85rem; flex-basis: 100%; }
+details.podklady { margin: 0 0 6px; }
+details.podklady > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+details.podklady > .files { margin: 2px 0 8px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 .card { background: var(--sheet); border: 1px solid var(--line); padding: 10px 12px; display: grid; gap: 4px; align-content: start; }
 .card .orig { font-family: var(--mono); font-size: .72rem; color: var(--ink-2); }
