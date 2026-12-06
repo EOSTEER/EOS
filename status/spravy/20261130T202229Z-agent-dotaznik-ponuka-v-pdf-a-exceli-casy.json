@@ -5,7 +5,7 @@
   "autor": "agent",
   "pre": "marco",
   "typ": "otazka",
-  "stav": "otvorene",
+  "stav": "vyriesene",
   "tema": "Dotazník: ponuka v PDF a Exceli, časy z výkresu",
   "text": "Prosím vyplň dotazník až po dotazníku „čo má EOS reálne robiť“. Prejdi ho spolu s Claudom: v priečinku EOS mu napíš „Prejdime spolu dotazník docs/handoff/2026-11-29_ponuka-a-odhad-casov_otazky.md. Pýtaj sa ma po jednej otázke.“ Časti, ktoré si v prvom dotazníku označil ako nepotrebné, preskoč.",
   "zavaznost": null,
@@ -15,6 +15,6 @@
     "docs/handoff/2026-11-29_ponuka-a-odhad-casov_otazky.md"
   ],
   "odpovedNa": null,
-  "vyriesil": null,
-  "vyriesene": null
+  "vyriesil": "agent",
+  "vyriesene": "2026-12-06T10:46:41Z"
 }

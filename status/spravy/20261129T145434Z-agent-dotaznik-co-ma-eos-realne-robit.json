@@ -5,7 +5,7 @@
   "autor": "agent",
   "pre": "marco",
   "typ": "otazka",
-  "stav": "otvorene",
+  "stav": "vyriesene",
   "tema": "Dotazník: čo má EOS reálne robiť",
   "text": "Prosím vyplň dotazník, najlepšie ako prvý z otvorených. Prejdi ho spolu s Claudom: v priečinku EOS mu napíš „Prejdime spolu dotazník docs/handoff/2026-11-29_co-ma-eos-robit_otazky.md. Pýtaj sa ma po jednej otázke.“ Najdôležitejšie sú otázky 1 až 7. Otázky vychádzajú aj z tvojich 7 zákaziek v EOS.",
   "zavaznost": null,
@@ -15,6 +15,6 @@
     "docs/handoff/2026-11-29_co-ma-eos-robit_otazky.md"
   ],
   "odpovedNa": null,
-  "vyriesil": null,
-  "vyriesene": null
+  "vyriesil": "agent",
+  "vyriesene": "2026-12-06T10:46:41Z"
 }

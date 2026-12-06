@@ -1,5 +1,7 @@
 # Otázky: kalkulačka laserového rezania
 
+> **Nahradené 2026-12-06:** otázky z tohto dotazníka sú bez duplicít v spoločnom dotazníku `docs/handoff/2026-12-06_spolocny-dotaznik_otazky.md`. Odpovedaj tam. Tento súbor ostáva ako história.
+
 **Prečo:** Podľa odpovedí sa potvrdí alebo upraví model ceny (ADR-0036) a pravidlá modulu EOS Laser (ADR-0037): diely zákazky, schválenie, výrobný balík, dodávatelia, AI a CAM.
 **Od:** agent (Claude) · **Pre:** Marco · **Čo sa s odpoveďami stane:** zapíšu sa do ADR-0036 a ADR-0037; predvoľby v kóde sa podľa nich upravia a testy doplnia
 **Dátum:** 2026-12-05

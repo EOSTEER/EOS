@@ -1,5 +1,7 @@
 # Otázky: návrh ponuky z podkladov zákazky
 
+> **Nahradené 2026-12-06:** otázky z tohto dotazníka sú bez duplicít v spoločnom dotazníku `docs/handoff/2026-12-06_spolocny-dotaznik_otazky.md`. Odpovedaj tam. Tento súbor ostáva ako história.
+
 **Prečo:** Podľa odpovedí sa doplní ADR-0033 (Claude prečíta podklady zákazky, nájde materiál a diely u dodávateľov a na webe a opýta sa ťa na nejasnosti).
 **Od:** agent (Claude) pre Robina · **Pre:** Marco · **Čo sa s odpoveďami stane:** zapíšu sa do ADR-0033 a podľa nich sa naprogramuje prvá skúška na starých zákazkách
 **Dátum:** 2026-12-01

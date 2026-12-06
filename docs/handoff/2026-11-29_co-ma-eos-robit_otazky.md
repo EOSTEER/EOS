@@ -1,5 +1,7 @@
 # Otázky: čo má EOS reálne robiť
 
+> **Nahradené 2026-12-06:** otázky z tohto dotazníka sú bez duplicít v spoločnom dotazníku `docs/handoff/2026-12-06_spolocny-dotaznik_otazky.md`. Odpovedaj tam. Tento súbor ostáva ako história.
+
 **Prečo:** EOS už vie veľa vecí, ale nemáme od teba zapísané, ktorá z nich je hlavná, kto ju bude používať a čo musí fungovať, aby si prestal používať Excel. Bez toho Robino nevie, čo dokončiť, čo zjednodušiť a čo odložiť.
 **Od:** agent (Claude) pre Robina · **Pre:** Marco · **Čo sa s odpoveďami stane:** Robino podľa nich spíše cieľ produktu a poradie práce do `ROADMAP.md` a `BACKLOG.md`. Časti, ktoré nepotrebuješ, navrhne odložiť (cez ADR, nič sa nezmaže bez tvojho súhlasu).
 **Dátum:** 2026-11-29

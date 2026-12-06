@@ -5,7 +5,7 @@
 - [RFC-0004: modul EOS Laser – posúdenie, architektúra, plán, kritériá MVP](rfc/RFC-0004_EOS_Laser_Module.md)
 - [ADR-0036: kalkulačka laserového rezania z DXF](../adr/ADR-0036_Laser_cutting_quote_calculator_from_DXF.md)
 - [ADR-0037: diely zákazky, schválenie, výrobný balík, dodávatelia, AI a CAM](../adr/ADR-0037_Laser_module_parts_approval_packages.md)
-- [Dotazník pre Marca](handoff/2026-12-05_laser-kalkulacka_otazky.md)
+- [Dotazník pre Marca](handoff/2026-12-06_spolocny-dotaznik_otazky.md) (spoločný, nahrádza staršie dotazníky)
 
 ## EngineeringItem v1
 

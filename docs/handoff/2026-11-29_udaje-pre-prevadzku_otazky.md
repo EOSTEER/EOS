@@ -1,5 +1,7 @@
 # Otázky: údaje zákazníkov na serveri a čo smie vidieť Claude
 
+> **Nahradené 2026-12-06:** otázky z tohto dotazníka sú bez duplicít v spoločnom dotazníku `docs/handoff/2026-12-06_spolocny-dotaznik_otazky.md`. Odpovedaj tam. Tento súbor ostáva ako história.
+
 **Prečo:** Pred spustením EOS na serveri treba vedieť, ktoré údaje tam smú byť a čo z nich smie čítať Claude. Odpovede uzavrú otázku 8 z 2026-11-04, rozhodnutia D1–D4 z plánu chatu a tri otvorené správy na nástenke.
 **Od:** agent (Claude) pre Robina · **Pre:** Marco · **Čo sa s odpoveďami stane:** podľa nich Robino nastaví server a prenesie údaje z prototypu, agent upraví bránu Clauda (`scripts/ai/brana.py`) a zapíše rozhodnutia do ADR-0025, ADR-0027 a ADR-0024
 **Dátum:** 2026-11-29
