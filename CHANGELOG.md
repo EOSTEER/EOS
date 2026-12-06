@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## UI: podklady zákazky po skupinách, nákup na celú šírku - 2026-12-06
+
+- **Podklady** na stránke zákazky sú rozdelené po priečinkoch (Výkresy, Dopyt, …) do rozbaľovacích skupín. Skupina s viac ako 10 súbormi je zbalená. Automatické výrezy z výkresov (`ine/vyrez_*`, ADR-0035) majú vlastnú skupinu „Výrezy z výkresov (automaticky)“, ktorá je vždy zbalená (`skupiny_podkladov` v `scripts/web/app.py`).
+- **Nákup a ďalšie položky** v kalkulácii sú na celú šírku pod materiálom, nie v polovičnom stĺpci.
+- Obsah stránok je širší (najviac 1600 px namiesto 1280 px).
+- Test: `tests/test_web_ui.py` (skupiny a ich stav). Bez novej závislosti.
+
 ## Návrh z výkresu: filter chyby / upozornenia / otázky AI - 2026-12-06
 
 Panel **Návrh z výkresu** už nezaberá celú stránku: nad nálezmi je prepínač **Všetko / Chyby / Upozornenia / Otázky AI** s počtami (predvolene chyby, ak sú), zoznam má obmedzenú výšku s posúvaním a pri upozorneniach je prehľad podľa druhu (napr. `istota_citania`, `pocet_chyba`). Súhrnné okienka rozlišujú upozornenia z kontrol a otázky AI. Bez JavaScriptu (prepínače a CSS v `eos.css`), test v `tests/test_vytazenie_vykresu.py`.

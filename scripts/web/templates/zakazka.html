@@ -19,16 +19,21 @@
 <div class="grid-nahlad">
   <section class="panel" aria-labelledby="h-podklady">
     <h3 id="h-podklady">Podklady ({{ z.subory|length }})</h3>
-    <ul class="files">
-    {% for f in z.subory %}
-      <li><span class="chip">{{ f.category }}</span>
-        {% if f.path in z.nahlady %}<a href="/zakazka/{{ z.jobRef }}/subor/{{ f.path|urlencode }}" target="nahlad"><code>{{ f.path }}</code></a>
-        {% else %}<code>{{ f.path }}</code>{% endif %}
-        {% if f.sourceClass %}<span class="chip blue">{{ f.sourceClass }}</span>{% endif %}
-        {% if f.description %}<span class="desc">{{ f.description }}</span>{% endif %}</li>
-    {% else %}<li class="muted">Zatiaľ bez podkladov.</li>
+    {% for s in skupiny_podkladov(z.subory) %}
+    <details class="podklady" data-skupina="{{ s.kluc }}"{% if s.otvorena %} open{% endif %}>
+      <summary>{{ s.nazov }} <span class="muted small">({{ s.subory|length }})</span></summary>
+      <ul class="files">
+      {% for f in s.subory %}
+        <li><span class="chip">{{ f.category }}</span>
+          {% if f.path in z.nahlady %}<a href="/zakazka/{{ z.jobRef }}/subor/{{ f.path|urlencode }}" target="nahlad"><code>{{ f.path }}</code></a>
+          {% else %}<code>{{ f.path }}</code>{% endif %}
+          {% if f.sourceClass %}<span class="chip blue">{{ f.sourceClass }}</span>{% endif %}
+          {% if f.description %}<span class="desc">{{ f.description }}</span>{% endif %}</li>
+      {% endfor %}
+      </ul>
+    </details>
+    {% else %}<p class="muted">Zatiaľ bez podkladov.</p>
     {% endfor %}
-    </ul>
     <form class="upload" method="post" action="/zakazka/{{ z.jobRef }}/podklady" enctype="multipart/form-data">
       <label class="lbl" for="subory">Pridať podklady</label>
       <input id="subory" type="file" name="subory" multiple required>

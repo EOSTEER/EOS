@@ -3,6 +3,7 @@
 Potrebuje voliteľné závislosti `ui` (fastapi, jinja2, httpx); bez nich sa testy preskočia.
 """
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -51,6 +52,21 @@ class WebUiTests(unittest.TestCase):
         self.assertIn("nemá kalkuláciu", self.client.get("/zakazka/JOB-2026-9002").text)
         self.assertEqual(self.client.get("/zakazka/JOB-2026-9999").status_code, 404)
         self.assertEqual(self.client.get("/zakazka/nieco").status_code, 404)
+
+    def test_documents_are_grouped_in_collapsible_folders(self):
+        """Podklady po priečinkoch; veľká skupina a automatické výrezy sú zbalené."""
+        d = self.intake / "JOB-2026-9002"
+        for rel in ["vykresy/fiktivny.pdf", "dopyt/dopyt.txt", "ine/poznamka.txt",
+                    *[f"ine/vyrez_fiktivny_s1_P{i}.png" for i in range(1, 4)],
+                    *[f"modely/diel{i}.step" for i in range(11)]]:
+            (d / rel).parent.mkdir(parents=True, exist_ok=True)
+            (d / rel).write_bytes(b"x")
+        job_intake.cmd_scan(d)
+        html = self.client.get("/zakazka/JOB-2026-9002").text
+        skupiny = re.findall(r'<details class="podklady" data-skupina="([^"]*)"( open)?>', html)
+        self.assertEqual(skupiny, [("vykresy", " open"), ("modely", ""), ("dopyt", " open"), ("ine", " open"), ("vyrezy", "")])
+        self.assertIn("Výrezy z výkresov (automaticky)", html)
+        self.assertIn("Podklady (17)", html)
 
     def test_editing_time_recalculates_saves_and_logs(self):
         r = self.client.post("/zakazka/JOB-2026-9001/operacia/O1", data={"casNaKusMin": "90"})

@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261206T104724Z-agent-kontrola-podklady-v-rozbalovacich-sk",
+  "cas": "2026-12-06T10:47:24Z",
+  "autor": "agent",
+  "pre": "oba",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: podklady v rozbaľovacích skupinách, nákup na celú šírku",
+  "text": "Čo sa mení: podklady zákazky sú po priečinkoch v rozbaľovacích skupinách; automatické výrezy z výkresov sú v samostatnej zbalenej skupine. Panel Nákup a ďalšie položky je na celú šírku. Obsah všetkých stránok je širší (1600 px).\nNa čo sa pozrieť:\n1. Marco: skontroluj, či ti vyhovuje, že skupina nad 10 súborov je zbalená.\n2. Robino: širšie rozloženie platí pre všetky stránky (.wrap v eos.css).\n3. Výrezy sa pri opakovanom vyťažení ukladajú znova s príponou -2 (sklad.uloz_podklad nič neprepisuje), preto ich pribúda. Samostatná úloha, ak to treba riešiť.\nTesty: 451 passed, 0 failed, 0 skipped.",
+  "zavaznost": "poznamka",
+  "vetva": "feature/podklady-rozbalovacie",
+  "commit": null,
+  "subory": [
+    "scripts/web/templates/zakazka.html",
+    "scripts/web/templates/_kalkulacia.html",
+    "scripts/web/static/eos.css"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
