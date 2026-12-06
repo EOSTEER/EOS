@@ -5,7 +5,7 @@
   "autor": "agent",
   "pre": "marco",
   "typ": "otazka",
-  "stav": "otvorene",
+  "stav": "vyriesene",
   "tema": "Dotazník: návrh ponuky z podkladov zákazky",
   "text": "Prosím vyplň dotazník k tvojmu nápadu: Claude prečíta podklady zákazky, nájde materiál a diely u dodávateľov a na webe a opýta sa ťa na nejasnosti (ADR-0033). Robino zatiaľ povolil všetko okrem mena odosielateľa; ak chceš inak, napíš to v otázke 1.",
   "zavaznost": null,
@@ -15,6 +15,6 @@
     "docs/handoff/2026-12-01_navrh-ponuky-zo-suborov_otazky.md"
   ],
   "odpovedNa": null,
-  "vyriesil": null,
-  "vyriesene": null
+  "vyriesil": "agent",
+  "vyriesene": "2026-12-06T10:46:41Z"
 }

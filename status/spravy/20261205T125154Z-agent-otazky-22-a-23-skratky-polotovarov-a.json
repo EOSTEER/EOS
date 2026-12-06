@@ -5,7 +5,7 @@
   "autor": "agent",
   "pre": "marco",
   "typ": "otazka",
-  "stav": "otvorene",
+  "stav": "vyriesene",
   "tema": "Otázky 22 a 23: skratky polotovarov a číslo v krúžku",
   "text": "Po prvom čítaní výkresu F58 v EOS: potvrď prosím skratky z rozpisky (PL, KR, TRKR, TROBD) a čo znamená číslo v krúžku pri pečiatke („3ks“). Otázky 22 a 23 sú na konci dotazníka.",
   "zavaznost": "dolezite",
@@ -15,6 +15,6 @@
     "docs/handoff/2026-12-05_vzorce-a-zdroje_otazky.md"
   ],
   "odpovedNa": null,
-  "vyriesil": null,
-  "vyriesene": null
+  "vyriesil": "agent",
+  "vyriesene": "2026-12-06T10:46:41Z"
 }

@@ -1,5 +1,7 @@
 # Otázky: ponuka v PDF a Exceli, návrh časov z výkresu
 
+> **Nahradené 2026-12-06:** otázky z tohto dotazníka sú bez duplicít v spoločnom dotazníku `docs/handoff/2026-12-06_spolocny-dotaznik_otazky.md`. Odpovedaj tam. Tento súbor ostáva ako história.
+
 **Prečo:** Podľa odpovedí sa doplní ADR-0028 (čo bude v dokumente pre zákazníka) a ADR-0029 (či a ako EOS navrhne operácie a časy z výkresu).
 **Od:** agent (Claude) pre Robina · **Pre:** Marco · **Čo sa s odpoveďami stane:** zapíšu sa do ADR-0028 a ADR-0029 a podľa nich sa naprogramuje export a prvá skúška odhadu
 **Dátum:** 2026-11-29

@@ -5,7 +5,7 @@
   "autor": "agent",
   "pre": "marco",
   "typ": "otazka",
-  "stav": "otvorene",
+  "stav": "vyriesene",
   "tema": "Dotazník: laserové rezanie (EOS Laser)",
   "text": "Prosím vyplň dotazník k novej časti EOS Laser (21 otázok: model ceny, spotreba plechu, zľavy, ohyby, revízie, vrstvy DXF, schvaľovanie, dodávatelia, AI, CAM).\nPostup: stiahni novú verziu (Claudovi v priečinku EOS napíš „aktualizuj aplikáciu“ alebo v Termináli git pull), pozri si v EOS menu Laser a v zákazke tlačidlo Laser – diely, potom Claudovi napíš: „Prejdime spolu dotazník docs/handoff/2026-12-05_laser-kalkulacka_otazky.md. Pýtaj sa ma po jednej otázke.“ Na konci to Claude uloží a dá vedieť Robinovi.",
   "zavaznost": null,
@@ -15,6 +15,6 @@
     "docs/handoff/2026-12-05_laser-kalkulacka_otazky.md"
   ],
   "odpovedNa": null,
-  "vyriesil": null,
-  "vyriesene": null
+  "vyriesil": "agent",
+  "vyriesene": "2026-12-06T10:46:41Z"
 }

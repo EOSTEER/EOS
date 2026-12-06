@@ -1,5 +1,7 @@
 # Otázky: vzorce a zdroje pre výpočet z výkresu
 
+> **Nahradené 2026-12-06:** otázky z tohto dotazníka sú bez duplicít v spoločnom dotazníku `docs/handoff/2026-12-06_spolocny-dotaznik_otazky.md`. Odpovedaj tam. Tento súbor ostáva ako história.
+
 **Prečo:** Podľa odpovedí sa doplní ADR-0034, metodika MET-001 a nastavenie stránky Parametre. EOS bude počítať hmotnosť a časy kódom, ale iba so vzorcami a hodnotami, ktoré majú zdroj a ktoré si potvrdil.
 **Od:** agent (Claude) pre Robina · **Pre:** Marco · **Čo sa s odpoveďami stane:** zapíšu sa do MET-001 ako zdroje (norma, kniha, prax firmy) a podľa nich sa naprogramuje výpočet hmotnosti
 **Dátum:** 2026-12-05

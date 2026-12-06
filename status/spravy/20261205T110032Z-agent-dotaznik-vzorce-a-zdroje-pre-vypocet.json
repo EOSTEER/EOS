@@ -5,7 +5,7 @@
   "autor": "agent",
   "pre": "marco",
   "typ": "otazka",
-  "stav": "otvorene",
+  "stav": "vyriesene",
   "tema": "Dotazník: vzorce a zdroje pre výpočet z výkresu",
   "text": "Prosím vyplň dotazník. Rozhoduje, akú hustotu ocele, aké tabuľky profilov a aké vzorce časov bude EOS používať pri výpočte z výkresu (ADR-0034, MET-001). Odpovede stačí napísať priamo pod otázky v súbore alebo povedať agentovi.",
   "zavaznost": null,
@@ -15,6 +15,6 @@
     "docs/handoff/2026-12-05_vzorce-a-zdroje_otazky.md"
   ],
   "odpovedNa": null,
-  "vyriesil": null,
-  "vyriesene": null
+  "vyriesil": "agent",
+  "vyriesene": "2026-12-06T10:46:41Z"
 }
