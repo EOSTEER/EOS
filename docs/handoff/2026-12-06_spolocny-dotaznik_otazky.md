@@ -55,7 +55,7 @@ Vyber jednu ako hlavnú, ostatné môžeš zoradiť za ňou.
 
 Napíš aj, ktorý druh je u vás najčastejší.
 
->
+> **B – diely a zvarence podľa výkresu zákazníka** (napr. F58). Ktorý druh je najčastejší, Marco neuviedol. (Marco, 2026-12-06)
 
 ### 3. Ktoré časti EOS potrebuješ?
 
@@ -63,21 +63,21 @@ Pri každej napíš A (teraz), B (možno neskôr) alebo C (nepotrebujem).
 
 | Časť EOS | Čo robí | A / B / C |
 | --- | --- | --- |
-| Zákazky a podklady | založenie zákazky, výkresy, náhľad PDF | |
-| Čítanie výkresu cez Claude | rozpiska, polotovary, kóty, kontrola, návrh kalkulácie | |
-| Kalkulácia | operácie, časy, materiál, nákup, cena | |
-| Parametre | hodnoty a vzorce so zdrojom, ktoré meníš ty | |
-| Ponuky z Gmailu | dopyt → ponuka → koncept odpovede | |
-| Ponuka v PDF / Exceli | dokument pre zákazníka | |
-| Objednávky | prijatá ponuka → materiál, operácie, stroje | |
-| Sklad | čo je na sklade | |
-| Dodávatelia a hľadanie cien | zoznam dodávateľov, Claude hľadá ceny na webe | |
-| Knowledge base a znalostný model | hodnoty z praxe, materiály, stroje, procesy | |
-| Laser | kalkulačka laseru, diely, výrobný balík | |
-| Claude v paneli | otázky a pomoc s textom, dodávateľmi, skladom | |
-| Stav (nástenka) | správy medzi tebou, Robinom a agentom | |
+| Zákazky a podklady | založenie zákazky, výkresy, náhľad PDF | **A** |
+| Čítanie výkresu cez Claude | rozpiska, polotovary, kóty, kontrola, návrh kalkulácie | **A** |
+| Kalkulácia | operácie, časy, materiál, nákup, cena | **A** |
+| Parametre | hodnoty a vzorce so zdrojom, ktoré meníš ty | **A** |
+| Ponuky z Gmailu | dopyt → ponuka → koncept odpovede | **B** |
+| Ponuka v PDF / Exceli | dokument pre zákazníka | **A** |
+| Objednávky | prijatá ponuka → materiál, operácie, stroje | **A** |
+| Sklad | čo je na sklade | **A** |
+| Dodávatelia a hľadanie cien | zoznam dodávateľov, Claude hľadá ceny na webe | **B** |
+| Knowledge base a znalostný model | hodnoty z praxe, materiály, stroje, procesy | **A** |
+| Laser | kalkulačka laseru, diely, výrobný balík | **B** |
+| Claude v paneli | otázky a pomoc s textom, dodávateľmi, skladom | **B** |
+| Stav (nástenka) | správy medzi tebou, Robinom a agentom | **B** |
 
->
+> Vyplnené v tabuľke vyššie: **A (teraz)** zákazky, čítanie výkresu, kalkulácia, parametre, ponuka v PDF/Exceli, objednávky, sklad, znalostný model; **B (možno neskôr)** ponuky z Gmailu, dodávatelia a hľadanie cien, laser, Claude v paneli, nástenka. Žiadna časť nie je C. (Marco, 2026-12-06)
 
 ### 4. ★ Čo musí EOS vedieť, aby si prestal používať Excel na kalkuláciu a ponuky?
 
@@ -96,7 +96,7 @@ Napíš veci, bez ktorých to nejde. Napríklad „rovnaký výsledok ako môj E
 - B: pozastaviť a rozširovať iba vtedy, keď ho potrebuje kalkulácia alebo ponuka (ušetrí najviac práce, nič sa nestratí)
 - C: neviem
 
->
+> **A – pokračovať v znalostnom modeli teraz** (materiál, dodávateľ, proces, stroj, diel). (Marco, 2026-12-06)
 
 ### 6. Je EOS iba pre vašu dielňu, alebo ho raz chcete ponúkať aj iným firmám?
 
@@ -104,13 +104,18 @@ Napíš veci, bez ktorých to nejde. Napríklad „rovnaký výsledok ako môj E
 - B: neskôr aj pre iné firmy (treba od začiatku myslieť na oddelenie údajov, väčšia práca)
 - C: neviem
 
->
+> **B – neskôr aj pre iné firmy.** Pre Robina: od začiatku myslieť na oddelenie údajov jednotlivých firiem; parametre ako sadzby a koeficient sú nastavenia firmy (otázka 36). (Marco, 2026-12-06)
 
 ### 7. Kto bude EOS používať a na čo?
 
 Pri každom napíš, čo by robil. Kto ho používať nebude, vynechaj: ty, technológ / kalkulant, obchodník, majster / dielňa, nákup / sklad, účtovníctvo, niekto iný.
 
+> **Zatiaľ určite:**
+> - **technológ / kalkulant**,
+> - **obchodník / predajca**,
+> - **majster / dielňa**.
 >
+> **V najlepšom prípade, keď bude EOS raz komplexný systém, všetci** zo zoznamu (aj Marco, nákup / sklad, účtovníctvo). Čo presne bude ktorá rola robiť, Marco zatiaľ neuviedol (súvisí s oprávneniami, časť H, a so zapisovaním skutočných časov, otázka 41). (Marco, 2026-12-06)
 
 ## B. Údaje a čo smie vidieť Claude
 
@@ -178,7 +183,7 @@ Dnes je na serveri nastavené, že nová zákazka má AI povolené a dá sa vypn
 - A: nie, nikdy
 - B: áno, ak to pri konkrétnej zákazke výslovne povolíš
 
->
+> **B – áno, ak to Marco pri konkrétnej zákazke výslovne povolí.** Platia aj pravidlá z otázok 9–11 (bez mien, kontaktov a pečiatky). (Marco, 2026-12-06)
 
 ### 14. Smie Claude v paneli čítať ponuky a objednávky?
 
@@ -186,7 +191,7 @@ Dnes je na serveri nastavené, že nová zákazka má AI povolené a dá sa vypn
 - B: áno, ale bez mien a kontaktov zákazníkov
 - C: áno, všetko, ale iba pri zákazkách s povoleným AI
 
->
+> **B – áno, ale bez mien a kontaktov zákazníkov.** Položky a ceny Claude v paneli vidieť smie (otázka 9). (Marco, 2026-12-06)
 
 ### 15. Môže Claude navrhovať zmeny kalkulácie, ktoré ty potvrdíš?
 
@@ -195,7 +200,7 @@ Napríklad „zvýš čas operácie 20 na 12 min/ks“. Nič sa nezmení bez tvo
 - A: áno, s potvrdením
 - B: nie, Claude iba odpovedá
 
->
+> **A – áno, s potvrdením.** Claude smie navrhovať zmeny kalkulácie; bez Marcovho potvrdenia sa nič nezmení. (Marco, 2026-12-06)
 
 ### 16. Potvrdzuješ Robinove dočasné rozhodnutia o hľadaní materiálu?
 
@@ -206,7 +211,7 @@ Robino 2026-12-01 rozhodol dočasne:
 
 Napíš „platí“, alebo čo zmeniť (napr. iba Slovensko a Česko, iba vaši dodávatelia, čo sa má pýtať vždy).
 
->
+> **Platí.** Marco potvrdzuje Robinove dočasné rozhodnutia z 2026-12-01 ako trvalé: hľadanie materiálu aj na webe mimo dodávateľov, bez obmedzenia krajiny, iba keď nič nie je v sklade a u dodávateľov, posiela sa iba opis položky; pri neistote sa Claude pýta a najprv urobí plán. (Marco, 2026-12-06)
 
 ## C. Čítanie výkresu
 
@@ -286,7 +291,7 @@ Pri skúške mali niektoré diely v rozpiske polotovar väčší než hotový ro
 - A: zastaviť návrh a vypýtať model od zákazníka
 - B: pokračovať s tým, čo je na výkrese, a chýbajúce kóty označiť ako otázku
 
->
+> **A – zastaviť návrh a vypýtať CAD model od zákazníka.** Návrh ponuky sa nepohne, kým model nepríde. (Marco, 2026-12-06)
 
 ### 21. Čo na výkrese najčastejšie rozhoduje o čase, a na prvý pohľad to nevidno?
 
