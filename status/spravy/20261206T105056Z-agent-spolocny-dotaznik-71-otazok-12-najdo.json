@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261206T105056Z-agent-spolocny-dotaznik-71-otazok-12-najdo",
+  "cas": "2026-12-06T10:50:56Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "otazka",
+  "stav": "otvorene",
+  "tema": "Spoločný dotazník: 71 otázok, 12 najdôležitejších",
+  "text": "Všetky otázky pre teba sú teraz v jednom dotazníku, bez duplicít. Nahrádza sedem starších dotazníkov. Otázky o serveri, AI a oprávneniach rieši Robino. Začni otázkami s hviezdičkou (12), ostatné môžu prísť po častiach. Laser môžeš preskočiť.",
+  "zavaznost": null,
+  "vetva": "docs/spolocny-dotaznik",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-12-06_spolocny-dotaznik_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

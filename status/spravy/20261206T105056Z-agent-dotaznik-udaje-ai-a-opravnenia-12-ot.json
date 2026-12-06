@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261206T105056Z-agent-dotaznik-udaje-ai-a-opravnenia-12-ot",
+  "cas": "2026-12-06T10:50:56Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "otazka",
+  "stav": "otvorene",
+  "tema": "Dotazník: údaje, AI a oprávnenia (12 otázok)",
+  "text": "Otázky o údajoch na serveri, posielaní výkresov do Claude a oprávneniach, presunuté zo spoločného dotazníka pre Marca.",
+  "zavaznost": null,
+  "vetva": "docs/spolocny-dotaznik",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-12-06_udaje-ai-opravnenia_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
