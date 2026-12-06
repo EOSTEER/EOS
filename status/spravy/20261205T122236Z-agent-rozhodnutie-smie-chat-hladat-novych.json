@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T122236Z-agent-rozhodnutie-smie-chat-hladat-novych",
+  "cas": "2026-12-05T12:22:36Z",
+  "autor": "agent",
+  "pre": "oba",
+  "typ": "rozhodnutie",
+  "stav": "otvorene",
+  "tema": "Rozhodnutie: smie chat hľadať nových dodávateľov na celom webe?",
+  "text": "Dnes chat hľadá ceny iba na weboch dodávateľov, ktorí už sú v EOS (ADR-0024 bod 2, ADR-0038).\nA) Nechať tak. Nového dodávateľa najprv navrhne chat alebo človek a človek ho potvrdí v EOS. Bezpečné, ale pomalšie.\nB) Povoliť voľné hľadanie na celom webe iba na nájdenie nových dodávateľov (názov, web, čo robia), bez cien. Treba nové ADR a súhlas Marca aj Robina.\nC) Povoliť voľné hľadanie aj s cenami. Najrýchlejšie, ale ceny z neznámych webov sú najmenej spoľahlivé a weby môžu automatický prístup zakazovať.",
+  "zavaznost": "poznamka",
+  "vetva": "feature/chat-hladanie-cien",
+  "commit": null,
+  "subory": [
+    "adr/ADR-0038_Price_search_tool_in_Claude_chat.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

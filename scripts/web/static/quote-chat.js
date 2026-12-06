@@ -143,7 +143,7 @@ if (chatComposer && window.TextDecoderStream) {
               location.replace(message.text);
               return;
             }
-            if (message.type === "delta") {
+            if (message.type === "delta" && message.text) {
               if (!hasText) answer.textContent = "";
               hasText = true;
               answer.append(document.createTextNode(message.text));

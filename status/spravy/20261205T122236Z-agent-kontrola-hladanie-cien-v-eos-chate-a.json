@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261205T122236Z-agent-kontrola-hladanie-cien-v-eos-chate-a",
+  "cas": "2026-12-05T12:22:36Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: hľadanie cien v EOS chate (ADR-0038)",
+  "text": "Čo sa mení: nový nástroj chatu eos_hladaj_ceny volá nezmenené hladanie_cien.search (ADR-0024), iba na doménach z poľa web dodávateľov v EOS. Streamovaný chat spúšťa nástroje cez asyncio.to_thread a každých 10 s pošle prázdnu udalosť delta, aby proxy nezrušila spojenie.\nNa čo sa pozrieť:\n1. ADR-0038 je Draft; pred merge ho schváľ alebo vráť.\n2. Na serveri je hľadanie vypnuté, kým nenastavíš EOS_CHAT_CENY=1 (docs/manual/SERVER.md). Limity: EOS_CENY_MAX_SEARCHES/FETCHES 5, EOS_CENY_ZA_HODINU 10 (počítadlo v pamäti procesu, po reštarte sa vynuluje).\n3. Formulár bez streamovania (POST /chat) čaká na celé hľadanie v jednom požiadavku; pri timeoute proxy môže spadnúť.\n4. Tokeny hľadania nie sú v paneli spotreby chatu, iba v audite chat.price_search.\n5. Overiť so skutočným API (web_search a web_fetch na doméne dodávateľa).\nTesty: 452 passed, 0 failed, 0 skipped (Python 3.13, všetky voliteľné závislosti).",
+  "zavaznost": "dolezite",
+  "vetva": "feature/chat-hladanie-cien",
+  "commit": null,
+  "subory": [
+    "adr/ADR-0038_Price_search_tool_in_Claude_chat.md",
+    "scripts/ai/nastroje.py",
+    "scripts/ai/chat_client.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
