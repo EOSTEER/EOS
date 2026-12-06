@@ -297,7 +297,14 @@ Pri skúške mali niektoré diely v rozpiske polotovar väčší než hotový ro
 
 Napríklad tesné tolerancie, drsnosť, tepelné spracovanie, materiál, dĺžka vŕtania. Pomôže to Claudovi vedieť, na čo sa pozerať.
 
+> O čase najčastejšie rozhoduje (a na prvý pohľad to nevidno):
+> - **drsnosť** povrchu,
+> - **tepelné spracovanie**,
+> - **ťažko obrobiteľný materiál**,
+> - **hlboké vŕtanie**,
+> - **tenké steny**.
 >
+> Pre Robina / agenta: pri čítaní výkresu ich Claude vyhľadá a pri každom náleze upozorní v kontrole kalkulácie (že môže predĺžiť čas); čas sám neupravuje, rozhodne človek. (Marco, 2026-12-06)
 
 ## D. Materiál a hmotnosť
 
@@ -319,23 +326,33 @@ Jednoduchý vzorec bez zaoblených rohov hmotnosť nadhodnocuje.
 - B: z katalógu dodávateľa, od ktorého kupujete (napíš ktorého)
 - C: zjednodušený vzorec stačí
 
+> **Vzorec treba vymyslieť.** Marco nechce brať hmotnosť jaklov a profilov ani z tabuľky, ani z katalógu; chce výpočet vzorcom, ktorý zohľadní skutočný tvar.
 >
+> Pre Robina / agenta: vzorec si nevymýšľať. Odvodiť ho z normy (EN 10210-2 za tepla, EN 10219-2 za studena), ktorá uvádza výpočet prierezu vrátane zaoblených rohov (polomery podľa hrúbky steny), a overiť ho na niekoľkých rozmeroch proti tabuľkovej hmotnosti z tej istej normy. Kým nie je overený, EOS hmotnosť jaklu označí ako odhad. Druh jaklu (za tepla / za studena) zatiaľ nie je určený (otázka 24). (Marco, 2026-12-06)
 
 ### 24. Kupujete jakle (TROBD) zvyčajne za tepla, alebo za studena?
 
 Na výkresoch to nebýva. Od toho závisí tabuľka v otázke 23.
 
->
+> **Väčšinou za tepla (EN 10210), ale závisí od zákazky.** Pre Robina: predvolene počítať jakel ako valcovaný za tepla (EN 10210-2); pri zákazke sa dá zmeniť na za studena (EN 10219-2) a druh sa zobrazí pri kontrole kalkulácie. (Marco, 2026-12-06)
 
 ### 25. Je prirážka na odpad materiálu rovnaká pre všetko, alebo iná pre plech, tyč a rúru?
 
 Ak iná, napíš percentá a odkiaľ sú.
 
+> **Nie je rovnaká pre všetko**; časom sa dá doladiť. Podľa druhu výroby:
 >
+> - **Sústruženie:** prídavok **nepatrí do odpadu, ale do rozmeru potrebného polotovaru**. Polotovar musí byť dosť veľký **na priemer**, aby sa dal pohodlne obrobiť, a **na dĺžku**, aby sa dal upnúť (upínacia dĺžka). Súvisí s otázkou 19 (prídavok z rozpisky, inak sa EOS pýta).
+> - **Frézovanie:** podobne ako sústruženie, prídavok je súčasť rozmeru polotovaru.
+> - **Zvarence:** dá sa použiť plošná hodnota, napr. **okolo 10 %**, ale je to **odhad, nemusí platiť** (zdroj: odhad Marca).
+> - **Pálenie / laser:** ak má firma vlastný stroj, rieši to **samostatný modul** (EOS Laser). Ak nemá, odpad určí **nárezový plán** dodávateľa. Plošné percento sa povedať nedá.
+> - **Vždy treba rátať s nejakou rezervou pri každej výrobe.** Výšku Marco zatiaľ neurčil.
+>
+> Pre Robina: odpad nie je jedno percento. Pri sústružení a frézovaní sa rieši rozmerom polotovaru (prídavok na priemer a upínacia dĺžka), pri zvarencoch parametrom firmy s označením „odhad“, pri pálení nárezovým plánom alebo laserovým modulom. Rezerva je samostatný parameter firmy (otázka 22), jej výška je otvorená. (Marco, 2026-12-06)
 
 ### 26. Kupuje sa tyč a rúra v celých dĺžkach (napr. 6 m) a počítajú sa zvyšky do ceny?
 
->
+> **D – ako kedy.** Niekedy sa kupujú celé dĺžky a zvyšok ide **na sklad**, niekedy sa kupuje **na presnú dĺžku** (dodávateľ nareže). Od čoho to závisí, Marco neurčil. Pre Robina: spôsob nákupu je voľba pri riadku materiálu v kalkulácii (celá dĺžka so zvyškom na sklad / presná dĺžka); pri celej dĺžke zvyšok pribudne do skladu. Či zvyšok platí zákazník, Marco neuviedol. (Marco, 2026-12-06)
 
 ### 27. ★ Odkiaľ brať cenu materiálu za kg (plech, jakle, tyče, rúry) a má sa ukladať s dátumom a dodávateľom?
 
@@ -355,7 +372,14 @@ V šablóne cena plechu ani jaklu nie je. Tá istá guľatina má v dvoch kalkul
 
 ### 28. Ako často sa majú ceny materiálu aktualizovať a kto to robí?
 
+> **Kedy sa cena materiálu aktualizuje:**
+> - pri **ponuke** (pri tvorbe ponuky sa cena overí),
+> - keď **príde nový materiál** (nákup zapísaný na skladovej karte),
+> - keď je cena **staršia ako napr. 2 mesiace** (EOS upozorní).
 >
+> **Kto:** väčšinou **nákupca**, ale je to vec **oprávnení v EOS**. Každá firma, ktorá bude EOS používať, si to nastaví sama.
+>
+> Pre Robina: lehota platnosti ceny (predvolene 2 mesiace) a rola, ktorá smie ceny meniť, sú **nastavenia firmy**, nie pevné hodnoty (súvisí s otázkami 6 a 41). (Marco, 2026-12-06)
 
 ### 29. Ako zaradiť cenu, ktorú Claude nájde na webe dodávateľa?
 
@@ -365,7 +389,7 @@ Každá hodnota v EOS má zdroj: N (norma), L (literatúra, katalóg), P (prax f
 - B: nová trieda „W“ (web, orientačná)
 - C: nezaraďovať, iba ako pomôcka pri dopyte u dodávateľa
 
->
+> **B – nová trieda zdroja „W“ (web, orientačná cena).** Cena z webu sa uloží s dátumom zistenia a odkazom na stránku a je v EOS jasne označená ako orientačná (pozri aj otázku 27, zdroj 3). (Marco, 2026-12-06)
 
 ## E. Časy a sadzby
 
@@ -399,7 +423,7 @@ Zoraď od najdôležitejšej: rezanie, sústruženie, frézovanie, vŕtanie, br�
 
 Napíš rozsah, napríklad priemery, materiály alebo stroje. Bez rozsahu ich EOS použije iba ako návrh s upozornením.
 
->
+> **B – iba ako návrh s upozornením**, kým ich nenahradia vzorce z kníh a noriem (otázky 31 a 44). Ako „prax firmy“ ich EOS nepoužíva. (Marco, 2026-12-06)
 
 ### 33. Podľa čoho brať reznú rýchlosť a posuv, ak sa má strojný čas počítať?
 
