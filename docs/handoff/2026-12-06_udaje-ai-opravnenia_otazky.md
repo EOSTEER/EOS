@@ -18,7 +18,7 @@ Server je váš, údaje sú mimo gitu, záloha je šifrovaná. Cez firemnú dom�
 - B: áno, ale bez cien (ceny ostanú iba v kalkulácii na tvojom počítači)
 - C: niečo iné, napíš čo nesmie byť na serveri
 
->
+> Robino 2026-12-06: A: áno, všetko (prototyp sa prenesie celý).
 
 ### 2. Ktoré údaje nesmú ísť do žiadnej AI ani na GitHub?
 
@@ -35,7 +35,7 @@ Na tom stojí čítanie výkresu aj návrh kalkulácie. Dnes sa výkres pošle i
 - C: iba pri vybraných zákazníkoch (mená sem nepíš)
 - D: nie
 
->
+> Robino 2026-12-06: A: áno, pri všetkých zákazkách okrem tých, ktoré sa označia ako dôverné.
 
 ### 4. Smie Claude vidieť rohovú pečiatku výkresu (názov firmy zákazníka, meno konštruktéra)?
 
@@ -45,7 +45,7 @@ EOS ju z PDF spoľahlivo odstrániť nevie. Meno a e-mail odosielateľa dopytu C
 - B: nie, výkresy takých zákazníkov do Claude neposielať (mená sem nepíš)
 - C: iné
 
->
+> Robino 2026-12-06: A: áno, pečiatku Claude vidieť smie.
 
 ### 5. Kto a kedy povolí AI pri zákazke?
 
@@ -55,14 +55,14 @@ Dnes je na serveri nastavené, že nová zákazka má AI povolené a dá sa vypn
 - B: predvolene nie, zapínaš ho ty pri každej zákazke
 - C: iné
 
->
+> Robino 2026-12-06: A: predvolene zapnuté (dnešný stav), pri dôverných zákazkách sa vypne prepínačom. (Spočiatku odpovedal „predvolene nie“, po upozornení na rozpor s otázkou 3 potvrdil „predvolene zapnuté“.)
 
 ### 6. Smie Claude čítať zákazky s najvyšším stupňom dôvernosti („restricted“)?
 
 - A: nie, nikdy
 - B: áno, ak to pri konkrétnej zákazke výslovne povolíš
 
->
+> Robino 2026-12-06: A: nie, nikdy.
 
 ### 7. Smie Claude v paneli čítať ponuky a objednávky?
 
@@ -70,7 +70,7 @@ Dnes je na serveri nastavené, že nová zákazka má AI povolené a dá sa vypn
 - B: áno, ale bez mien a kontaktov zákazníkov
 - C: áno, všetko, ale iba pri zákazkách s povoleným AI
 
->
+> Robino 2026-12-06: B: áno, ale bez mien a kontaktov zákazníkov (EOS ich pred odoslaním skryje).
 
 ### 8. Môže Claude navrhovať zmeny kalkulácie, ktoré potvrdí Marco?
 
@@ -79,7 +79,7 @@ Napríklad „zvýš čas operácie 20 na 12 min/ks“. Nič sa nezmení bez tvo
 - A: áno, s potvrdením
 - B: nie, Claude iba odpovedá
 
->
+> Robino 2026-12-06: A: áno, s potvrdením.
 
 ### 9. Platia tvoje dočasné rozhodnutia o hľadaní materiálu z 2026-12-01?
 
@@ -90,7 +90,7 @@ Rozhodol si 2026-12-01 dočasne:
 
 Napíš „platí“, alebo čo zmeniť (napr. iba Slovensko a Česko, iba vaši dodávatelia, čo sa má pýtať vždy).
 
->
+> Robino 2026-12-06: Platí (web bez obmedzenia krajiny, iba keď nič nenájde v sklade a u dodávateľov; pýta sa vždy pri neistote).
 
 ### 10. Kto smie meniť hodnoty, vzorce a sadzby v EOS a schvaľovať diely na výrobu?
 
@@ -101,13 +101,13 @@ Týka sa stránky Parametre aj Laser → Sadzby a schvaľovania laserových diel
 - C: ktokoľvek z firmy, Marco zmeny kontroluje v histórii
 - D: rôzne pre rôzne veci (napíš)
 
->
+> Robino 2026-12-06: A: iba Marco (hodnoty, vzorce, sadzby aj schvaľovanie dielov).
 
 ### 11. Po koľkých ručných opravách toho istého vzorca má EOS navrhnúť zmenu vzorca?
 
 Teraz je nastavené 3.
 
->
+> Robino 2026-12-06: 3 (nechať).
 
 ### 12. Smie EOS prepisovať celé tabuľky z kníh, alebo iba hodnoty, ktoré naozaj používate?
 
@@ -116,7 +116,7 @@ Knihy sú chránené autorským právom. Jednotlivé hodnoty s odkazom na stranu
 - A: iba hodnoty, ktoré používame, s odkazom na stranu
 - B: neviem, rozhodne Robino
 
->
+> Robino 2026-12-06: A: iba hodnoty, ktoré používame, s odkazom na knihu, vydanie a stranu.
 
 ## Ešte niečo?
 

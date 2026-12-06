@@ -8,7 +8,16 @@
 
 EOS dnes vie založiť zákazku, prečítať výkres cez Claude, skontrolovať rozpisku, navrhnúť kalkuláciu so vzorcami so zdrojom a ukázať ju na potvrdenie. Má aj ponuky z Gmailu, objednávky, sklad, dodávateľov, laserovú kalkulačku a stránku Parametre. Väčšina hodnôt a pravidiel však stále čaká na tvoje rozhodnutie. Kým neodpovieš, EOS používa najopatrnejšie nastavenie a pri každej neistote sa pýta.
 
-Tento dotazník nahrádza dotazníky z 2026-11-29 až 2026-12-06 (zoznam je na konci). Otázky o údajoch na serveri, AI a oprávneniach zodpovedá Robino v samostatnom dotazníku, aby ťa nezdržiavali. Tie ostávajú v repozitári iba ako história. Odpovede, ktoré tam už sú (Robinove dočasné rozhodnutia), sú prenesené sem.
+Tento dotazník nahrádza dotazníky z 2026-11-29 až 2026-12-06 (zoznam je na konci). Otázky o údajoch na serveri, AI a oprávneniach už zodpovedal Robino (`2026-12-06_udaje-ai-opravnenia_otazky.md`), nemusíš ich riešiť. Pre prehľad, čo z nich platí:
+
+- ponuky a objednávky smú byť na serveri EOS celé,
+- výkresy zákazníkov smú ísť do Claude, AI je pri novej zákazke zapnuté a pri dôvernej zákazke sa vypne prepínačom; zákazky „restricted“ nikdy,
+- Claude smie vidieť rohovú pečiatku výkresu, meno a e-mail odosielateľa dopytu nikdy,
+- Claude v paneli smie čítať ponuky a objednávky bez mien a kontaktov zákazníkov a smie navrhovať zmeny kalkulácie, ktoré potvrdíš ty,
+- **hodnoty, vzorce a sadzby meníš a diely na výrobu schvaľuješ iba ty**,
+- z kníh sa do EOS prepisujú iba hodnoty, ktoré naozaj používate, s odkazom na stranu.
+
+Ak s niečím nesúhlasíš, napíš to na koniec do časti „Ešte niečo?“. Tie ostávajú v repozitári iba ako história. Odpovede, ktoré tam už sú (Robinove dočasné rozhodnutia), sú prenesené sem.
 
 ## Ako odpovedať
 
