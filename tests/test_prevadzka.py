@@ -513,6 +513,9 @@ class PrevadzkaUiTests(unittest.TestCase):
         self.assertEqual(quote["items"], [{"name": "Fiktívny valec 2 ks", "qty": kalk["mnozstvo"], "unit": "ks",
                                            "unitPrice": expected["zaKus"], "note": "Z kalkulácie JOB-2026-9101"}])
         self.assertIn(f'href="/ponuka/{quote["id"]}"', self.client.get("/zakazka/JOB-2026-9101").text)
+        self.assertEqual((quote["eosProposal"]["totalEur"], quote["eosProposal"]["jobRef"]),
+                         (round(expected["spolu"], 2), "JOB-2026-9101"))            # pôvodný návrh EOS (ADR-0040)
+        self.assertIn("Zhoda návrhu EOS", self.client.get("/ponuky/zhoda").text)
         self.assertEqual(self.client.post("/zakazka/JOB-2026-9102/ponuka").status_code, 409)
         self.assertEqual(self.client.post("/zakazka/JOB-2026-9999/ponuka").status_code, 404)
         self.assertNotIn("Vytvoriť ponuku z kalkulácie", self.client.get("/zakazka/JOB-2026-9102").text)

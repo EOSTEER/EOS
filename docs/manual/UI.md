@@ -114,6 +114,8 @@ Stránka **Stav** má dva stĺpce: **Pre Marca** (doména: entity, hodnoty, zdro
 - **Sklad, Dodávatelia, Knowledge:** zoznamy s filtrom a úpravou. Hodnoty v knowledge base zapisuj so zdrojom N/L/P/V.
 - Všetko sa ukladá do `intake/_eos/prevadzka/` mimo gitu. Spustenie na serveri: [SERVER.md](SERVER.md).
 
+**Zhoda s Excelom** (Ponuky → Zhoda s Excelom, ADR-0040): pri ponuke z kalkulácie si EOS uloží pôvodný návrh ceny. Prehľad ho porovná s cenou odoslanej ponuky za posledných 90 dní. Kritérium Marca je, že aspoň 95 % ponúk musí byť v rozmedzí ±5 %. Ponuka bez návrhu EOS sa počíta ako mimo rozmedzia.
+
 ### Parametre a vzorce so zdrojom (ADR-0034, návrh)
 
 Stránka **Parametre** ukazuje hodnoty (napr. hustota ocele) a vzorce (napr. hmotnosť plechu, čas rezania). Pri každej je zdroj: **N** norma, **L** literatúra, **P** prax firmy, **V** overené na výrobe. Prehľad vzorcov a zdrojov je v [MET-001](../methodologies/MET-001_Vypocet_polotovaru_a_casov.md).

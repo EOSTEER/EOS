@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## Zhoda návrhu EOS so schválenou cenou (otázka 4, ADR-0040 Draft) - 2026-12-09
+
+- [ADR-0040](adr/ADR-0040_Quote_price_agreement_with_approved_price.md): kritérium Marca na nahradenie Excelu.
+- Ponuka z kalkulácie ukladá **pôvodný návrh EOS** (`eosProposal`). Úpravy položiek ho nemenia.
+- Stránka **Ponuky → Zhoda s Excelom** (`/ponuky/zhoda`, `scripts/calc/zhoda.py`): odchýlka návrhu od schválenej ceny, podiel v rozmedzí ±5 %, ponuky bez návrhu, pokryté obdobie a či je kritérium splnené.
+- Testy `tests/test_zhoda.py`, rozšírený test ponuky z kalkulácie.
+
 
 ## UI: podklady zákazky po skupinách, nákup na celú šírku - 2026-12-06
 

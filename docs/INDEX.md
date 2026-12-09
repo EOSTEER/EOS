@@ -1,5 +1,9 @@
 # Index dokumentácie EOS
 
+## Zhoda s Excelom
+
+- [ADR-0040: zhoda návrhu ceny EOS so schválenou cenou ponuky](../adr/ADR-0040_Quote_price_agreement_with_approved_price.md) (Draft)
+
 ## EOS Laser (návrh)
 
 - [RFC-0004: modul EOS Laser – posúdenie, architektúra, plán, kritériá MVP](rfc/RFC-0004_EOS_Laser_Module.md)

@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261209T144652Z-agent-kontrola-zhoda-navrhu-eos-so-schvale",
+  "cas": "2026-12-09T14:46:52Z",
+  "autor": "agent",
+  "pre": "oba",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: zhoda návrhu EOS so schválenou cenou (ADR-0040)",
+  "text": "Čo sa mení: ponuka z kalkulácie si pamätá pôvodný návrh ceny z EOS. Stránka Ponuky → Zhoda s Excelom ukáže, koľko odoslaných ponúk za 90 dní má návrh v rozmedzí ±5 % a či je splnené kritérium 95 %.\nNa čo sa pozrieť:\n1. Marco: ponuka vytvorená ručne bez kalkulácie EOS sa počíta ako mimo rozmedzia (kritérium platí pre všetky ponuky). Ak nechceš, povedz.\n2. Marco: porovnáva sa cena spolu z kalkulácie s cenou odoslanej ponuky. Výrobná a predajná cena s koeficientom (otázka 36) v EOS ešte nie sú rozdelené.\n3. Robino: schválená cena je súčet položiek ponuky v stave sent/accepted/rejected; zmena položiek po odoslaní ju zmení spätne (ADR-0040 riziká).\n4. Robino: ADR-0040 je Draft.\nTesty: všetky prešli, 0 failed, 0 skipped.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/zhoda-s-excelom",
+  "commit": null,
+  "subory": [
+    "adr/ADR-0040_Quote_price_agreement_with_approved_price.md",
+    "scripts/calc/zhoda.py",
+    "scripts/web/app.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
