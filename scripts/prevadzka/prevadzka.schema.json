@@ -77,7 +77,20 @@
       "allOf": [{"$ref": "#/$defs/common"}],
       "type": "object", "unevaluatedProperties": false, "required": ["title", "category", "content"],
       "properties": {"title": {"$ref": "#/$defs/text"}, "category": {"$ref": "#/$defs/text"},
-                     "source": {"enum": ["N", "L", "P", "V", null]}, "content": {"$ref": "#/$defs/longText"}}
+                     "source": {"enum": ["N", "L", "P", "V", "W", null]}, "content": {"$ref": "#/$defs/longText"}}
+    },
+    "price": {
+      "description": "Cena materiálu za kg vždy s dátumom a zdrojom (spoločný dotazník, otázky 27–29). Cena z webu má triedu W a odkaz.",
+      "allOf": [{"$ref": "#/$defs/common"}],
+      "type": "object", "unevaluatedProperties": false, "required": ["name", "eurPerKg", "date", "sourceKind", "supplier"],
+      "properties": {"name": {"$ref": "#/$defs/text"}, "supplier": {"$ref": "#/$defs/text"},
+                     "eurPerKg": {"type": "number", "exclusiveMinimum": 0},
+                     "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+                     "sourceKind": {"enum": ["skladova_karta", "cennik", "faktura", "web", "dopyt"]},
+                     "source": {"enum": ["N", "L", "P", "V", "W", null]}, "url": {"$ref": "#/$defs/text"},
+                     "note": {"$ref": "#/$defs/text"}},
+      "if": {"properties": {"sourceKind": {"const": "web"}}},
+      "then": {"required": ["url"], "properties": {"source": {"const": "W"}, "url": {"minLength": 1}}}
     }
   }
 }

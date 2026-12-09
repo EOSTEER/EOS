@@ -17,7 +17,10 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 
 SCHEMA_PATH = Path(__file__).resolve().parent / "prevadzka.schema.json"
-KINDS = {"ponuky": "quote", "objednavky": "order", "sklad": "stock", "dodavatelia": "supplier", "kb": "kb"}
+KINDS = {"ponuky": "quote", "objednavky": "order", "sklad": "stock", "dodavatelia": "supplier", "kb": "kb", "ceny": "price"}
+# Odkiaľ je cena materiálu, v poradí, v akom ich EOS skúša (spoločný dotazník, otázka 27).
+PRICE_SOURCES = {"skladova_karta": "skladová karta (nákup)", "cennik": "cenník dodávateľa", "faktura": "posledná faktúra",
+                 "web": "web (orientačná, W)", "dopyt": "dopyt u dodávateľa"}
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 
 QUOTE_STATUS = {"draft": "Rozpracovaná", "gmail_draft": "Koncept v Gmaile", "sent": "Odoslaná", "accepted": "Prijatá", "rejected": "Zamietnutá"}

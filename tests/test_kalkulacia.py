@@ -191,7 +191,7 @@ class ImportTests(unittest.TestCase):
         v = K.vypocitaj(k)
         self.assertEqual((v["spolu"], v["zaKus"]), (83.0, 41.5))
         kody = sorted(u["kod"] for u in k["upozornenia"])
-        self.assertEqual(kody, ["hlavicka_sadzby", "mnozstvo_nesedi", "nezapocitane", "rozdiel_ponuky",
+        self.assertEqual(kody, ["casy_zo_sablony", "hlavicka_sadzby", "mnozstvo_nesedi", "nezapocitane", "rozdiel_ponuky",
                                 "sadzba_rozdielna", "zakaznik_chyba", "zvysky_sablony"])
         rozdiel = next(u for u in k["upozornenia"] if u["kod"] == "rozdiel_ponuky")
         self.assertEqual(rozdiel["dopadEur"], -7.0)
