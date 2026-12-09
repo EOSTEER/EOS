@@ -166,7 +166,7 @@ EOS ju z PDF spoľahlivo odstrániť nevie. Meno a e-mail odosielateľa dopytu C
 >
 > **Kým to EOS nevie spoľahlivo:** EOS pečiatku zakryje, ukáže náhľad a **človek pred odoslaním skontroluje a potvrdí**. Bez potvrdenia sa výkres neodošle. (Marco, 2026-12-06)
 >
-> Pre Robina: podľa textu otázky to EOS dnes z PDF spoľahlivo nevie. Kým to nebude spoľahlivé, Marco rozhodnutie o postupe (napr. kontrolu človekom pred odoslaním) ešte nedal, treba ho doplniť. (Marco, 2026-12-06)
+> **Rozhodnutie Robina 2026-12-09:** platí Marcova odpoveď (Robinova odpoveď „áno“ v dotazníku `2026-12-06_udaje-ai-opravnenia_otazky.md`, otázka 4, sa ruší). Postup navrhuje ADR-0039.
 
 ### 12. Kto a kedy povolí AI pri zákazke?
 
@@ -184,6 +184,8 @@ Dnes je na serveri nastavené, že nová zákazka má AI povolené a dá sa vypn
 - B: áno, ak to pri konkrétnej zákazke výslovne povolíš
 
 > **B – áno, ak to Marco pri konkrétnej zákazke výslovne povolí.** Platia aj pravidlá z otázok 9–11 (bez mien, kontaktov a pečiatky). (Marco, 2026-12-06)
+>
+> **Rozhodnutie Robina 2026-12-09:** platí Marcova odpoveď (Robinova odpoveď „nie, nikdy“ v dotazníku `2026-12-06_udaje-ai-opravnenia_otazky.md`, otázka 6, sa ruší).
 
 ### 14. Smie Claude v paneli čítať ponuky a objednávky?
 
@@ -247,15 +249,6 @@ Napíš, či platia, a doplň ďalšie, ktoré používate alebo dostávate od z
 > - PL, KR (a TRKR, TROBD na výkresoch zákazníkov) sú skratky z praxe, nie z normy. EOS má rozpoznať **normové značky aj tieto skratky**.
 > - Pozor na poradie rozmerov plochej tyče: norma b × h (šírka × hrúbka), pri PL v dielni hrúbka × šírka × dĺžka. Pri nejasnom poradí sa EOS pýta.
 > - Pri neznámej skratke alebo názve polotovaru sa EOS pýta. (Marco, 2026-12-06; zdroj normy overil agent v knihe od Marca)
-> - **PL** = plech (hrúbka × šírka × dĺžka)
-> - **KR** = kruhová tyč (priemer × dĺžka)
->
-> **TRKR a TROBD Marco ako pevné skratky nepotvrdil** (nemusia sa tak označovať). Názvy polotovarov, ktoré používa:
-> - **pásovina** = plochá tyč
-> - **rúra** = rúra
-> - **tyč dutá** = tyč dutá
->
-> Pre Robina / agenta: Marco chce skratky podľa **Strojníckych tabuliek**, ak tam označenie existuje. Agent ho 2026-12-06 na webe so zdrojom nenašiel, takže **skratky treba overiť priamo v tabuľkách** (vydanie, ktoré firma používa, otázka 44) a doplniť. Dovtedy EOS pri neznámej skratke alebo názve polotovaru sa pýta. (Marco, 2026-12-06)
 
 ### 18. ★ Je číslo v krúžku pri pečiatke („3ks“) vždy celkový počet kusov dielu na zákazku?
 
