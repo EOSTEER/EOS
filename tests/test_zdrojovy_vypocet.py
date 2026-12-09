@@ -80,6 +80,22 @@ class ParametreTests(unittest.TestCase):
         self.assertEqual(posledna["povodne"]["hodnota"], 2.0)
         self.assertEqual(PR.parameter(p, "koef")["hodnota"], 2.0)  # pôvodný slovník bez zmeny
 
+    def test_proposals_have_sources_and_formula_brings_its_parameters(self):
+        """Návrhy z MET-001: každý so zdrojom, prevzatie zapíše históriu, vzorec si prevezme svoje hodnoty."""
+        n = PR.navrhy()
+        for x in n["parametre"] + n["vzorce"]:
+            with self.subTest(x=x["id"]):
+                self.assertIn(x["zdroj"]["trieda"], PR.TRIEDY)
+                self.assertTrue(x["zdroj"]["citacia"].strip())
+        p = PR.prevezmi_navrh(PR.prazdne(), "hmotnost_jakel_tepla", kto="robino")
+        self.assertEqual(PR.chyby(p), [])
+        self.assertTrue({"hustota_ocel", "jakel_10210_ro_koef", "jakel_10210_ri_koef"} <= {x["id"] for x in p["parametre"]})
+        self.assertTrue(all(x["historia"] for x in p["parametre"] + p["vzorce"]))
+        self.assertTrue(PR.je_odhad(p, "hmotnost_jakel_tepla"))
+        self.assertIs(PR.prevezmi_navrh(p, "hustota_ocel", kto="robino"), p)      # už existuje, nič sa nemení
+        with self.assertRaises(KeyError):
+            PR.prevezmi_navrh(p, "nic", kto="robino")
+
     def test_switching_alternative_keeps_both_values(self):
         n = PR.pouzi_alternativu(fiktivne_parametre(), "koef", 0, kto="marco", dovod="platí prax")
         x = PR.parameter(n, "koef")

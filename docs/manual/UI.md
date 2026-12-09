@@ -126,6 +126,10 @@ Stránka **Parametre** ukazuje hodnoty (napr. hustota ocele) a vzorce (napr. hmo
 - **Skutočne min/ks** pri operácii zapíš po dokončení zákazky. Stránka Parametre ukáže, o koľko sa každý vzorec v priemere mýli.
 
 Parametre sa ukladajú do `intake/_eos/parametre.json` mimo gitu. Formát: `scripts/calc/parametre.schema.json` (nástrojový, nie kontrakt EOS).
+- **Návrhy hodnôt a vzorcov so zdrojom:** pripravené podľa MET-001 a odpovedí Marca (napr. hustota ocele 7,85, vzorec hmotnosti jaklu za tepla). Tlačidlo **Prevziať** ich pridá aj so zdrojom a s menom. Zdroj s textom „NEOVERENÉ“ treba pred použitím overiť.
+- **Overenie vzorca:** pri vzorci zapíš, ako bol overený proti tabuľke normy alebo katalógu. Bez toho je vzorec označený **odhad** a riadky jaklu v kalkulácii majú otázku.
+- **Jakle za tepla / za studena:** v kalkulácii zákazky je prepínač **Jakle**. Predvolene sa počítajú za tepla (EN 10210-2). Na stránke Parametre má každý druh vlastné priradenie vzorca.
+
 ### Laserové rezanie (ADR-0036, návrh)
 
 - V hornom menu **Laser**. Nahraj DXF (2D, mm, iba rezné obrysy, rozložené bloky, ASCII DXF). EOS ukáže náhľad dielu, dĺžku rezu, počet prepichov (jedna kontúra = jeden prepich), rozmery a plochu. Neuzavreté kontúry sú v náhľade žlté prerušované.

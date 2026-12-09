@@ -13,7 +13,7 @@
     "priradenia": {
       "type": "object",
       "description": "Ktorý vzorec počíta hmotnosť polotovaru daného tvaru z vyťaženého výkresu (ADR-0034). Kľúč = tvar z vytazenie_vykresu.schema.json, vstupy = premenná vzorca → rozmer z výkresu (t, w, l, d, a, b).",
-      "propertyNames": { "enum": ["plate", "round_bar", "round_tube", "rect_tube"] },
+      "propertyNames": { "enum": ["plate", "round_bar", "round_tube", "rect_tube", "rect_tube_cold"] },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
@@ -91,6 +91,7 @@
         "jednotka": { "type": "string" },
         "vstupy": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "type": "string" } },
         "platnost": { "type": ["string", "null"] },
+        "overenie": { "type": ["string", "null"], "maxLength": 500, "description": "Ako a kým bol vzorec overený proti tabuľke normy alebo katalógu. Prázdne = výsledok je odhad (spoločný dotazník, otázka 23)." },
         "zdroj": { "$ref": "#/$defs/zdroj" },
         "historia": { "type": "array", "items": { "$ref": "#/$defs/zmena" } }
       }

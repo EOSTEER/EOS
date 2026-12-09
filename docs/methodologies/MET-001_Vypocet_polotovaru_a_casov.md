@@ -3,10 +3,10 @@
 **Project:** EOS - Engineering Operating System  
 **Document ID:** MET-001  
 **Version:** 0.1  
-**Revision:** 0  
+**Revision:** 1  
 **Status:** Draft  
 **Author:** Claude (návrh) pre Software Architecta; platnosť vzorcov a zdrojov potvrdí Chief Engineering Knowledge Architect  
-**Last update:** 2026-12-05  
+**Last update:** 2026-12-09  
 **Document basis:** ADR-0034 (Draft), EOS-002 §4 (triedy zdrojov N/L/P/V)  
 
 ---
@@ -30,6 +30,8 @@ Spoločná premenná: ρ je hustota materiálu (kapitola 3). Rozmery v mm, hmotn
 | F-M-03 | rúra kruhová `TRKR D×t–l` | m = π · t · (D − t) · l · ρ | geometria medzikružia (L); tvar zhodný s výpočtom hmotností v EN 10210-2 a ISO 4019 pre kruhové profily (N) | rovnaké ako vzorec v šablóne V949 (π/4·(D² − (D−2t)²)) |
 | F-M-04 | jakel `TROBD a×b×t–l` | **nepočítať vzorcom bez rádiusov.** Hmotnosť na meter vziať z tabuľky normy alebo katalógu dodávateľa podľa druhu profilu | EN 10210-2 (za tepla), EN 10219-2 (za studena), tabuľky hmotností; rádiusy rohov definuje norma (N) | vzorec bez rádiusov hmotnosť **nadhodnocuje**. Za tepla a za studena majú rovnaké menovité rozmery inú hmotnosť (iné rádiusy). Druh profilu na výkrese F58 uvedený nie je → otázka |
 
+**Jakle (otázky 23–24, Marco 2026-12-09):** hmotnosť jaklu sa počíta **vzorcom so zaoblenými rohmi odvodeným z normy**, nie z tabuľky ani z katalógu. Plocha prierezu je A = 2t(a + b − 2t) − (4 − π)(r_o² − r_i²), hmotnosť m = A · l · ρ. Výpočtové polomery rohov určuje norma: pre EN 10210-2 (za tepla) návrh r_o = 1,5·t a r_i = 1,0·t. Tieto hodnoty uvádza agent z pamäti a **treba ich overiť v norme**. Pre EN 10219-2 (za studena) závisí polomer od hrúbky steny a vzorec zatiaľ nie je pripravený. Kým vzorec nemá zapísané overenie proti tabuľke hmotností normy, EOS hmotnosť jaklu označí ako **odhad**. Predvolene sa jakel počíta ako za tepla (EN 10210-2). Pri zákazke sa dá prepnúť na za studena (EN 10219-2) a každý druh má vlastné priradenie vzorca.
+
 ## 3. Hustota ocele
 
 | Hodnota | Zdroj | Trieda | Poznámka |
@@ -38,7 +40,7 @@ Spoločná premenná: ρ je hustota materiálu (kapitola 3). Rozmery v mm, hmotn
 | 7,85 kg/dm³ | ISO 4019:1982 a EN 10210-2: hmotnosti v tabuľkách profilov sú počítané s touto hustotou | N | pre duté profily |
 | 8 kg/dm³ | firemná kalkulačná šablóna (V949.xls, hárok Nesortovaný, stĺpec W: vzorce hmotnosti `…*8`) | P | o 1,9 % vyššie než norma. **Nie je známe, či je to zámer** (rezerva na odpad, opal, zaokrúhlenie). Otázka pre Marca |
 
-Kým Marco nerozhodne, EOS má ukázať obe hodnoty a rozdiel v kg a v eurách (ADR-0034 bod 4).
+**Rozhodnutie Marca 2026-12-09 (spoločný dotazník, otázka 22):** EOS používa **7,85 kg/dm³ podľa noriem ako pevnú konštantu**. Hodnotu 8 zo šablóny nepoužíva. Rezerva sa nepridáva do hustoty ani do hmotnosti polotovaru, ale osobitne (kapitola 6). Návrh `hustota_ocel` sa dá prevziať na stránke Parametre.
 
 ## 4. Strojné časy obrábania
 
@@ -67,10 +69,13 @@ Tieto vzťahy môžu byť dobrou praxou firmy, ale nemajú zdroj ani rozsah plat
 - normatívy vedľajších časov (upnutie, meranie): vybrať literatúru alebo vlastné merania,
 - zváranie (čas podľa objemu zvaru a výkonu odtavenia): zdroj zatiaľ nevybraný,
 - delenie plechu (pálenie, píla): podľa strojov firmy, zdroj zatiaľ nevybraný,
-- prídavky na opracovanie: podľa ADR-0033 sa vždy pýtajú Marca.
+- prídavky na opracovanie: podľa ADR-0033 sa vždy pýtajú Marca. Platí rozpiska; keď prídavok chýba, EOS sa opýta (otázka 19).
+- **odpad a rezerva (otázka 25):** nie je to jedno percento. Pri sústružení a frézovaní je prídavok súčasťou rozmeru polotovaru (na priemer a na upnutie). Pri zvarencoch sa dá použiť plošná hodnota okolo 10 % ako odhad Marca (P, nemusí platiť). Pri pálení a laseri odpad určí nárezový plán alebo modul EOS Laser. Rezerva pri každej výrobe je samostatný parameter firmy a jej výška zatiaľ nie je určená.
+- **celé dĺžky (otázka 26):** niekedy sa kupuje celá tyč so zvyškom na sklad, niekedy presná dĺžka. Voľba pri riadku materiálu ešte nie je v EOS.
 
 ## 7. Change History
 
 | Date | Version | Revision | Author | Change |
 | --- | --- | --- | --- | --- |
+| 2026-12-09 | 0.1 | 1 | Claude (návrh) | Rozhodnutia Marca: hustota 7,85 (ot. 22), jakle vzorcom s rádiusmi a druh pri zákazke (ot. 23–24), odpad a rezerva (ot. 25), celé dĺžky (ot. 26), časy zo šablóny ako návrh (ot. 31–32) |
 | 2026-12-05 | 0.1 | 0 | Claude (návrh) | Prvý zoznam vzorcov hmotnosti a strojných časov so zdrojmi; rozdiel hustoty norma ↔ šablóna |

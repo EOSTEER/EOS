@@ -77,12 +77,21 @@ def navrhni(k: dict | None, navrh: dict, p: dict, *, job_ref: str, nazov: str | 
         st = it.get("stock") or {}
         riadok = {"diel": _diel(it), "polotovar": st.get("designation"), "material": it.get("grade"),
                   "kg": 0, "eurZaKg": 0, "navrh": znacka}
-        pr = priradenia.get(st.get("shape"))
+        tvar = st.get("shape")
+        if tvar == "rect_tube":  # jakel za tepla alebo za studena podľa zákazky (otázka 24)
+            tvar = PR.JAKEL_NORMY[k.get("jakelNorma") or "EN 10210-2"]
+        pr = priradenia.get(tvar)
         if pr and all(r in st.get("dims", {}) for r in pr["vstupy"].values()):
             riadok["vypocet"] = {"vzorec": pr["vzorec"], "vstupy": {m: st["dims"][r] for m, r in pr["vstupy"].items()},
                                  "nasobok": pocet}
+            if tvar in ("rect_tube", "rect_tube_cold") and PR.je_odhad(p, pr["vzorec"]):
+                # Kým vzorec nie je overený proti tabuľke normy, hmotnosť jaklu je odhad (otázka 23).
+                riadok["navrh"]["nalezy"].append(f"Hmotnosť jaklu je odhad ({PR.NAZVY_TVAROV[tvar]}): vzorec ešte nie je "
+                                                 "overený proti tabuľke hmotností normy.")
+                if riadok["navrh"]["kontrola"] == "sedi":
+                    riadok["navrh"]["kontrola"] = "otazka"
         else:
-            dovod = (f"Pre tvar {PR.NAZVY_TVAROV.get(st.get('shape'), st.get('shape') or '?')} nie je priradený vzorec."
+            dovod = (f"Pre tvar {PR.NAZVY_TVAROV.get(tvar, tvar or '?')} nie je priradený vzorec."
                      if not pr else "Vyťaženie nevrátilo všetky rozmery pre vzorec.")
             riadok["navrh"]["nalezy"].append(dovod)
             if riadok["navrh"]["kontrola"] == "sedi":

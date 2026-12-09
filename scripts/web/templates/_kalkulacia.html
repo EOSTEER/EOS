@@ -116,6 +116,11 @@
       <label class="lbl" for="sadzba">Sadzba práce (€/h)</label><br>
       <input id="sadzba" class="num" type="text" inputmode="decimal" name="pracaEurH" value="{{ k.sadzby.pracaEurH|cas }}">
     </form>
+    <form hx-post="/zakazka/{{ jobRef }}/jakel" hx-trigger="change" {{ hx|safe }}>
+      <label class="lbl" for="jakel-k">Jakle</label><br>
+      <select id="jakel-k" name="norma">{% for n, t in [("EN 10210-2", "za tepla (EN 10210-2)"), ("EN 10219-2", "za studena (EN 10219-2)")] %}
+        <option value="{{ n }}" {% if (k.jakelNorma or "EN 10210-2") == n %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+    </form>
     <form hx-post="/zakazka/{{ jobRef }}/mnozstvo" hx-trigger="change" {{ hx|safe }}>
       <label class="lbl" for="mnozstvo-k">Množstvo (ks)</label><br>
       <input id="mnozstvo-k" class="num" type="text" inputmode="decimal" name="mnozstvo" value="{{ k.mnozstvo|cas }}">

@@ -13,6 +13,7 @@
     "zakaznik": { "type": ["string", "null"] },
     "vykres": { "type": ["string", "null"] },
     "materialPopis": { "type": ["string", "null"] },
+    "jakelNorma": { "enum": ["EN 10210-2", "EN 10219-2"], "description": "Jakle v zákazke: za tepla (predvolene) alebo za studena (spoločný dotazník, otázka 24)." },
     "mnozstvo": { "type": "number", "exclusiveMinimum": 0 },
     "terminDodania": { "type": ["string", "null"] },
     "zdroj": {

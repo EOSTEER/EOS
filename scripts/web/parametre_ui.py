@@ -82,6 +82,8 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu) -> dict:
             "active": "parametre", "p": p, "chyba": chyba, "dopad": dopad, "zmena": zmena,
             "pocet_oprav": Z.pocet_oprav(vsetky), "navrhy": Z.navrhy_zmeny_vzorca(vsetky, p),
             "presnost": Z.presnost(vsetky, p),
+            "navrhy_hodnot": [x for x in PR.navrhy()["parametre"] + PR.navrhy()["vzorce"]
+                              if not any(y["id"] == x["id"] for y in p["parametre"] + p["vzorce"])],
             "pouzitie": {x["id"]: sum(1 for k in vsetky if x["id"] in Z.pouzite_parametre(k, p)) for x in p["parametre"]},
         }, status_code=status_code)
 
@@ -168,6 +170,18 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu) -> dict:
         p = parametre()
         return zmen(request, p, lambda: PR.uprav_vzorec(p, vid, vyraz, kto=_kto(kto), dovod=dovod,
                                                         zdroj=_zdroj(trieda, citacia)), f"vzorec {vid}")
+
+    @app.post("/parametre/navrh/{nid}", response_class=HTMLResponse)
+    def prevezmi(request: Request, nid: str, kto: str = Form("")):
+        """Prevezme hodnotu alebo vzorec so zdrojom z parametre_navrhy.json (MET-001, odpovede Marca)."""
+        p = parametre()
+        return zmen(request, p, lambda: PR.prevezmi_navrh(p, nid, kto=_kto(kto)), f"prevzatý návrh {nid}")
+
+    @app.post("/vzorce/{vid}/overenie", response_class=HTMLResponse)
+    def overenie(request: Request, vid: str, overenie: str = Form(""), kto: str = Form(""), dovod: str = Form("")):
+        """Ako bol vzorec overený proti tabuľke normy; prázdne = výsledok je odhad (otázka 23)."""
+        p = parametre()
+        return zmen(request, p, lambda: PR.nastav_overenie(p, vid, overenie, kto=_kto(kto), dovod=dovod), f"overenie {vid}")
 
     @app.post("/parametre/priradenie/{tvar}", response_class=HTMLResponse)
     def prirad(request: Request, tvar: str, vzorec: str = Form(""), vstupy: str = Form(""), kto: str = Form("")):

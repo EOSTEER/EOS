@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Hustota a jakle podľa odpovedí Marca (otázky 22–26) - 2026-12-09
+
+- **Návrhy hodnôt a vzorcov so zdrojom** (`scripts/calc/parametre_navrhy.json`) na prevzatie na stránke Parametre: hustota ocele 7,85 kg/dm³ (N, otázka 22), vzorec hmotnosti jaklu za tepla so zaoblenými rohmi a jeho polomery (EN 10210-2, označené NEOVERENÉ).
+- **Overenie vzorca** (pole `overenie`): bez neho je vzorec odhad a riadok jaklu v návrhu kalkulácie má otázku (otázka 23).
+- **Jakel za tepla / za studena pri zákazke** (`jakelNorma`, prepínač v kalkulácii) s vlastnými priradeniami `rect_tube` a `rect_tube_cold` (otázka 24). Prepnutie prepočíta nepotvrdené návrhy.
+- MET-001 doplnená o rozhodnutia k otázkam 22–26 a 31–32.
+- Testy v `tests/test_vytazenie_vykresu.py`, `tests/test_zdrojovy_vypocet.py`, `tests/test_web_ui.py`.
+
 
 ## UI: podklady zákazky po skupinách, nákup na celú šírku - 2026-12-06
 
