@@ -68,6 +68,20 @@
               "text": { "type": "string", "minLength": 1, "maxLength": 300 }
             }
           }
+        },
+        "timeFactors": {
+          "type": "array",
+          "maxItems": 20,
+          "description": "Čo môže predĺžiť čas výroby a na prvý pohľad to nevidno (spoločný dotazník, otázka 21). Čas neupravuje, iba upozorní. Voliteľné, staršie návrhy ho nemajú.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "text"],
+            "properties": {
+              "kind": { "enum": ["roughness", "heat_treatment", "hard_material", "deep_drilling", "thin_walls"] },
+              "text": { "type": "string", "minLength": 1, "maxLength": 300 }
+            }
+          }
         }
       }
     },

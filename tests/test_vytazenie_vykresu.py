@@ -52,6 +52,14 @@ class KontrolyTests(unittest.TestCase):
             ("TRKR 76x16-43", ("round_tube", {"d": 76, "t": 16, "l": 43})),
             ("KR 50x209", ("round_bar", {"d": 50, "l": 209})),
             ("HEB 200", None),
+            # normové značky prierezu (ČSN EN ISO 5261, otázka 17): plochá tyč ▬ b × h je šírka × hrúbka
+            ("Ø 50 – 209", ("round_bar", {"d": 50, "l": 209})),
+            ("Ø 60 × 5 – 2000", ("round_tube", {"d": 60, "t": 5, "l": 2000})),
+            ("▬ 50 × 10 – 100", ("plate", {"w": 50, "t": 10, "l": 100})),
+            ("▬ 120 × 80 × 6 – 500", ("rect_tube", {"a": 120, "b": 80, "t": 6, "l": 500})),
+            ("□ 40 × 3 – 600", ("rect_tube", {"a": 40, "b": 40, "t": 3, "l": 600})),
+            ("□ 40 – 600", None),
+            ("⬡ 24 – 100", None),
         ]:
             with self.subTest(text=text):
                 self.assertEqual(KO.precitaj_oznacenie(text), ocakavane)
@@ -86,6 +94,30 @@ class KontrolyTests(unittest.TestCase):
         self.assertIn("chýbajú 1, 3", next(n["text"] for n in nalezy if n["code"] == "listy_chybaju"))
         self.assertNotIn(("cad_chyba", "error"), kody(KO.skontroluj(navrh(drawings=listy), [{"category": "model"}])))
 
+    def test_quantity_from_drawing_first_then_documents_then_by_hand(self):
+        """Otázka 18: výkres má prednosť, rozpor s podkladmi je otázka, bez oboch zadá počet človek."""
+        s_vykresom = polozka(quantityTotal=3)
+        self.assertNotIn("mnozstvo_chyba", [n["code"] for n in KO.skontroluj(navrh([s_vykresom], mnozstvo=None), [])])
+        self.assertIn(("mnozstvo_chyba", "error"), kody(KO.skontroluj(navrh([polozka()], mnozstvo=None), [])))
+        rozpor = [n for n in KO.skontroluj(navrh([s_vykresom], mnozstvo=5), []) if n["code"] == "pocet_rozpor"]
+        self.assertEqual([n["severity"] for n in rozpor], ["question"])
+        self.assertIn("3 ks", rozpor[0]["text"])
+        self.assertNotIn("pocet_rozpor", [n["code"] for n in KO.skontroluj(navrh([s_vykresom], mnozstvo=3), [])])
+        from scripts.calc import navrh_kalkulacie as NK
+        self.assertEqual((NK._pocet(polozka(quantity=2, quantityTotal=3), 5), NK._pocet(polozka(quantity=2), 5)), (6, 10))
+
+    def test_time_factors_are_warnings_including_heat_treatment(self):
+        """Otázka 21: skryté faktory času sú upozornenia; tepelné spracovanie z pečiatky aj bez AI."""
+        d = {"file": "vykresy/a.pdf", "page": 1, "drawingNumber": None, "sheet": None, "sheetsTotal": None, "references": [],
+             "heatTreatment": "kalené 58 HRC", "timeFactors": [{"kind": "deep_drilling", "text": "vŕtanie Ø6 hĺbka 120"}]}
+        nalezy = [n for n in KO.skontroluj(navrh(drawings=[d]), []) if n["code"] == "cas_faktor"]
+        self.assertEqual(len(nalezy), 2)
+        self.assertTrue(all(n["severity"] == "question" for n in nalezy))
+        self.assertIn("hlboké vŕtanie", nalezy[0]["text"])
+        self.assertIn("tepelné spracovanie", nalezy[1]["text"])
+        d["timeFactors"].append({"kind": "heat_treatment", "text": "kalené"})
+        self.assertEqual(len([n for n in KO.skontroluj(navrh(drawings=[d]), []) if n["code"] == "cas_faktor"]), 2)
+
     def test_cross_sheet_counts(self):
         diel = polozka(id="P1", assembly="ÚCHYT (5)", quantityTotal=3)
         odkaz = polozka(id="P2", assembly="RÁM (9)", position="5", kind="subassembly", stock=None, quantity=2)
@@ -109,7 +141,8 @@ class FiktivnyKlient:
 VSTUP_AI = {
     "orderQuantity": {"value": 4, "source": "rohová pečiatka"},
     "drawings": [{"page": 1, "drawingNumber": "F1", "sheet": 1, "sheetsTotal": 1, "title": "KONZOLA (3)",
-                  "references": [{"kind": "zle", "text": "x"}], "notes": ["Zvárať a5"]}],
+                  "references": [{"kind": "zle", "text": "x"}], "notes": ["Zvárať a5"],
+                  "timeFactors": [{"kind": "roughness", "text": "Ra 0,8"}, {"kind": "zle", "text": "x"}]}],
     "items": [
         {"page": 1, "assembly": "KONZOLA (3)", "position": "1", "quantity": 2, "kind": "stock", "grade": "X1",
          "stock": {"designation": "PL 10x50x80", "shape": "plate", "dims": {"t": 10, "w": 50, "l": 80}},
@@ -165,6 +198,8 @@ class VytazenieTests(unittest.TestCase):
         p2 = n["items"][1]
         self.assertEqual((p2["quantity"], p2["confidence"], p2["location"]["bbox"]), (None, "low", None))
         self.assertEqual(n["drawings"][0]["references"], [])                     # neznámy druh odkazu vynechaný
+        self.assertEqual(n["drawings"][0]["timeFactors"], [{"kind": "roughness", "text": "Ra 0,8"}])  # otázka 21
+        self.assertIn(("cas_faktor", "question"), kody(n["findings"]))
         self.assertEqual(n["questions"], [{"text": "Chýba akosť pri poz. 2.", "itemId": "P2"}])
         self.assertTrue({("kota_sedi", "info"), ("akost_chyba", "error"), ("pocet_chyba", "question"),
                          ("istota_citania", "question")} <= set(kody(n["findings"])))
@@ -239,7 +274,7 @@ class NavrhKalkulacieTests(unittest.TestCase):
         self.assertEqual((chyby, K.chyby_formatu(k)), ([], []))
         m = {r["navrh"]["polozka"]: r for r in k["material"]}
         self.assertEqual(sorted(m), ["P1", "P2", "P3"])                 # podzostava nie je riadok
-        self.assertEqual(m["P1"]["kg"], 20 * 30 * 2 * 12)              # a·b·koef × (2 ks × 3 zostavy × 2 ks zákazky)
+        self.assertEqual(m["P1"]["kg"], 20 * 30 * 2 * 6)               # a·b·koef × 2 ks × 3 zostavy z výkresu (prednosť pred množstvom 2, otázka 18)
         self.assertEqual(m["P1"]["navrh"]["kontrola"], "sedi")
         self.assertEqual(m["P2"]["navrh"]["kontrola"], "chyba")          # chýba akosť
         self.assertNotIn("vypocet", m["P3"])                             # tyč nemá priradený vzorec

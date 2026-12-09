@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## Čítanie výkresu podľa odpovedí Marca (otázky 17, 18, 21) - 2026-12-09
+
+- **Normové značky polotovarov** (ČSN EN ISO 5261, Leinveber–Vávra, Albra 2003, s. 135–137): `Ø d – l`, `Ø d × t – l`, `▬ b × h – l` (pásovina), `▬ b × h × t – l`, `□ b × t – l`. Skratky PL, KR, TRKR, TROBD ostávajú. Neznáme označenie (aj □ tyč a ⬡) je otázka.
+- **Počet kusov**: najprv výkres (číslo pri pečiatke), potom množstvo z podkladov, inak ručne. Diel zostavy = kusy v rozpiske × počet zostáv. Počet z výkresu sa už nenásobí množstvom zákazky. Rozpor výkres ↔ podklady je otázka `pocet_rozpor`.
+- **Skryté faktory času** (`timeFactors`: drsnosť, tepelné spracovanie, ťažko obrobiteľný materiál, hlboké vŕtanie, tenké steny) číta Claude, kontrola `cas_faktor` na ne upozorní. Tepelné spracovanie z pečiatky upozorní aj bez AI. Čas sa sám nemení.
+- Testy v `tests/test_vytazenie_vykresu.py`; skill `eos-vytazenie-vykresu` doplnený.
+
 
 ## UI: podklady zákazky po skupinách, nákup na celú šírku - 2026-12-06
 

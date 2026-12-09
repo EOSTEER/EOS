@@ -42,6 +42,8 @@ MAX_PDF_BYTES = 30 * 1024 * 1024  # limit veľkosti dokumentu v jednej požiadav
 SHAPES = ("plate", "round_bar", "round_tube", "rect_tube", "other")
 KINDS = ("stock", "purchased", "subassembly", "finished_part")
 REF_KINDS = ("cad", "attachment", "sheet", "standard", "other")
+# Čo podľa Marca najčastejšie predĺži čas a na prvý pohľad to nevidno (spoločný dotazník, otázka 21).
+TIME_FACTOR_KINDS = ("roughness", "heat_treatment", "hard_material", "deep_drilling", "thin_walls")
 CONF = ("high", "medium", "low")
 DIM_KEYS = ("t", "w", "l", "d", "a", "b")
 
@@ -60,7 +62,9 @@ RESULT_TOOL = {
                 "sheetsTotal": {"type": ["integer", "null"]}, "title": _STR, "revision": _STR, "material": _STR,
                 "heatTreatment": _STR, "notes": {"type": "array", "items": {"type": "string"}},
                 "references": {"type": "array", "items": {"type": "object", "properties": {
-                    "kind": {"type": "string", "enum": list(REF_KINDS)}, "text": {"type": "string"}}}}}}},
+                    "kind": {"type": "string", "enum": list(REF_KINDS)}, "text": {"type": "string"}}}},
+                "timeFactors": {"type": "array", "items": {"type": "object", "properties": {
+                    "kind": {"type": "string", "enum": list(TIME_FACTOR_KINDS)}, "text": {"type": "string"}}}}}}},
             "items": {"type": "array", "items": {"type": "object", "required": ["page", "kind", "confidence"], "properties": {
                 "page": {"type": "integer"}, "sheet": {"type": ["integer", "null"]}, "assembly": _STR, "position": _STR,
                 "quantity": _NUM, "quantityTotal": _NUM, "kind": {"type": "string", "enum": list(KINDS)}, "name": _STR,
@@ -142,12 +146,15 @@ def normalizuj(surove: list[tuple[str, str, dict]], job_ref: str, *, model: str,
                 continue
             refs = [{"kind": r["kind"], "text": _str(r.get("text"), 300)} for r in (d.get("references") or [])
                     if isinstance(r, dict) and r.get("kind") in REF_KINDS and _str(r.get("text"), 300)]
+            faktory = [{"kind": f["kind"], "text": _str(f.get("text"), 300)} for f in (d.get("timeFactors") or [])
+                       if isinstance(f, dict) and f.get("kind") in TIME_FACTOR_KINDS and _str(f.get("text"), 300)][:20]
             drawings.append({
                 "file": subor, "sha256": sha, "page": d["page"], "drawingNumber": _str(d.get("drawingNumber"), 120),
                 "sheet": _int(d.get("sheet")), "sheetsTotal": _int(d.get("sheetsTotal")), "title": _str(d.get("title"), 300),
                 "revision": _str(d.get("revision"), 60), "material": _str(d.get("material"), 200),
                 "heatTreatment": _str(d.get("heatTreatment"), 300),
-                "notes": [n for n in (_str(x, 500) for x in (d.get("notes") or [])) if n][:30], "references": refs})
+                "notes": [n for n in (_str(x, 500) for x in (d.get("notes") or [])) if n][:30], "references": refs,
+                "timeFactors": faktory})
         for it in raw.get("items") or []:
             if not isinstance(it, dict) or it.get("kind") not in KINDS or not _int(it.get("page")):
                 continue
