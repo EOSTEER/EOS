@@ -28,7 +28,7 @@ Návrh:
 3. **Náhľad a potvrdenie.** Pred prvým odoslaním výkresu zákazky EOS ukáže zakryté strany. Odoslanie sa povolí až po potvrdení s menom a časom. Potvrdenie platí pre konkrétny súbor (SHA-256 z manifestu, ADR-0019) a oblasti. Pri novej revízii súboru sa pýta znova.
 4. **Rovnaký krok pre dopyt na kooperáciu.** Príloha dopytu je PDF zložený zo zakrytých obrázkov, nie pôvodný súbor.
 5. **Zákazky `restricted`:** AI je pri nich vždy predvolene vypnuté, aj keď server zapína AI pre nové zákazky (`EOS_AI_PREDVOLENE`). Zapnutie prepínačom pri zákazke je výslovné povolenie a zapíše sa do auditného logu. Dnes EOS dôvernosť `restricted` v UI nastaviť nevie, takže pravidlo platí od chvíle, keď sa to bude dať.
-6. **Prechodné obdobie.** Kým body 1–3 nie sú nasadené, vyťaženie výkresu posiela pôvodný PDF. Software Architect rozhodne, či vyťaženie do nasadenia vypnúť (`EOS_AI_PREDVOLENE=0` a vypnúť AI pri existujúcich zákazkách), alebo ho nechať bežať s vedomím porušenia otázky 11.
+6. **Prechodné obdobie.** Zakrytie je zapnuté predvolene. Premenná servera `EOS_ZAKRYTIE_PECIATKY=0` vráti posielanie pôvodného PDF, iba ak to Software Architect výslovne rozhodne. Kým body 1–3 nie sú nasadené, vyťaženie výkresu posiela pôvodný PDF. Software Architect rozhodne, či vyťaženie do nasadenia vypnúť (`EOS_AI_PREDVOLENE=0` a vypnúť AI pri existujúcich zákazkách), alebo ho nechať bežať s vedomím porušenia otázky 11.
 
 ## Alternatives Considered
 
@@ -68,3 +68,4 @@ Po prvom porovnaní vyťaženia z obrázkov a z PDF na skutočnom výkrese.
 | Date | Change |
 | --- | --- |
 | 2026-12-09 | Návrh (Claude) podľa odpovedí Marca a rozhodnutia Robina z 2026-12-09 |
+| 2026-12-09 | Implementácia bodov 1–3 a 5 čiastočne (Claude, na zadanie Robina): `scripts/ai/zakrytie.py`, panel pri zákazke, čítanie výkresu iba zo zakrytých obrázkov; prechodné vypnutie `EOS_ZAKRYTIE_PECIATKY=0`. Bod 4 (dopyt na kooperáciu) netreba: balík pre dodávateľa laseru PDF výkresy neobsahuje (`laser_package.py`) a iný dopyt s výkresom EOS dnes neposiela. Bod 5 (`restricted`) čaká, kým sa dá dôvernosť nastaviť v UI. |

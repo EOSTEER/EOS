@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eos.local/tools/zakrytie.schema.json",
+  "title": "Zakrytie pečiatky výkresu pred AI (ADR-0039)",
+  "description": "Nástrojový formát, nie kontrakt EOS. Ukladá sa v intake/_eos/zakrytie/<zákazka>.json mimo gitu. Oblasti sú obdĺžniky v podieloch strany [x0, y0, x1, y1], ľavý horný roh je 0, 0. Potvrdenie platí pre súbor s daným SHA-256.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "jobRef", "subory"],
+  "properties": {
+    "formatVersion": { "const": "0.1.0" },
+    "jobRef": { "type": "string", "pattern": "^JOB-[0-9]{4}-[0-9]{4}$" },
+    "subory": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha256", "strany", "potvrdene"],
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "strany": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["oblasti"],
+              "properties": {
+                "oblasti": {
+                  "type": "array",
+                  "maxItems": 10,
+                  "items": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number", "minimum": 0, "maximum": 1 } }
+                }
+              }
+            }
+          },
+          "potvrdene": {
+            "oneOf": [
+              { "type": "null" },
+              { "type": "object", "additionalProperties": false, "required": ["kto", "cas"],
+                "properties": { "kto": { "type": "string", "minLength": 1 }, "cas": { "type": "string" } } }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

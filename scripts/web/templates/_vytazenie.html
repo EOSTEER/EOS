@@ -10,10 +10,11 @@
         AI {{ "povolené – vypnúť" if z.aiPovolene else "nepovolené – zapnúť" }}</button>
     </form>
   </div>
+  {% if z.aiPovolene and zakrytie %}{% include "_zakrytie.html" %}{% endif %}
   {% if not z.aiPovolene %}
     <p class="muted">Pri tejto zákazke sa výkresy nečítajú. Zapni AI, ak výkresy zákazníka smú ísť do Claude API.</p>
   {% elif not s %}
-    <p class="muted">Výkresy sa prečítajú samé po nahratí PDF do <b>Výkresov</b>.</p>
+    <p class="muted">{% if zakrytie %}Výkresy sa prečítajú samé po potvrdení zakrytia pečiatky pri každom PDF vo <b>Výkresoch</b>.{% else %}Výkresy sa prečítajú samé po nahratí PDF do <b>Výkresov</b>.{% endif %}</p>
   {% else %}
     {% if s.stav == "bezi" %}
       {% set pct = ((s.hotovo or 0) * 100 / (s.celkom or 1))|round|int %}
@@ -24,7 +25,7 @@
         <span class="small muted">· krok {{ [(s.hotovo or 0) + 1, s.celkom or 1]|min }} z {{ s.celkom or 1 }} · {{ pct }} %{% if s.zaciatok %} · beží {{ s.zaciatok|trvanie }}{% endif %}</span></p>
       <p class="small muted">Čas závisí od počtu a veľkosti výkresov. Stránku môžeš zavrieť, čítanie pokračuje na serveri.</p>
     {% else %}
-    <p><span class="chip {{ {'hotovo': 'ok', 'chyba': 'bad'}[s.stav] }}">{{ STAVY_VYTAZENIA[s.stav] }}</span>
+    <p><span class="chip {{ {'hotovo': 'ok', 'chyba': 'bad'}.get(s.stav, 'warn') }}">{{ STAVY_VYTAZENIA[s.stav] }}</span>
       <span class="small muted">{{ s.cas[:16]|replace("T", " ") }} UTC{% if s.zaciatok %} · trvalo {{ s.zaciatok|trvanie(s.cas) }}{% endif %} · {{ s.text }}</span></p>
     {% endif %}
   {% endif %}

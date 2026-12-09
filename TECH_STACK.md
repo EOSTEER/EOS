@@ -25,7 +25,7 @@ Jedno miesto, kde človek aj AI agent zistí, **na čom sa EOS programuje, čo j
 >
 > **Návrh – hľadanie cien v chate (ADR-0038, Draft):** nástroj chatu `eos_hladaj_ceny` v `scripts/ai/nastroje.py` volá existujúci `scripts/ai/hladanie_cien.py` (ADR-0024) cez tú istú závislosť `.[ai]`. Bez novej závislosti.
 >
-> **Návrh – vyťaženie výkresu a výrezy (ADR-0034, ADR-0035, Draft):** `scripts/ai/vytazenie_vykresu.py` používa tú istú závislosť `.[ai]` ako hladanie_cien; výrezy výkresu v `scripts/ai/vyrezy.py` cez voliteľnú závislosť `.[pdf]` (`pypdfium2`, `Pillow`). Bez `.[pdf]` vyťaženie beží bez obrázkov.
+> **Návrh – vyťaženie výkresu a výrezy (ADR-0034, ADR-0035, Draft):** `scripts/ai/vytazenie_vykresu.py` používa tú istú závislosť `.[ai]` ako hladanie_cien; výrezy výkresu v `scripts/ai/vyrezy.py` cez voliteľnú závislosť `.[pdf]` (`pypdfium2`, `Pillow`). Bez `.[pdf]` vyťaženie beží bez obrázkov. Tá istá závislosť zakrýva pečiatku pred AI (`scripts/ai/zakrytie.py`, ADR-0039, Draft); bez nej sa výkres do AI neodošle.
 >
 > **Návrh – identita cez Cloudflare Access (ADR-0030, Draft):** `scripts/web/tailnet_identity.py` overí podpis tokenu Cloudflare Access cez voliteľnú závislosť `.[cloudflare]` (`PyJWT[crypto]`). Bez nej funguje iba identita z Tailscale.
 
@@ -138,3 +138,4 @@ py -m venv .venv
 | 2026-12-05 | 0.2 | 5 | Claude (návrh) | ADR-0034/0035 Draft: vyťaženie výkresu cez `.[ai]`, voliteľná závislosť `.[pdf]` (pypdfium2, Pillow) na výrezy |
 | 2026-12-05 | 0.2 | 7 | Claude (návrh) | ADR-0038 Draft: hľadanie cien z EOS chatu cez existujúci nástroj ADR-0024, bez novej závislosti |
 | 2026-12-05 | 0.2 | 6 | Claude (návrh) | ADR-0036/0037 Draft: modul EOS Laser bez novej závislosti; údaje z PDF preberá z vyťaženia výkresu (ADR-0034) |
+| 2026-12-09 | 0.2 | 8 | Claude (návrh) | ADR-0039 Draft: zakrytie pečiatky cez existujúcu `.[pdf]`, bez novej závislosti |

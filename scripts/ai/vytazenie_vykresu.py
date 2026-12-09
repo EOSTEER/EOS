@@ -184,13 +184,23 @@ def normalizuj(surove: list[tuple[str, str, dict]], job_ref: str, *, model: str,
             "findings": []}
 
 
-def poziadavka(pdf: bytes, nazov: str, model: str) -> dict:
-    """Parametre pre client.messages.create: jeden PDF výkres ako dokument. Do textu nejde zákazník ani e-mail."""
+def poziadavka(pdf: bytes | None, nazov: str, model: str, strany: list[bytes] | None = None) -> dict:
+    """Parametre pre client.messages.create. Do textu nejde zákazník ani e-mail.
+
+    ``strany`` = PNG strán so zakrytou pečiatkou (ADR-0039); vtedy PDF do Claude nejde vôbec.
+    Bez nich (zakrytie vypnuté na prechodné obdobie) ide pôvodný PDF ako dokument."""
+    if strany is not None:
+        obsah: list[dict] = []
+        for i, png in enumerate(strany, 1):
+            obsah += [{"type": "text", "text": f"Strana {i} z {len(strany)} (rohová pečiatka je zakrytá):"},
+                      {"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                                   "data": base64.b64encode(png).decode("ascii")}}]
+    else:
+        obsah = [{"type": "document", "source": {"type": "base64", "media_type": "application/pdf",
+                                                 "data": base64.b64encode(pdf or b"").decode("ascii")}, "title": nazov}]
     return {
         "model": model, "max_tokens": MAX_TOKENS, "system": pokyny(), "tools": [RESULT_TOOL],
-        "messages": [{"role": "user", "content": [
-            {"type": "document", "source": {"type": "base64", "media_type": "application/pdf",
-                                            "data": base64.b64encode(pdf).decode("ascii")}, "title": nazov},
+        "messages": [{"role": "user", "content": obsah + [
             {"type": "text", "text": f"Vyťaž výkres „{nazov}“ podľa pokynov a zapíš ho nástrojom {RESULT_TOOL_NAME}."}]}],
     }
 
@@ -200,10 +210,10 @@ def _as_param(block: Any) -> Any:
     return block if isinstance(block, dict) else block.model_dump(exclude_none=True)
 
 
-def vytaz_subor(pdf: bytes, nazov: str, client: Any, model: str) -> tuple[dict, int]:
+def vytaz_subor(pdf: bytes | None, nazov: str, client: Any, model: str, strany: list[bytes] | None = None) -> tuple[dict, int]:
     """Bez vynúteného nástroja (tool_choice), lebo niektoré modely ho nepodporujú (napr. s rozšíreným
     uvažovaním). Ak Claude nástroj nezavolá, dostane krátku pripomienku a skúsi to znova."""
-    req = poziadavka(pdf, nazov, model)
+    req = poziadavka(pdf, nazov, model, strany)
     messages = req.pop("messages")
     for calls in range(1, MAX_REQUESTS + 1):
         resp = client.messages.create(messages=messages, **req)
@@ -236,6 +246,11 @@ def vytaz(sklad: Any, job_ref: str, client: Any, *, model: str = DEFAULT_MODEL, 
     subory = vykresy_zakazky(z)
     if not subory:
         raise ChybaVytazenia(f"{job_ref}: zákazka nemá PDF výkres v kategórii Výkresy.")
+    from . import zakrytie as ZK
+    if ZK.zapnute():  # bez potvrdeného zakrytia pečiatky výkres do AI nejde (ADR-0039)
+        nepotvrdene = [f["path"] for f in subory if not ZK.potvrdene(sklad, job_ref, f["path"])]
+        if nepotvrdene:
+            raise ChybaVytazenia(f"{job_ref}: zakrytie pečiatky nie je potvrdené pri {', '.join(nepotvrdene)} (ADR-0039).")
     surove, volania = [], 0
     celkom = len(subory) + 1  # každý výkres + kontroly a výrezy
     for i, f in enumerate(subory):
@@ -244,7 +259,13 @@ def vytaz(sklad: Any, job_ref: str, client: Any, *, model: str = DEFAULT_MODEL, 
         pdf = cesta.read_bytes()
         if len(pdf) > MAX_PDF_BYTES:
             raise ChybaVytazenia(f"{f['path']}: súbor je väčší než {MAX_PDF_BYTES // 1024 // 1024} MB.")
-        raw, calls = vytaz_subor(pdf, Path(f["path"]).name, client, model)
+        strany = None
+        if ZK.zapnute():
+            try:
+                strany = ZK.strany_pre_ai(sklad, job_ref, f["path"])
+            except ZK.ChybaZakrytia as e:
+                raise ChybaVytazenia(str(e)) from None
+        raw, calls = vytaz_subor(None if strany is not None else pdf, Path(f["path"]).name, client, model, strany)
         surove.append((f["path"], hashlib.sha256(pdf).hexdigest(), raw))
         volania += calls
     hlas(len(subory), celkom, "Program kontroluje údaje a vyrezáva miesta z výkresov")
@@ -261,7 +282,7 @@ def vytaz(sklad: Any, job_ref: str, client: Any, *, model: str = DEFAULT_MODEL, 
     if chyby:
         raise ChybaVytazenia("Návrh nezodpovedá formátu: " + "; ".join(chyby[:5]))
     uloz(sklad, navrh)
-    audit("drawing.extract", job=job_ref, files=len(subory), items=len(navrh["items"]), calls=volania,
+    audit("drawing.extract", job=job_ref, files=len(subory), items=len(navrh["items"]), calls=volania, masked=ZK.zapnute(),
           errors=sum(1 for n in navrh["findings"] if n["severity"] == "error"))
     return navrh
 

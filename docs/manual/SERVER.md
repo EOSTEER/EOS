@@ -221,6 +221,8 @@ Sudo pravidlo dovolí používateľovi `eos` iba reštart služby `eos-ui`, nič
 
 **Automatické vyťaženie výkresov (ADR-0034)** používa ten istý API kľúč ako chat (`anthropic_key` v službe `eos-ui`) a model z `EOS_AI_MODEL` alebo `EOS_CLAUDE_MODEL`. Predvolené povolenie AI pre nové zákazky vypneš v službe `eos-ui` riadkom `Environment=EOS_AI_PREDVOLENE=0`.
 
+**Zakrytie pečiatky (ADR-0039)** je povinné a potrebuje `.[pdf]`. Do Claude ide iba obrázok strany so zakrytou pečiatkou, a to až po potvrdení človekom pri zákazke. Bez `.[pdf]` sa výkres do AI neodošle. Vypnúť ho (a posielať pôvodný PDF) sa dá iba výslovným rozhodnutím Software Architecta: `Environment=EOS_ZAKRYTIE_PECIATKY=0`.
+
 **Po ADR-0035 (výrezy výkresov) treba `.[pdf]`.** Kópia skriptu v `/usr/local/bin` z doby pred ADR-0035 ho neinštaluje a nový commit by odmietla pre preskočený test. Raz zopakuj prvý príkaz `install` vyššie alebo pridaj do `eos-deploy.service` riadok `Environment=EOS_DEPLOY_EXTRAS=ui,import,ai,cloudflare,pdf`.
 
 Skript beží z kópie v `/usr/local/bin`, ktorá patrí rootovi. Zmena `ops/deploy/` v repozitári sa preto na server nedostane sama: po jej merge zopakuj prvé dva príkazy `install`. Je to zámer, chybný commit tak nepokazí samotné nasadzovanie.

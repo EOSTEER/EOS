@@ -1,0 +1,40 @@
+{# Zakrytie rohovej pečiatky pred AI (ADR-0039). Do Claude ide iba obrázok strany so zakrytými oblasťami. #}
+<div class="zakrytie" id="zakrytie">
+  <h4>Pečiatka pred odoslaním do AI</h4>
+  <p class="small muted">Claude nesmie vidieť rohovú pečiatku ani titulný blok (názov firmy, meno konštruktéra). EOS ich zakryje čiernym obdĺžnikom a do Claude pošle iba takýto obrázok, nie PDF. Skontroluj každú stranu, oblasť uprav v percentách strany (0 % = ľavý alebo horný okraj) a potvrď. Bez potvrdenia sa výkres neodošle.</p>
+  {% if zakrytie.chyba %}<div class="err" role="alert">{{ zakrytie.chyba }}</div>{% endif %}
+  {% for f in zakrytie.subory %}
+  <details class="podklady" {% if not f.potvrdene %}open{% endif %}>
+    <summary>{{ f.subor }}
+      {% if f.potvrdene %}<span class="chip ok">potvrdené · {{ LUDIA.get(f.potvrdene.kto, f.potvrdene.kto) }} · {{ f.potvrdene.cas[:16]|replace("T", " ") }}</span>
+      {% elif f.poskodene %}<span class="chip bad">PDF sa nedá vykresliť</span>
+      {% else %}<span class="chip warn">čaká na potvrdenie</span>{% endif %}</summary>
+    {% for s in f.strany %}{% set strana = loop.index %}
+    <div class="zakrytie-strana">
+      <img src="/zakazka/{{ jobRef }}/zakrytie/nahlad?subor={{ f.subor|urlencode }}&strana={{ strana }}" alt="Strana {{ strana }} so zakrytou pečiatkou" loading="lazy">
+      <form method="post" action="/zakazka/{{ jobRef }}/zakrytie/oblasti" class="zakrytie-oblasti">
+        <input type="hidden" name="subor" value="{{ f.subor }}"><input type="hidden" name="strana" value="{{ strana }}">
+        <span class="lbl">Strana {{ strana }}: oblasti na zakrytie (%)</span>
+        {% for o in s.oblasti %}{% set i = loop.index0 %}
+        <div class="oblast">
+          {% for k, t in [("x0", "zľava"), ("y0", "zhora"), ("x1", "doprava po"), ("y1", "dole po")] %}
+          <label class="small">{{ t }} <input class="num" type="text" inputmode="decimal" name="o{{ i }}-{{ k }}" value="{{ (o[loop.index0] * 100)|round(1) }}" aria-label="Oblasť {{ i + 1 }} {{ t }}" size="5"></label>
+          {% endfor %}
+          <button class="link small" type="submit" name="akcia" value="odobrat-{{ i }}">odobrať</button>
+        </div>
+        {% endfor %}
+        <button type="submit" name="akcia" value="ulozit">Uložiť a ukázať</button>
+        <button type="submit" name="akcia" value="pridat">+ oblasť</button>
+      </form>
+    </div>
+    {% endfor %}
+    {% if f.strany and not f.potvrdene %}
+    <form method="post" action="/zakazka/{{ jobRef }}/zakrytie/potvrdit" class="pridaj">
+      <input type="hidden" name="subor" value="{{ f.subor }}">
+      <select name="kto" required aria-label="Kto potvrdzuje"><option value="">Kto…</option>{% for k, v in LUDIA.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+      <button class="primary" type="submit">Pečiatka je zakrytá – potvrdiť</button>
+    </form>
+    {% endif %}
+  </details>
+  {% endfor %}
+</div>

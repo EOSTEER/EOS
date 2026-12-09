@@ -5,10 +5,12 @@ Výrezy potrebujú `.[pdf]` (pypdfium2, Pillow); bez nich sa ich test preskočí
 """
 import io
 import json
+import os
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts import job_intake
 from scripts.ai import vytazenie_vykresu as VV
@@ -131,6 +133,8 @@ class VytazenieTests(unittest.TestCase):
         job_intake.cmd_new("JOB-2026-9001", "Fiktívna zákazka Tajný zákazník", "test-suite", intake=self.intake)
         self.sklad = Sklad(self.intake)
         self.sklad.uloz_podklad("JOB-2026-9001", "vykresy", "konzola.pdf", self.pdf())
+        # Tieto testy overujú čítanie bez zakrytia pečiatky (prechodné obdobie, ADR-0039 bod 6); zakrytie má ZakrytieTests.
+        self.enterContext(patch.dict(os.environ, {"EOS_ZAKRYTIE_PECIATKY": "0"}))
 
     def tearDown(self):
         self._tmp.cleanup()
@@ -257,6 +261,7 @@ class AutomatickeVytazenieUiTests(unittest.TestCase):
     """Nahratie PDF do Výkresov spustí vyťaženie a návrh kalkulácie (synchrónne, náhradný klient)."""
 
     def setUp(self):
+        self.enterContext(patch.dict(os.environ, {"EOS_ZAKRYTIE_PECIATKY": "0"}))  # zakrytie overuje ZakrytieTests
         try:
             from fastapi.testclient import TestClient
             from scripts.web.app import create_app

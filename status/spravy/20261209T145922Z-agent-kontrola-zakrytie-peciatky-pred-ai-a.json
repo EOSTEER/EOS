@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261209T145922Z-agent-kontrola-zakrytie-peciatky-pred-ai-a",
+  "cas": "2026-12-09T14:59:22Z",
+  "autor": "agent",
+  "pre": "oba",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: zakrytie pečiatky pred AI (ADR-0039)",
+  "text": "Čo sa mení: výkres ide do Claude iba ako obrázok so zakrytou pečiatkou, a to až po potvrdení človekom pri zákazke. PDF do Claude nejde vôbec.\nNa čo sa pozrieť:\n1. Marco: pri každej zákazke s AI treba v paneli Pečiatka pred odoslaním do AI skontrolovať náhľad a potvrdiť. Predvolená oblasť je pravý dolný roh (200 × 80 mm, iba začiatočný odhad). Over na F58, či zakrytie nezasahuje do rozpisky nad pečiatkou.\n2. Marco: číslo výkresu, revízia a materiál z pečiatky už AI nevidí. Ak sú dôležité, treba ich zadať ručne alebo nechať časť pečiatky odkrytú.\n3. Robino: porovnaj kvalitu čítania z obrázka a z PDF na skutočnom výkrese. Obrázok má dlhšiu stranu 2400 px a veľké formáty (A1, A0) môžu byť horšie čitateľné.\n4. Robino: na serveri musí byť .[pdf], inak sa výkres do AI neodošle. Prechodné vypnutie je EOS_ZAKRYTIE_PECIATKY=0.\n5. Zakrytie platí aj pre laser, lebo laser preberá údaje z čítania výkresu. Balík pre dodávateľa PDF výkresy neobsahuje.\nTesty: všetky prešli, 0 failed, 0 skipped.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/zakrytie-peciatky",
+  "commit": null,
+  "subory": [
+    "scripts/ai/zakrytie.py",
+    "scripts/ai/vytazenie_vykresu.py",
+    "scripts/web/templates/_zakrytie.html"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
