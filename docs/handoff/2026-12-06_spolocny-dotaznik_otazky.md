@@ -535,7 +535,7 @@ Na nich vyskúšame čítanie výkresu, návrh materiálu aj časov skôr, než 
 - B: áno, iba niektoré druhy (napíš ktoré)
 - C: nie, lebo …
 
->
+> **A – áno.** Počet a termín Marco neuviedol; čísla zákaziek povie Robinovi. (Marco, 2026-12-12)
 
 ### 43. Čo s excelovou šablónou kalkulácie?
 
