@@ -31,7 +31,7 @@ from .tailnet_identity import authorized_user
 
 MAX_DXF_BYTES = 5 * 1024 * 1024  # technický limit nahrávania, nie výrobný údaj
 MAX_PDF_BYTES = 20 * 1024 * 1024
-SOURCES = {"N": "N – norma", "L": "L – literatúra", "P": "P – prax", "V": "V – overené výrobou"}
+SOURCES = {"N": "N – norma", "L": "L – literatúra", "P": "P – prax", "V": "V – overené výrobou", "W": "W – web, orientačná cena"}
 GEOMETRY_FIELDS = ("dlzka", "prepichy", "sirka", "vyska", "plocha", "dielov")
 COOKIE = "eos_kto"
 SUGGESTIONS = json.loads((Path(__file__).resolve().parents[1] / "calc" / "laser_dodavatelia_navrhy.json").read_text(encoding="utf-8"))

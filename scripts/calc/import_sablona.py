@@ -265,6 +265,9 @@ def importuj(subor: Path, job_ref: str, *, relativna_cesta: str | None = None) -
 
     if sadzby_riadkov:
         hlavna = Counter(s for s, _, _ in sadzby_riadkov).most_common(1)[0][0]
+        # Vzorce časov v šablóne nemajú známy zdroj; Marco ich povolil iba ako návrh (spoločný dotazník, otázky 31–32).
+        upozorni("casy_zo_sablony", "Časy operácií sú zo šablóny, ktorej vzorce nemajú známy zdroj. Sú iba návrh, "
+                 "nie prax firmy; over ich (napr. v TPV výpočty Lite) alebo nahraď vzorcom so zdrojom (MET-001).", "Nesortovaný")
     else:
         z_textu = [s for s in (sadzba_z_textu(t) for t in sadzby_text) if s is not None]
         if not z_textu:

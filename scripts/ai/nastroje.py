@@ -298,7 +298,9 @@ class Nastroje:
         rows = [{"text": it["text"], "mnozstvo": it.get("quantity"), "jednotka": it.get("unit"),
                  "ponuky": [{k: o.get(k) for k in keep} for o in it.get("offers", [])]} for it in navrh.get("items", [])]
         sources = list(dict.fromkeys(o["url"] for r in rows for o in r["ponuky"] if o.get("url")))[:MAX_PRICE_SOURCES]
-        payload = {"stav": "navrh", "upozornenie": "Ceny z webu sú návrh, nie znalosť EOS (ADR-0024 bod 5). Uveď odkaz a čas zistenia.",
+        payload = {"stav": "navrh", "trieda": "W",
+                   "upozornenie": "Ceny z webu sú orientačné (trieda W, spoločný dotazník otázka 29), nie znalosť EOS (ADR-0024 bod 5). "
+                                  "Uveď odkaz a čas zistenia; do Ceny materiálu ich zapíše človek so zdrojom web.",
                    "polozky": rows}
         if vynechani:
             payload["vynechani"] = vynechani

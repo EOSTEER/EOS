@@ -361,6 +361,7 @@ textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent)
 .chip.zdroj-L { background: var(--paper); color: var(--ink); }
 .chip.zdroj-P { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
 .chip.zdroj-V { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.chip.zdroj-W { background: var(--blue-soft); color: var(--ink-2); border-color: transparent; border-style: dashed; }
 .param { border-top: 1px solid var(--line-2); padding: 14px 0; display: grid; gap: 6px; }
 .param:first-of-type { border-top: 0; }
 .param-head { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; align-items: start; }

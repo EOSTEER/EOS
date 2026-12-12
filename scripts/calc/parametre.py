@@ -19,7 +19,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 from . import vzorce as V
 
 SCHEMA = json.loads(Path(__file__).with_name("parametre.schema.json").read_text(encoding="utf-8"))
-TRIEDY = {"N": "norma", "L": "literatúra", "P": "prax firmy", "V": "overené na výrobe"}
+# W = orientačná cena z webu s dátumom a odkazom (EOS-000 pravidlo 2, spoločný dotazník otázka 29).
+TRIEDY = {"N": "norma", "L": "literatúra", "P": "prax firmy", "V": "overené na výrobe", "W": "web, orientačná cena"}
 # Rozmery, ktoré vyťaženie výkresu vracia pre každý tvar polotovaru (vytazenie_vykresu.schema.json).
 ROZMERY_TVARU = {"plate": ("t", "w", "l"), "round_bar": ("d", "l"), "round_tube": ("d", "t", "l"),
                  "rect_tube": ("a", "b", "t", "l")}

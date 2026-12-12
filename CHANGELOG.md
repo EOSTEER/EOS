@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Zdroje a ceny podľa odpovedí Marca (otázky 27–29, 31–32) - 2026-12-09
+
+- **Trieda W** (orientačná cena z webu, s dátumom a odkazom) v EOS-000 pravidlo 2 a vo formátoch nástrojov: parametre, laserové sadzby a ponuky, knowledge base, ceny. Kontraktové schémy v `schemas/` sa nemenia, cena zatiaľ nie je znalosť EOS (ADR-0024 bod 5).
+- **Stránka Ceny** (`/ceny`): cena materiálu za kg s dátumom, zdrojom a druhom zdroja. Cena z webu = W s povinným odkazom. Cena staršia ako `EOS_CENA_PLATNOST_DNI` (predvolene 60) je označená „stará“.
+- Hľadanie cien v chate vracia ceny s triedou W.
+- **Časy zo šablóny** sú iba návrh: import dáva upozornenie `casy_zo_sablony` (MET-001 §5).
+- Testy v `tests/test_prevadzka.py` a `tests/test_kalkulacia.py`.
+
 ## Čítanie výkresu podľa odpovedí Marca (otázky 17, 18, 21) - 2026-12-09
 
 - **Normové značky polotovarov** (ČSN EN ISO 5261, Leinveber–Vávra, Albra 2003, s. 135–137): `Ø d – l`, `Ø d × t – l`, `▬ b × h – l` (pásovina), `▬ b × h × t – l`, `□ b × t – l`. Skratky PL, KR, TRKR, TROBD ostávajú. Neznáme označenie (aj □ tyč a ⬡) je otázka.

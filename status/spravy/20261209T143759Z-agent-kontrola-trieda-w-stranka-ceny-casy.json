@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261209T143759Z-agent-kontrola-trieda-w-stranka-ceny-casy",
+  "cas": "2026-12-09T14:37:59Z",
+  "autor": "agent",
+  "pre": "oba",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: trieda W, stránka Ceny, časy zo šablóny ako návrh",
+  "text": "Čo sa mení: nová trieda zdroja W pre orientačné ceny z webu (EOS-000 pravidlo 2). Nová stránka Ceny (cena za kg s dátumom, zdrojom a označením starej ceny po 60 dňoch). Import šablóny upozorní, že časy sú iba návrh.\nNa čo sa pozrieť:\n1. Marco: skontroluj znenie triedy W v EOS-000; W platí iba pre ceny, nie pre technické údaje.\n2. Marco: kalkulácia zatiaľ cenu zo stránky Ceny sama nepreberá; €/kg sa do riadku materiálu stále zapisuje ručne. Prepojenie je ďalší krok.\n3. Robino: kontraktové schémy (source-reference, source-link) W nemajú; doplní sa pri návrhu kontraktu ceny.\n4. Robino: lehota ceny je premenná servera EOS_CENA_PLATNOST_DNI, nie nastavenie firmy v UI (otázka 6 a 28, viac firiem neskôr).\nTesty: všetky prešli, 0 failed, 0 skipped.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/zdroje-a-ceny",
+  "commit": null,
+  "subory": [
+    "docs/governance/EOS-000_Development_Manifesto.md",
+    "scripts/web/prevadzka_ui.py",
+    "scripts/calc/import_sablona.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

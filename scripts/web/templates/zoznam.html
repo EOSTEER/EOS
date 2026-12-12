@@ -17,7 +17,7 @@
 {% if rows %}
 <div class="panel tbl">
 <table>
-  <thead><tr>{% for c in d.cols %}<th class="{{ 'num' if c in ['qty', 'minQty'] else '' }}">{{ COL_LABELS[c] }}</th>{% endfor %}</tr></thead>
+  <thead><tr>{% for c in d.cols %}<th class="{{ 'num' if c in ['qty', 'minQty', 'eurPerKg'] else '' }}">{{ COL_LABELS[c] }}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for r in rows %}
     <tr>
@@ -25,6 +25,9 @@
       {% if loop.first %}<td><a href="/{{ kind }}/{{ r.id }}">{{ v or "(bez názvu)" }}</a>{% if kind == "dodavatelia" and r.web %} <a href="{{ r.web }}" target="_blank" rel="noopener" aria-label="Web {{ r.name }}">↗</a>{% endif %}</td>
       {% elif c in ["qty", "minQty"] %}<td class="num">{% if c == "qty" and r.minQty is not none and (v or 0) < r.minQty %}<span class="chip bad">{{ '%g' % (v or 0) }}</span>{% else %}{{ '' if v is none else '%g' % v }}{% endif %}</td>
       {% elif c == "status" %}<td><span class="chip {{ {'used': 'ok', 'not_used': 'bad'}.get(v, 'warn') }}">{{ SUPPLIER_STATUS.get(v, v) }}</span></td>
+      {% elif c == "eurPerKg" %}<td class="num">{{ '' if v is none else ('%.2f' % v)|replace('.', ',') }}</td>
+      {% elif c == "date" %}<td>{{ v }}{% if kind == "ceny" and price_is_old(v) %} <span class="chip warn" title="Staršia ako {{ price_age_days() }} dní; pri ponuke over cenu.">stará</span>{% endif %}</td>
+      {% elif c == "sourceKind" %}<td>{{ PRICE_SOURCES.get(v, v) }}{% if r.source == "W" %} <span class="chip zdroj-W">W</span>{% endif %}{% if r.url %} <a href="{{ r.url }}" target="_blank" rel="noopener">↗</a>{% endif %}</td>
       {% elif c == "category" %}<td>{% if v %}<span class="chip blue">{{ v }}</span>{% endif %}</td>
       {% elif c == "content" %}<td><span class="clip small">{{ v }}</span></td>
       {% else %}<td>{{ v or "" }}</td>{% endif %}

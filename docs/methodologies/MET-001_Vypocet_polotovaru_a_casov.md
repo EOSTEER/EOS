@@ -62,6 +62,8 @@ Firemná šablóna (V949.xls, hárok Nesortovaný) počíta časy empirickými v
 
 Tieto vzťahy môžu byť dobrou praxou firmy, ale nemajú zdroj ani rozsah platnosti a pri rovnakej operácii sa líšia. **Do EOS ich možno prevziať ako triedu P iba po potvrdení Marcom**, s rozsahom (pre aké priemery, materiály a stroje platia). Po porovnaní so skutočnými časmi zo zákaziek môžu prejsť do triedy V.
 
+**Rozhodnutie Marca 2026-12-09 (spoločný dotazník, otázky 31–32):** pôvod vzťahov nie je známy. EOS ich **nepoužíva ako prax firmy (P)**, iba ako návrh s upozornením (import šablóny dáva upozornenie `casy_zo_sablony`), kým ich nenahradia vzorce z kníh a noriem (kapitola 4 a otázka 44). Marco dnes časy overuje ručne v programe TPV výpočty Lite (riadenievyroby.sk). Z akých zdrojov program počíta, treba ešte zistiť.
+
 ## 6. Čo ešte chýba
 
 - normatívy vedľajších časov (upnutie, meranie): vybrať literatúru alebo vlastné merania,
