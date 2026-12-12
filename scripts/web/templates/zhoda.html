@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% set active = "ponuky" %}
+{% block title %}Zhoda návrhu EOS so schválenou cenou{% endblock %}
+{% block content %}
+<div class="head">
+  <div>
+    <span class="eyebrow"><a href="/ponuky">Ponuky</a> · ADR-0040</span>
+    <h1>Zhoda návrhu EOS so schválenou cenou</h1>
+    <p class="muted">EOS nahradí Excel, keď aspoň {{ (v.kriterium.podielMin * 100)|round|int }} % ponúk za {{ v.kriterium.obdobieDni }} dní má návrh EOS v rozmedzí ±{{ (v.kriterium.odchylkaMax * 100)|round|int }} % od ceny, ktorú schválil človek (rozhodnutie Marca, spoločný dotazník otázka 4). Počítajú sa odoslané a uzavreté ponuky. Ponuka bez návrhu EOS je mimo rozmedzia.</p>
+  </div>
+</div>
+<section class="panel" aria-label="Výsledok">
+  <div class="kpis">
+    <div><span class="lbl">V rozmedzí</span><div class="kpi">{% if v.podiel is none %}–{% else %}{{ (v.podiel * 100)|round(1) }} %{% endif %}</div><span class="small muted">{{ v.vRozmedzi }} z {{ v.pocet }} ponúk</span></div>
+    <div><span class="lbl">Bez návrhu EOS</span><div class="kpi">{{ v.bezNavrhu }}</div></div>
+    <div><span class="lbl">Pokryté obdobie</span><div class="kpi">{{ v.pokryteDni }} dní</div><span class="small muted">treba {{ v.kriterium.obdobieDni }}</span></div>
+  </div>
+  <p>{% if v.splnene %}<span class="chip ok">Kritérium je splnené</span>{% else %}<span class="chip warn">Kritérium zatiaľ nie je splnené</span>{% endif %}</p>
+</section>
+{% if v.riadky %}
+<section class="panel tbl" aria-label="Ponuky">
+<table>
+  <thead><tr><th>Ponuka</th><th>Dátum</th><th class="num">Návrh EOS €</th><th class="num">Schválená €</th><th class="num">Odchýlka</th><th></th></tr></thead>
+  <tbody>{% for r in v.riadky %}
+    <tr><td><a href="/ponuka/{{ r.id }}">{{ r.number or r.id }}</a></td><td>{{ r.den }}</td>
+      <td class="num">{{ '–' if r.navrh is none else ('%.2f' % r.navrh)|replace('.', ',') }}</td>
+      <td class="num">{{ ('%.2f' % r.schvalena)|replace('.', ',') }}</td>
+      <td class="num">{{ '–' if r.odchylka is none else ('%+.1f %%' % (r.odchylka * 100))|replace('.', ',') }}</td>
+      <td>{% if r.vRozmedzi %}<span class="chip ok">v rozmedzí</span>{% elif r.navrh is none %}<span class="chip bad">bez návrhu</span>{% else %}<span class="chip warn">mimo</span>{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table>
+</section>
+{% else %}<div class="empty">Zatiaľ žiadna odoslaná ponuka za posledných {{ v.kriterium.obdobieDni }} dní.</div>{% endif %}
+{% endblock %}

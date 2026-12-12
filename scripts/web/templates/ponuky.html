@@ -8,7 +8,8 @@
     <h1>Ponuky</h1>
     <p class="muted">{{ ponuky|length }} ponúk. Odpovede sa ukladajú ako koncepty v Gmaile, odosiela sa ručne.</p>
   </div>
-  <form method="post" action="/ponuky/nova"><button class="primary" type="submit">+ Nová ponuka</button></form>
+  <div><a href="/ponuky/zhoda">Zhoda s Excelom</a>
+  <form method="post" action="/ponuky/nova" style="display:inline"><button class="primary" type="submit">+ Nová ponuka</button></form></div>
 </div>
 <section class="panel">
   {% if gmail %}

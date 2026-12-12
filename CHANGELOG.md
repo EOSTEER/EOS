@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## Zhoda návrhu EOS so schválenou cenou (otázka 4, ADR-0040 Draft) - 2026-12-09
+
+- [ADR-0040](adr/ADR-0040_Quote_price_agreement_with_approved_price.md): kritérium Marca na nahradenie Excelu.
+- Ponuka z kalkulácie ukladá **pôvodný návrh EOS** (`eosProposal`). Úpravy položiek ho nemenia.
+- Stránka **Ponuky → Zhoda s Excelom** (`/ponuky/zhoda`, `scripts/calc/zhoda.py`): odchýlka návrhu od schválenej ceny, podiel v rozmedzí ±5 %, ponuky bez návrhu, pokryté obdobie a či je kritérium splnené.
+- Testy `tests/test_zhoda.py`, rozšírený test ponuky z kalkulácie.
+
 ## Hustota a jakle podľa odpovedí Marca (otázky 22–26) - 2026-12-09
 
 - **Návrhy hodnôt a vzorcov so zdrojom** (`scripts/calc/parametre_navrhy.json`) na prevzatie na stránke Parametre: hustota ocele 7,85 kg/dm³ (N, otázka 22), vzorec hmotnosti jaklu za tepla so zaoblenými rohmi a jeho polomery (EN 10210-2, označené NEOVERENÉ).

@@ -221,6 +221,12 @@ def register(app: FastAPI, sablony, store: P.Prevadzka, gmail_provider, gmail_sa
         return RedirectResponse("/gmail?ok=pripojeny", status_code=303)
 
     # --- Ponuky ------------------------------------------------------------------------
+    @app.get("/ponuky/zhoda", response_class=HTMLResponse)
+    def zhoda(request: Request):
+        """Zhoda návrhu ceny EOS so schválenou cenou za 3 mesiace (ADR-0040, otázka 4)."""
+        from scripts.calc import zhoda as ZH
+        return sablony.TemplateResponse(request, "zhoda.html", {"active": "ponuky", "v": ZH.vyhodnot(store.list("ponuky"))})
+
     @app.get("/ponuky", response_class=HTMLResponse)
     def ponuky(request: Request, q: str = "", hladat: int = 0):
         g = gmail_provider(request)
