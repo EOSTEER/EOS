@@ -42,8 +42,10 @@ def _diel(it: dict) -> str:
 
 
 def _pocet(it: dict, mnozstvo: float) -> float:
-    """Kusov na zákazku: kusy na zostavu × kusy zostavy uvedené na jej liste (ak sú) × množstvo zákazky."""
-    return round((it.get("quantity") or 0) * (it.get("quantityTotal") or 1) * mnozstvo, 4)
+    """Kusov na zákazku (spoločný dotazník, otázka 18): kusy dielu v rozpiske × počet zostáv (dielov) z výkresu.
+    Ak výkres počet neuvádza, berie sa množstvo zákazky z podkladov alebo zadané ručne."""
+    zostav = it["quantityTotal"] if it.get("quantityTotal") is not None else mnozstvo
+    return round((it.get("quantity") or 0) * zostav, 4)
 
 
 def navrhni(k: dict | None, navrh: dict, p: dict, *, job_ref: str, nazov: str | None) -> tuple[dict, list[str]]:

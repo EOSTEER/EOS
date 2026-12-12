@@ -12,8 +12,18 @@ import re
 from collections import defaultdict
 
 # Označenia polotovarov, ako ich píšu slovenské a české rozpisky. Neznáme označenie nie je chyba, iba otázka.
+# Skratky PL a KR potvrdil Marco; TRKR a TROBD nie sú pevné, ale na výkresoch zákazníkov sa vyskytujú
+# (spoločný dotazník, otázka 17). Normové značky prierezu podľa ČSN EN ISO 5261 (Leinveber, Vávra: Strojnické
+# tabulky, Albra 2003, s. 135–137): značka, povinné rozmery, za pomlčkou dĺžka. Plochá tyč ▬ b × h je šírka × hrúbka.
 _CISLO = r"(\d+(?:[.,]\d+)?)"
+_X = r"\s*[x×]\s*"
+_POMLCKA = r"\s*[-–]\s*"
 OZNACENIA = [
+    ("round_tube", re.compile(rf"^[Øø⌀]\s*{_CISLO}{_X}{_CISLO}{_POMLCKA}{_CISLO}$"), ("d", "t", "l")),
+    ("round_bar", re.compile(rf"^[Øø⌀]\s*{_CISLO}{_POMLCKA}{_CISLO}$"), ("d", "l")),
+    ("rect_tube", re.compile(rf"^▬\s*{_CISLO}{_X}{_CISLO}{_X}{_CISLO}{_POMLCKA}{_CISLO}$"), ("a", "b", "t", "l")),
+    ("plate", re.compile(rf"^▬\s*{_CISLO}{_X}{_CISLO}{_POMLCKA}{_CISLO}$"), ("w", "t", "l")),
+    ("rect_tube", re.compile(rf"^□\s*(?P<a>{_CISLO[1:-1]}){_X}(?P<t>{_CISLO[1:-1]}){_POMLCKA}(?P<l>{_CISLO[1:-1]})$"), "square"),
     ("plate", re.compile(rf"^(?:PL|P|FL|PLO)\s*{_CISLO}\s*[x×]\s*{_CISLO}\s*[x×]\s*{_CISLO}$", re.I), ("t", "w", "l")),
     ("round_tube", re.compile(rf"^(?:TRKR|TR|RÚRA|RURA)\s*[Øø]?\s*{_CISLO}\s*[x×]\s*{_CISLO}\s*[-–]\s*{_CISLO}$", re.I), ("d", "t", "l")),
     ("rect_tube", re.compile(rf"^(?:TROBD|TRJ|JAKEL)\s*{_CISLO}\s*[x×]\s*{_CISLO}\s*[x×]\s*{_CISLO}\s*[-–]\s*{_CISLO}$", re.I), ("a", "b", "t", "l")),
@@ -24,12 +34,17 @@ POVINNE_ROZMERY = {"plate": {"t", "w", "l"}, "round_bar": {"d", "l"}, "round_tub
 
 
 def precitaj_oznacenie(oznacenie: str) -> tuple[str, dict[str, float]] | None:
-    """``PL 25x465x510`` → (``plate``, {t: 25, w: 465, l: 510}). Neznámy tvar → None."""
+    """``PL 25x465x510`` → (``plate``, {t: 25, w: 465, l: 510}); ``▬ 50 × 10 – 100`` → (``plate``, {w: 50, t: 10, l: 100}).
+    Neznámy tvar (aj □ tyč a ⬡, ktoré EOS zatiaľ nepočíta) → None, teda otázka."""
     text = " ".join((oznacenie or "").split())
     for tvar, vzor, mena in OZNACENIA:
         m = vzor.match(text)
-        if m:
-            return tvar, {k: float(v.replace(",", ".")) for k, v in zip(mena, m.groups())}
+        if not m:
+            continue
+        if mena == "square":  # □ b × t – l: štvorcová rúra, strany a = b
+            a, t, l = (float(m.group(k).replace(",", ".")) for k in ("a", "t", "l"))
+            return tvar, {"a": a, "b": a, "t": t, "l": l}
+        return tvar, {k: float(v.replace(",", ".")) for k, v in zip(mena, m.groups())}
     return None
 
 
@@ -168,10 +183,37 @@ def skontroluj_podklady(navrh: dict, subory: list[dict]) -> list[dict]:
             if r["kind"] == "attachment":
                 out.append(_n("priloha_overit", "question", f"{d['file']}: výkres odkazuje na prílohu „{r['text']}“; over, či je v zákazke.",
                               file=d["file"]))
-    if navrh["orderQuantity"]["value"] is None:
-        out.append(_n("mnozstvo_chyba", "error", "Množstvo zákazky nie je v podkladoch. Bez neho sa nedá spočítať cena."))
+    # Počet kusov berie EOS najprv z výkresu (číslo pri pečiatke), potom z dopytu, inak ho zadá človek (otázka 18).
+    mnozstvo = navrh["orderQuantity"]["value"]
+    pocitane = [it for it in navrh["items"] if it["kind"] in ("stock", "purchased", "finished_part")]
+    bez_vykresu = [it for it in pocitane if it.get("quantityTotal") is None]
+    if mnozstvo is None and (bez_vykresu or not pocitane):
+        out.append(_n("mnozstvo_chyba", "error", "Počet kusov nie je na výkrese ani v podkladoch. Zadaj ho ručne v kalkulácii."))
+    if mnozstvo is not None:
+        rozne = sorted({it["quantityTotal"] for it in pocitane if it.get("quantityTotal") is not None and it["quantityTotal"] != mnozstvo})
+        if rozne:
+            out.append(_n("pocet_rozpor", "question",
+                          f"Výkres uvádza {', '.join(map(_cislo, rozne))} ks, podklady ({navrh['orderQuantity']['source'] or 'bez miesta'}) "
+                          f"{_cislo(mnozstvo)} ks. EOS počíta podľa výkresu; ktorý počet platí?"))
     if not navrh["items"]:
         out.append(_n("ziadne_polozky", "error", "Z výkresov sa nepodarilo vyťažiť žiadnu položku."))
+    return out
+
+
+CASOVE_FAKTORY = {"roughness": "drsnosť povrchu", "heat_treatment": "tepelné spracovanie",
+                  "hard_material": "ťažko obrobiteľný materiál", "deep_drilling": "hlboké vŕtanie", "thin_walls": "tenké steny"}
+
+
+def skontroluj_casove_faktory(drawings: list[dict]) -> list[dict]:
+    """Upozornenia na to, čo môže predĺžiť čas (spoločný dotazník, otázka 21). Čas neupravujú, rozhodne človek."""
+    out = []
+    for d in drawings:
+        faktory = list(d.get("timeFactors") or [])
+        if d.get("heatTreatment") and not any(f["kind"] == "heat_treatment" for f in faktory):
+            faktory.append({"kind": "heat_treatment", "text": d["heatTreatment"]})
+        for f in faktory:
+            out.append(_n("cas_faktor", "question", f"{d['file']}, str. {d['page']}: {CASOVE_FAKTORY[f['kind']]} („{f['text']}“) "
+                          "môže predĺžiť čas výroby; skontroluj čas operácií.", file=d["file"]))
     return out
 
 
@@ -180,7 +222,8 @@ PORADIE = {"error": 0, "question": 1, "info": 2}
 
 def skontroluj(navrh: dict, subory: list[dict]) -> list[dict]:
     """Všetky kontroly. Nálezy zoradené: chyby, otázky, informácie."""
-    out = skontroluj_podklady(navrh, subory) + skontroluj_listy(navrh["drawings"]) + skontroluj_pocty(navrh["items"])
+    out = (skontroluj_podklady(navrh, subory) + skontroluj_listy(navrh["drawings"]) + skontroluj_pocty(navrh["items"])
+           + skontroluj_casove_faktory(navrh["drawings"]))
     for it in navrh["items"]:
         out += skontroluj_polozku(it)
     return sorted(out, key=lambda n: PORADIE[n["severity"]])
