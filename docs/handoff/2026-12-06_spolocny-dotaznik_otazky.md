@@ -444,9 +444,9 @@ Strojný čas = dráha / (otáčky × posuv) podľa učebníc obrábania (Kocman
 
 Čas zvárania sa dá počítať z hmotnosti zvaru a výkonu odtavenia (kg za hodinu, uvádza výrobca drôtu) podľa postupu britského inštitútu TWI. K tomu treba ešte podiel času, keď zvárač naozaj zvára.
 
-> **Mení sa od zákazky k zákazke.** Pri bežnom zváraní sa používa najčastejší drôt (presný typ Marco doplní, pozri otázku pod).
+> **Mení sa od zákazky k zákazke.** Pri bežnom zváraní ocele sa používa drôt **G3Si1, Ø 1,2 mm** (doplnené 2026-12-12; ochranný plyn neuvedený).
 >
-> Pre Robina: drôt a metóda sú parametre zákazky alebo operácie, nie jedna hodnota pre firmu; výkon odtavenia brať z katalógu zvoleného drôtu. (Marco, 2026-12-12; text odpovede bol nedopovedaný, typ drôtu treba doplniť)
+> Pre Robina: drôt a metóda sú parametre zákazky alebo operácie, nie jedna hodnota pre firmu; výkon odtavenia brať z katalógu zvoleného drôtu. (Marco, 2026-12-12)
 
 ### 36. ★ Ktorá sadzba práce platí kedy?
 
@@ -599,7 +599,7 @@ Rok vydania je na prvej strane. Rôzne vydania majú iné strany a niekde iné h
 
 Kým hodnotu niekto neporovná s knihou, ostane v EOS ako „návrh“.
 
->
+> **Technológ / kalkulant.** Kým hodnotu z knihy neporovná s knihou, ostáva v EOS ako návrh. (Marco, 2026-12-12)
 
 ### 48. Máte prístup k normám STN / EN / DIN?
 
@@ -710,7 +710,9 @@ Stránka **Laser** z DXF spočíta dĺžku rezu, prepichy a plochu. Čas na kus 
 - B: áno, ale niečo chýba alebo prebýva (napr. plyn, odhrotovanie, rovnanie)
 - C: počítame inak (opíš)
 
+> **C – počítame inak.** Dnes väčšinou počítame **pevnú cenu za kg**. Laser je skôr doplnok pre firmy, ktoré budú laserom disponovať.
 >
+> Pre Robina: modul Laser je voliteľný doplnok pre firmy s laserom (nastavenie firmy); pre firmy bez laseru treba spôsob „pevná cena za kg“ (cena za kg je parameter firmy so zdrojom). (Marco, 2026-12-12)
 
 ### 60. Ako počítať spotrebu plechu?
 
@@ -719,7 +721,7 @@ Stránka **Laser** z DXF spočíta dĺžku rezu, prepichy a plochu. Čas na kus 
 - C: celé tabule (treba doplniť rozmery tabúľ)
 - D: iné
 
->
+> **B – netto plocha × koeficient odpadu.** (Marco, 2026-12-12)
 
 ### 61. Dávate zľavu za množstvo?
 
@@ -727,7 +729,7 @@ Stránka **Laser** z DXF spočíta dĺžku rezu, prepichy a plochu. Čas na kus 
 - B: áno, pásma podľa počtu kusov (napíš pásma a odkiaľ sú)
 - C: inak
 
->
+> **A – nie**, stačí, že sa príprava rozloží do viac kusov. (Marco, 2026-12-12)
 
 ### 62. Ako počítať ohyby?
 
@@ -737,7 +739,7 @@ Dnes: cena za ohyb × ohyby × kusy + jedno nastavenie ohraňovačky za zákazku
 - B: cena ohybu závisí od dĺžky ohybu alebo hrúbky (napíš ako)
 - C: iné
 
->
+> **A – tak je to dobre.** (Marco, 2026-12-12)
 
 ### 63. Na čo sa počíta prirážka?
 
@@ -745,7 +747,7 @@ Dnes: cena za ohyb × ohyby × kusy + jedno nastavenie ohraňovačky za zákazku
 - B: iba na prácu, materiál v nákupnej cene
 - C: iná na materiál a iná na prácu
 
->
+> **A – na všetko** (laser, materiál, ohyby); príprava a minimum bez prirážky. (Marco, 2026-12-12)
 
 ### 64. Počítate cenu s prirážkou, alebo s cieľovou maržou?
 
@@ -755,7 +757,7 @@ Prirážka 25 % z nákladu = marža 20 % z predajnej ceny.
 - B: cieľová marža
 - C: podľa zákazníka alebo zákazky
 
->
+> **A – prirážka z nákladu.** (Marco, 2026-12-12)
 
 ### 65. Odkiaľ zoberiete rýchlosti rezu a časy prepichu?
 
@@ -764,13 +766,15 @@ Prirážka 25 % z nákladu = marža 20 % z predajnej ceny.
 - C: odhad technológa, neskôr overíme meraním
 - D: z CAM programu (napíš ktorého)
 
->
+> **A – technologické tabuľky výrobcu stroja** (zdroj L). (Marco, 2026-12-12)
 
 ### 66. Ktoré materiály a hrúbky má kalkulačka ponúkať?
 
 Napr. „oceľ S235 1–20 mm, nerez 1–10 mm, hliník 1–8 mm“.
 
+> Napríklad **oceľ S235 1–20 mm**, ďalej hliník, nerez, oceľový plech; oceľ môže byť aj **S355**, niektoré hrúbky až **100 mm**. Ale **nech si to nastaví každá firma**.
 >
+> Pre Robina: ponúkané materiály a rozsahy hrúbok sú nastavenie firmy (profil materiálu v Laser → Sadzby a zdroje). (Marco, 2026-12-12)
 
 ### 67. Ako označujete revízie dielu, keď ich zákazník nemá?
 
@@ -779,7 +783,7 @@ Napr. „oceľ S235 1–20 mm, nerez 1–10 mm, hliník 1–8 mm“.
 - C: dátumom alebo číslom dopytu
 - D: inak
 
->
+> **C – dátumom alebo číslom dopytu.** (Marco, 2026-12-12)
 
 ### 68. Čo z DXF sa nemá rezať a ako to rozlíšiť?
 
@@ -790,7 +794,7 @@ Dnes EOS preskočí texty a kóty, vrstvy nerozlišuje.
 - C: vždy čistiť v CAD pred nahratím
 - D: iné
 
->
+> **A – podľa názvov vrstiev** (napr. CUT = rez, BEND = ohyb, ostatné ignorovať). Konkrétne názvy vrstiev Marco zatiaľ neuviedol; pre Robina: názvy vrstiev sú nastavenie firmy. (Marco, 2026-12-12)
 
 ### 69. Ktoré diely sa smú schváliť na výrobu?
 
@@ -800,7 +804,7 @@ Dnes iba plochý diel bez chýb.
 - B: aj ohýbané diely, ak technológ potvrdí rozvin
 - C: iné
 
->
+> **B – aj ohýbané diely**, ak technológ potvrdí rozvin (ohybové čiary nie sú v reze). (Marco, 2026-12-12)
 
 ### 70. Najmenšia diera alebo výrez, ktorý viete rezať
 
@@ -808,7 +812,7 @@ Dnes iba plochý diel bez chýb.
 - B: podľa hrúbky (napíš pravidlo a zdroj)
 - C: nekontrolovať
 
->
+> **A – jedno číslo na profil materiálu** (zadá sa v sadzbách so zdrojom). (Marco, 2026-12-12)
 
 ### 71. Príprava a minimum pri viacerých dieloch v zákazke
 
@@ -818,13 +822,13 @@ Dnes má každý diel vlastnú prípravu aj minimum.
 - B: príprava za každý diel, minimum za zákazku
 - C: tak je to dobre
 
->
+> **A – príprava aj minimum raz za celú zákazku** (treba upraviť výpočet). (Marco, 2026-12-12)
 
 ### 72. Ktorí dodávatelia laseru a aký formát od nás chcú?
 
 EOS pripraví ZIP (DXF + zoznam dielov) a koncept e-mailu. Dodávateľov doplň aj v EOS → Dodávatelia.
 
->
+> **Ntec Zvolen** alebo **Ares Zvolen**, formát **DXF**. Pre Robina: doplniť ich v EOS → Dodávatelia (kontakty overiť). (Marco, 2026-12-12)
 
 ### 73. Čo pripočítať k cene dodávateľa laseru?
 
@@ -834,7 +838,7 @@ Dnes: jeho cena × kusy + jednorazový poplatok + naše ohyby + prirážka + pr�
 - B: aj dopravu alebo manipuláciu (napíš ako)
 - C: iné
 
->
+> **B – pripočítať aj dopravu alebo manipuláciu.** Sadzby treba **nájsť na webe podľa rozmeru a hmotnosti (kg)** a dopracovať. Pre Robina: agent nájde verejné sadzby dopravy podľa rozmeru a kg (zdroj s dátumom), cena dopravy bude parameter firmy. (Marco, 2026-12-12)
 
 ### 74. Ako sa majú dostať diely do CAM a späť skutočné časy?
 
@@ -842,14 +846,14 @@ Dnes: jeho cena × kusy + jednorazový poplatok + naše ohyby + prirážka + pr�
 - B: zatiaľ netreba, stroj ešte nemáme
 - C: iné
 
->
+> **B – zatiaľ netreba**, vlastný laser nemáme; riešiť pri firmách s laserom. (Marco, 2026-12-12)
 
 ### 75. Majú skutočné časy z laseru meniť sadzby automaticky?
 
 - A: nie, iba ukázať odchýlku (dnešný stav)
 - B: navrhnúť novú rýchlosť rezu po N meraniach (napíš N)
 
->
+> **B – navrhnúť novú rýchlosť rezu po N meraniach**; sadzbu potvrdí človek. **N = 10** meraní. (Marco, 2026-12-12)
 
 ### 76. Čo má pri laseri prísť ako ďalšie?
 
@@ -858,7 +862,7 @@ Dnes: jeho cena × kusy + jednorazový poplatok + naše ohyby + prirážka + pr�
 - C: kalkulačka na webe pre zákazníkov (samostatné rozhodnutie)
 - D: nič, najprv vyskúšať na reálnych zákazkách
 
->
+> **C – kalkulačka na webe pre zákazníkov** (ako na itkap.sk). Pre Robina: samostatné rozhodnutie cez ADR, EOS je dnes iba interný (verejný prístup, bezpečnosť). (Marco, 2026-12-12)
 
 ## K. Bežná práca a úspech
 
@@ -897,7 +901,7 @@ Fakturácia, účtovníctvo, ERP, CAD, Excel, e-mail. Pri každom: vymieňať ú
 
 Stačí číslo `JOB-…` alebo „najbližší nový dopyt“.
 
->
+> **Najbližší nový dopyt.** (Marco, 2026-12-12)
 
 ### 81. Čo budeš chcieť o 3 mesiace vedieť ukázať, aby si povedal, že EOS sa oplatil?
 
