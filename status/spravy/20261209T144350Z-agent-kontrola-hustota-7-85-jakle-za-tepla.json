@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261209T144350Z-agent-kontrola-hustota-7-85-jakle-za-tepla",
+  "cas": "2026-12-09T14:43:50Z",
+  "autor": "agent",
+  "pre": "oba",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: hustota 7,85, jakle za tepla a za studena, odhad do overenia",
+  "text": "Čo sa mení: na stránke Parametre sú návrhy na prevzatie so zdrojom: hustota ocele 7,85 kg/dm³ a vzorec hmotnosti jaklu za tepla so zaoblenými rohmi. Pri zákazke sa dá prepnúť jakel za tepla / za studena. Vzorec bez zapísaného overenia dáva odhad.\nNa čo sa pozrieť:\n1. Marco: polomery rohov jaklu za tepla (ro = 1,5·t, ri = 1,0·t) agent uvádza z pamäti. Over ich v EN 10210-2 a porovnaj vzorec s tabuľkou hmotností normy na niekoľkých rozmeroch. Rýchla kontrola agenta: 100 × 100 × 10 vychádza 27,4 kg/m (tiež z pamäti, nie overenie). Potom zapíš overenie pri vzorci.\n2. Marco: pre jakle za studena (EN 10219-2) vzorec nie je, polomer závisí od hrúbky steny. Treba ho pripraviť z normy.\n3. Marco: rezerva pri výrobe (otázka 25) a celé dĺžky so zvyškom na sklad (otázka 26) sú zatiaľ iba zapísané v MET-001, v kalkulácii nie sú.\n4. Robino: priradenie rect_tube_cold je nový kľúč vo formáte parametre; vyťaženie výkresu ďalej vracia tvar rect_tube.\nTesty: všetky prešli, 0 failed, 0 skipped.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/hustota-a-jakle",
+  "commit": null,
+  "subory": [
+    "scripts/calc/parametre_navrhy.json",
+    "docs/methodologies/MET-001_Vypocet_polotovaru_a_casov.md",
+    "scripts/calc/navrh_kalkulacie.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

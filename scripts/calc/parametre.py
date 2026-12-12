@@ -22,9 +22,60 @@ SCHEMA = json.loads(Path(__file__).with_name("parametre.schema.json").read_text(
 # W = orientačná cena z webu s dátumom a odkazom (EOS-000 pravidlo 2, spoločný dotazník otázka 29).
 TRIEDY = {"N": "norma", "L": "literatúra", "P": "prax firmy", "V": "overené na výrobe", "W": "web, orientačná cena"}
 # Rozmery, ktoré vyťaženie výkresu vracia pre každý tvar polotovaru (vytazenie_vykresu.schema.json).
+# Jakel má dve priradenia: za tepla (EN 10210-2, predvolene) a za studena (EN 10219-2); vyberá sa pri zákazke
+# (spoločný dotazník, otázka 24). Vyťaženie výkresu vracia pre oba tvar rect_tube.
 ROZMERY_TVARU = {"plate": ("t", "w", "l"), "round_bar": ("d", "l"), "round_tube": ("d", "t", "l"),
-                 "rect_tube": ("a", "b", "t", "l")}
-NAZVY_TVAROV = {"plate": "plech", "round_bar": "kruhová tyč", "round_tube": "kruhová rúra", "rect_tube": "jakel"}
+                 "rect_tube": ("a", "b", "t", "l"), "rect_tube_cold": ("a", "b", "t", "l")}
+NAZVY_TVAROV = {"plate": "plech", "round_bar": "kruhová tyč", "round_tube": "kruhová rúra",
+                "rect_tube": "jakel za tepla (EN 10210-2)", "rect_tube_cold": "jakel za studena (EN 10219-2)"}
+JAKEL_NORMY = {"EN 10210-2": "rect_tube", "EN 10219-2": "rect_tube_cold"}
+NAVRHY_SUBOR = Path(__file__).with_name("parametre_navrhy.json")
+
+
+def navrhy() -> dict:
+    """Hodnoty a vzorce so zdrojom pripravené na prevzatie (MET-001, odpovede Marca). Nič sa neprevezme samo."""
+    return json.loads(NAVRHY_SUBOR.read_text(encoding="utf-8"))
+
+
+def prevezmi_navrh(p: dict, id_: str, *, kto: str) -> dict:
+    """Pridá návrh parametra alebo vzorca s jeho zdrojom; ak už existuje, nič nemení. Vzorec potrebuje svoje parametre."""
+    n = navrhy()
+    x = next((v for v in n["parametre"] + n["vzorce"] if v["id"] == id_), None)
+    if x is None:
+        raise KeyError(f"neznámy návrh {id_}")
+    if any(y["id"] == id_ for y in p["parametre"] + p["vzorce"]):
+        return p
+    if x in n["parametre"]:
+        return pridaj_parameter(p, id_=x["id"], nazov=x["nazov"], jednotka=x["jednotka"], hodnota=x["hodnota"],
+                                zdroj=x["zdroj"], kto=kto)
+    for pid in sorted(V.premenne(x["vyraz"]) - set(x["vstupy"]) - {y["id"] for y in p["parametre"]}):
+        if any(y["id"] == pid for y in n["parametre"]):
+            p = prevezmi_navrh(p, pid, kto=kto)  # vzorec si prevezme aj svoje navrhnuté parametre
+    novy = pridaj_vzorec(p, id_=x["id"], nazov=x["nazov"], vyraz=x["vyraz"], jednotka=x["jednotka"], vstupy=x["vstupy"],
+                         zdroj=x["zdroj"], kto=kto, platnost=x.get("platnost"))
+    if x.get("overenie"):
+        vzorec(novy, id_)["overenie"] = x["overenie"]
+    return novy
+
+
+def je_odhad(p: dict, vzorec_id: str) -> bool:
+    """Vzorec bez záznamu o overení dáva odhad (otázka 23)."""
+    try:
+        return not (vzorec(p, vzorec_id).get("overenie") or "").strip()
+    except KeyError:
+        return True
+
+
+def nastav_overenie(p: dict, id_: str, overenie: str, *, kto: str, dovod: str) -> dict:
+    _over_dovod(kto, dovod)
+    n = deepcopy(p)
+    x = vzorec(n, id_)
+    nove = overenie.strip()[:500] or None
+    if nove != x.get("overenie"):
+        x["historia"].append({"cas": _cas(), "kto": kto, "pole": "overenie", "povodne": x.get("overenie"), "nove": nove,
+                              "dovod": dovod.strip()})
+        x["overenie"] = nove
+    return n
 
 
 def _cas() -> str:

@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Hustota a jakle podľa odpovedí Marca (otázky 22–26) - 2026-12-09
+
+- **Návrhy hodnôt a vzorcov so zdrojom** (`scripts/calc/parametre_navrhy.json`) na prevzatie na stránke Parametre: hustota ocele 7,85 kg/dm³ (N, otázka 22), vzorec hmotnosti jaklu za tepla so zaoblenými rohmi a jeho polomery (EN 10210-2, označené NEOVERENÉ).
+- **Overenie vzorca** (pole `overenie`): bez neho je vzorec odhad a riadok jaklu v návrhu kalkulácie má otázku (otázka 23).
+- **Jakel za tepla / za studena pri zákazke** (`jakelNorma`, prepínač v kalkulácii) s vlastnými priradeniami `rect_tube` a `rect_tube_cold` (otázka 24). Prepnutie prepočíta nepotvrdené návrhy.
+- MET-001 doplnená o rozhodnutia k otázkam 22–26 a 31–32.
+- Testy v `tests/test_vytazenie_vykresu.py`, `tests/test_zdrojovy_vypocet.py`, `tests/test_web_ui.py`.
+
 ## Zdroje a ceny podľa odpovedí Marca (otázky 27–29, 31–32) - 2026-12-09
 
 - **Trieda W** (orientačná cena z webu, s dátumom a odkazom) v EOS-000 pravidlo 2 a vo formátoch nástrojov: parametre, laserové sadzby a ponuky, knowledge base, ceny. Kontraktové schémy v `schemas/` sa nemenia, cena zatiaľ nie je znalosť EOS (ADR-0024 bod 5).

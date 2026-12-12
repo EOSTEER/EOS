@@ -290,4 +290,21 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
             ulozena(job_ref, nova)
         return vykresli_kalkulaciu(request, job_ref, nova)
 
+    @app.post("/zakazka/{job_ref}/jakel", response_class=HTMLResponse)
+    def jakel(request: Request, job_ref: str, norma: str = Form(...)):
+        """Jakle v zákazke za tepla alebo za studena; nepotvrdené návrhy sa prepočítajú (otázka 24)."""
+        if norma not in PR.JAKEL_NORMY:
+            raise HTTPException(422, "Neznámy druh jaklu.")
+        with zamok:
+            k = sklad.nacitaj_kalkulaciu(job_ref)
+            if k is None:
+                raise HTTPException(404, "Zákazka nemá kalkuláciu.")
+            nova = dict(k, jakelNorma=norma)
+            navrh = VV.nacitaj(sklad, job_ref)
+            if navrh is not None:
+                nova, _ = NK.navrhni(nova, navrh, PR.nacitaj(parametre_cesta), job_ref=job_ref, nazov=k.get("nazov"))
+            ulozena(job_ref, nova)
+        audit("calc.rect_tube_standard", job=job_ref, standard=norma)
+        return vykresli_kalkulaciu(request, job_ref, nova)
+
     return {"spusti": spusti, "kontext": kontext}

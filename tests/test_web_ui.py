@@ -68,6 +68,18 @@ class WebUiTests(unittest.TestCase):
         self.assertIn("Výrezy z výkresov (automaticky)", html)
         self.assertIn("Podklady (17)", html)
 
+    def test_parameter_proposal_adoption_and_rect_tube_switch(self):
+        """Prevzatie návrhu so zdrojom na stránke Parametre; prepínač jakla pri zákazke (otázky 22–24)."""
+        self.assertIn("Prevziať", self.client.get("/parametre").text)
+        r = self.client.post("/parametre/navrh/hustota_ocel", data={"kto": "marco"})
+        self.assertEqual(r.status_code, 200)
+        p = json.loads((self.intake / "_eos" / "parametre.json").read_text(encoding="utf-8"))
+        self.assertEqual([(x["id"], x["zdroj"]["trieda"]) for x in p["parametre"]], [("hustota_ocel", "N")])
+        r = self.client.post("/zakazka/JOB-2026-9001/jakel", data={"norma": "EN 10219-2"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.stored()["jakelNorma"], "EN 10219-2")
+        self.assertEqual(self.client.post("/zakazka/JOB-2026-9001/jakel", data={"norma": "iná"}).status_code, 422)
+
     def test_editing_time_recalculates_saves_and_logs(self):
         r = self.client.post("/zakazka/JOB-2026-9001/operacia/O1", data={"casNaKusMin": "90"})
         self.assertEqual(r.status_code, 200)
