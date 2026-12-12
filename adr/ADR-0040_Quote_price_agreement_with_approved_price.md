@@ -62,3 +62,4 @@ Po prvých 3 mesiacoch súbežného behu.
 | Date | Change |
 | --- | --- |
 | 2026-12-09 | Návrh (Claude) podľa odpovede Marca na otázku 4 |
+| 2026-12-12 | Návrh EOS v ponuke je odporúčaná predajná cena = výrobná cena × interný koeficient (otázka 36); `eosProposal` nesie aj výrobnú cenu a koeficient (`null` = bez koeficientu, vtedy výrobná cena). Bez koeficientu bude odchýlka od schválenej ceny systematicky záporná. |

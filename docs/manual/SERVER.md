@@ -225,6 +225,18 @@ Sudo pravidlo dovolí používateľovi `eos` iba reštart služby `eos-ui`, nič
 
 **Lehota platnosti ceny materiálu** (stránka Ceny, spoločný dotazník otázka 28) je predvolene 60 dní; iná hodnota: `Environment=EOS_CENA_PLATNOST_DNI=90`.
 
+**Oprávnenia (spoločný dotazník, otázky 28, 41, 52).** Kto smie čo meniť, je nastavenie firmy. Každé oprávnenie je zoznam e-mailov (prihlásenie cez Tailscale alebo Cloudflare Access) oddelený čiarkou. Kým riadok nie je nastavený, zmenu smie každý prihlásený.
+
+```ini
+[Service]
+Environment=EOS_MATERIAL_PRICES=nakupca@firma.sk          # meniť ceny materiálu (stránka Ceny)
+Environment=EOS_ACTUAL_TIMES=majster@firma.sk,predajca@firma.sk   # zapisovať skutočné časy operácií
+Environment=EOS_LASER_APPROVERS=...                        # schvaľovať laserové diely na výrobu
+Environment=EOS_LASER_RATES=...                            # meniť laserové sadzby a profily
+```
+
+Zoznam je v `scripts/web/tailnet_identity.py` (`PERMISSIONS`).
+
 **Po ADR-0035 (výrezy výkresov) treba `.[pdf]`.** Kópia skriptu v `/usr/local/bin` z doby pred ADR-0035 ho neinštaluje a nový commit by odmietla pre preskočený test. Raz zopakuj prvý príkaz `install` vyššie alebo pridaj do `eos-deploy.service` riadok `Environment=EOS_DEPLOY_EXTRAS=ui,import,ai,cloudflare,pdf`.
 
 Skript beží z kópie v `/usr/local/bin`, ktorá patrí rootovi. Zmena `ops/deploy/` v repozitári sa preto na server nedostane sama: po jej merge zopakuj prvé dva príkazy `install`. Je to zámer, chybný commit tak nepokazí samotné nasadzovanie.
@@ -391,6 +403,11 @@ Environment=EOS_CENY_ZA_HODINU=10
 ```
 
 Tokeny hľadania nie sú v paneli spotreby chatu, sú v auditnom logu (`chat.price_search`) a v Claude Console → Usage.
+
+**Ponuky a objednávky v chate ([ADR-0041](../../adr/ADR-0041_Quotes_and_orders_in_Claude_chat_without_customer_names.md), Draft).**
+Predvolene vypnuté. Po zapnutí Claude v chate vidí ponuky a objednávky **bez mien a kontaktov zákazníkov** (spoločný
+dotazník, otázky 9 a 14): iba vybrané polia, meno zákazníka v texte nahradené „[zákazník]“. Zapnutie:
+`Environment=EOS_CHAT_PONUKY=1`.
 
 **Skúška skutočného API** pred ostrou prevádzkou a po zmene kľúča alebo modelu. Príkaz pošle iba pevný
 skúšobný text (a pri `--ceny` fiktívny príklad), nikdy údaje zákaziek, a kľúč nevypíše. Na serveri ho

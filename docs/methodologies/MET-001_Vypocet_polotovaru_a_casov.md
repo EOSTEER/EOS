@@ -73,7 +73,7 @@ Tieto vzťahy môžu byť dobrou praxou firmy, ale nemajú zdroj ani rozsah plat
 - delenie plechu (pálenie, píla): podľa strojov firmy, zdroj zatiaľ nevybraný,
 - prídavky na opracovanie: podľa ADR-0033 sa vždy pýtajú Marca. Platí rozpiska; keď prídavok chýba, EOS sa opýta (otázka 19).
 - **odpad a rezerva (otázka 25):** nie je to jedno percento. Pri sústružení a frézovaní je prídavok súčasťou rozmeru polotovaru (na priemer a na upnutie). Pri zvarencoch sa dá použiť plošná hodnota okolo 10 % ako odhad Marca (P, nemusí platiť). Pri pálení a laseri odpad určí nárezový plán alebo modul EOS Laser. Rezerva pri každej výrobe je samostatný parameter firmy a jej výška zatiaľ nie je určená.
-- **celé dĺžky (otázka 26):** niekedy sa kupuje celá tyč so zvyškom na sklad, niekedy presná dĺžka. Voľba pri riadku materiálu ešte nie je v EOS.
+- **celé dĺžky (otázka 26):** niekedy sa kupuje celá tyč so zvyškom na sklad, niekedy presná dĺžka. Voľba je pri riadku materiálu v kalkulácii (`sposobNakupu`, 2026-12-12). Zvyšok do skladu zatiaľ zapisuje človek; od čoho voľba závisí a či zvyšok platí zákazník, Marco ešte neurčil.
 
 ## 7. Change History
 

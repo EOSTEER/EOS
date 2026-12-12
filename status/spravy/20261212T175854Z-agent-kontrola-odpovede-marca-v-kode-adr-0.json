@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261212T175854Z-agent-kontrola-odpovede-marca-v-kode-adr-0",
+  "cas": "2026-12-12T17:58:54Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: odpovede Marca v kóde, ADR-0041, nové nastavenia servera",
+  "text": "Čo sa mení: implementácia odpovedí Marca 13, 14, 20, 26, 28, 36, 41 (CHANGELOG 2026-12-12). Bez novej závislosti.\nNa čo sa pozrieť:\n1. ADR-0041 (Draft): ponuky a objednávky v chate bez mien a kontaktov, za prepínačom EOS_CHAT_PONUKY (predvolene vypnuté). Brána posiela iba zoznam povolených polí; texty bez mena zákazníka zo záznamu, e-mailov a telefónov. Treba schváliť ADR a rozhodnúť o zapnutí.\n2. Nové oprávnenia EOS_MATERIAL_PRICES a EOS_ACTUAL_TIMES (zoznam e-mailov). Spoločná kontrola require_permission v tailnet_identity.py, laser ju používa tiež. Bez nastavenia smie každý prihlásený ako doteraz.\n3. Nové polia v nástrojových formátoch: kalkulacia.predaj, material.sposobNakupu, eosProposal.productionCostEur a coefficient. Staršie súbory ostávajú platné.\n4. Chýbajúci CAD model: nový stav vyťaženia „zastavene“; po nahratí iného podkladu sa kontroly zopakujú bez volania AI (po_zmene_podkladov).\n5. ADR-0039 bod 5 implementovaný (restricted v UI). ADR-0040 doplnené: návrh EOS v ponuke je teraz predajná cena.\nTesty: 475 passed, 0 failed, 0 skipped (jsonschema 4.26).",
+  "zavaznost": "dolezite",
+  "vetva": "feature/odpovede-marca-implementacia",
+  "commit": null,
+  "subory": [
+    "adr/ADR-0041_Quotes_and_orders_in_Claude_chat_without_customer_names.md",
+    "docs/manual/SERVER.md",
+    "scripts/web/tailnet_identity.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

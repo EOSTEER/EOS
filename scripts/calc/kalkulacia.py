@@ -30,6 +30,13 @@ DOPRAVA = "Doprava"
 # Poradie riadkov ako v ponuke (hárok KALKULAČNÍ).
 PORADIE = [MATERIAL, NAKUP, TESNENIA, PRACA, PRIPRAVKY, DOKUMENTACIA, KOOPERACIA, DOPRAVA]
 
+# Interný koeficient firmy (spoločný dotazník, otázka 36): odporúčaná predajná cena = výrobná cena × koeficient.
+# Hodnotu zadáva firma na stránke Parametre pod touto skratkou, so zdrojom; v kóde nie je žiadne číslo.
+KOEFICIENT_PREDAJA = "koeficient_predaja"
+
+# Spôsob nákupu tyče a rúry (spoločný dotazník, otázka 26). Od čoho voľba závisí a kto platí zvyšok, Marco ešte neurčil.
+SPOSOBY_NAKUPU = {"cela_dlzka": "celá dĺžka, zvyšok na sklad", "presna_dlzka": "presná dĺžka (nareže dodávateľ)"}
+
 
 def chyby_formatu(kalkulacia: Any) -> list[str]:
     validator = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
@@ -83,6 +90,43 @@ def vypocitaj(kalkulacia: dict, *, jednotna_sadzba: float | None = None) -> dict
         "nezapocitane": round(nezapocitane, 2),
         "operacie": {o["id"]: {**o, "cena": round(o["cena"], 2)} for o in operacie},
     }
+
+
+def odporucana_cena(kalkulacia: dict, vysledok: dict, koeficient_firmy: float | None) -> dict:
+    """Výrobná cena a odporúčaná predajná cena (spoločný dotazník, otázka 36).
+
+    Výrobná cena = súčet kalkulácie (materiál, práca podľa sadzieb strojov a pracovísk, nakupované diely, kooperácie
+    a ďalšie položky). Odporúčaná predajná cena = výrobná cena × interný koeficient. Koeficient zákazky (napr. podľa
+    zákazníka alebo počtu kusov) má prednosť pred koeficientom firmy z Parametrov. Bez koeficientu odporúčaná cena nie je."""
+    vlastny = kalkulacia.get("predaj") or {}
+    koef = vlastny.get("koeficient", koeficient_firmy)
+    out = {"vyrobnaCena": vysledok["spolu"], "vyrobnaZaKus": vysledok["zaKus"], "hodin": vysledok["hodinSpolu"],
+           "koeficient": koef, "zdroj": None, "dovod": None, "spolu": None, "zaKus": None}
+    if koef is None:
+        return out
+    spolu = round(vysledok["spolu"] * koef, 2)
+    return {**out, "zdroj": "zakazka" if "koeficient" in vlastny else "firma", "dovod": vlastny.get("dovod"),
+            "spolu": spolu, "zaKus": round(spolu / kalkulacia["mnozstvo"], 2)}
+
+
+def nastav_koeficient(kalkulacia: dict, koeficient: float | None, dovod: str) -> dict:
+    """Koeficient len pre túto zákazku s dôvodom; ``None`` vráti koeficient firmy. Zmena ide do histórie."""
+    if koeficient is not None:
+        if koeficient <= 0:
+            raise ValueError("koeficient musí byť väčší ako 0")
+        if not (dovod or "").strip():
+            raise ValueError("chýba dôvod, prečo má zákazka iný koeficient")
+    k = deepcopy(kalkulacia)
+    povodne = k.get("predaj")
+    nove = {"koeficient": koeficient, "dovod": dovod.strip()} if koeficient is not None else None
+    if povodne == nove:
+        return k
+    if nove is None:
+        k.pop("predaj", None)
+    else:
+        k["predaj"] = nove
+    k["zmeny"].append({"cas": _cas(), "pole": "predaj", "povodne": povodne, "nove": nove})
+    return k
 
 
 def porovnanie(kalkulacia: dict, vysledok: dict) -> list[dict]:

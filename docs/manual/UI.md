@@ -64,7 +64,11 @@ Pri zakladaní zákazky z objednávky v Gmaile (Nová zákazka → Načítať ob
 
 ### Ponuka z kalkulácie
 
-V detaile zákazky s kalkuláciou je panel **Cenová ponuka** s tlačidlom **Vytvoriť ponuku z kalkulácie**. Vznikne koncept ponuky: položka = názov zákazky, množstvo a cena za kus z kalkulácie, zákazník a e-mail z objednávky v Gmaile (ak ju zákazka má). Ponuka je prepojená so zákazkou a v paneli sa zobrazí. **Cenu pred odoslaním skontroluj**: cena z kalkulácie nemusí byť cena pre zákazníka (napr. pri V795 je kalkulácia nižšia ako ponuka z Excelu).
+V detaile zákazky s kalkuláciou je panel **Cenová ponuka** s tlačidlom **Vytvoriť ponuku z kalkulácie**. Vznikne koncept ponuky: položka = názov zákazky, množstvo a cena za kus z kalkulácie, zákazník a e-mail z objednávky v Gmaile (ak ju zákazka má). Ponuka je prepojená so zákazkou a v paneli sa zobrazí. Cena v ponuke je **odporúčaná predajná cena** = výrobná cena × interný koeficient (spoločný dotazník, otázka 36). Keď koeficient nie je nastavený, ide do ponuky výrobná cena a poznámka ponuky na to upozorní. **Cenu pred odoslaním skontroluj.**
+
+### Výrobná a predajná cena (otázka 36)
+
+V súhrne kalkulácie (panel **Sadzba a scenáre**) je **výrobná cena** (materiál, práca podľa sadzieb, nakupované diely, kooperácie a ďalšie položky), počet hodín a **odporúčaná predajná cena**. Interný koeficient firmy pridáš na stránke **Parametre** ako parameter so skratkou `koeficient_predaja` a so zdrojom (napr. P, rozhodnutie firmy). Pri zákazke môžeš zadať **koeficient len pre túto zákazku** s dôvodom (zákazník, zákazka, počet kusov); prázdne pole vráti koeficient firmy. Sadzbu stroja alebo pracoviska zadáš pri operácii.
 
 ### Náhľad podkladov
 
@@ -118,7 +122,7 @@ Stránka **Stav** má dva stĺpce: **Pre Marca** (doména: entity, hodnoty, zdro
 
 ### Ceny materiálu
 
-Stránka **Ceny** je cenník materiálu za kg. Každá cena má dátum, dodávateľa alebo zdroj a druh zdroja v poradí, ako ich EOS skúša: skladová karta, cenník dodávateľa alebo posledná faktúra, web, dopyt. Cena z webu má triedu **W** a povinný odkaz. Cena staršia ako 60 dní má označenie **stará**. Pri ponuke ju treba overiť. Lehotu mení správca servera (`EOS_CENA_PLATNOST_DNI`).
+Stránka **Ceny** je cenník materiálu za kg. Každá cena má dátum, dodávateľa alebo zdroj a druh zdroja v poradí, ako ich EOS skúša: skladová karta, cenník dodávateľa alebo posledná faktúra, web, dopyt. Cena z webu má triedu **W** a povinný odkaz. Cena staršia ako 60 dní má označenie **stará**. Pri ponuke ju treba overiť. Lehotu mení správca servera (`EOS_CENA_PLATNOST_DNI`). Kto smie ceny meniť, nastaví správca servera (`EOS_MATERIAL_PRICES`, otázka 28).
 
 ### Parametre a vzorce so zdrojom (ADR-0034, návrh)
 
@@ -160,7 +164,7 @@ Podrobný návod so snímkami je priamo v aplikácii: **Laser → Návod** (`/la
 - **Dopyt dodávateľom** pripraví balík a v Gmaile koncept e-mailu s prílohou pre každého vybraného dodávateľa. Nič sa neodošle samo.
 - **Údaje z PDF**: ak je pre zákazku vyťaženie výkresov (ADR-0034, iba s povoleným AI v manifeste), tlačidlo v detaile dielu z neho navrhne hrúbku, rozmery, počet a názov; prevezmeš iba to, čo potvrdíš.
 - **Skutočné časy** z CAM alebo stroja načítaš z CSV (`partNumber;revision;cutTimeMinPerPiece`); detail dielu ukáže odchýlku od odhadu.
-- Na serveri: `EOS_LASER_APPROVERS` a `EOS_LASER_RATES` (zoznam e-mailov oddelený čiarkou) obmedzia schválenie a zmenu sadzieb; `EOS_LASER_CAM_DIR` je priečinok, kam sa rozbalí interný výrobný balík.
+- Na serveri: `EOS_LASER_APPROVERS` a `EOS_LASER_RATES` (zoznam e-mailov oddelený čiarkou) obmedzia schválenie a zmenu sadzieb; `EOS_LASER_CAM_DIR` je priečinok, kam sa rozbalí interný výrobný balík. Prehľad všetkých oprávnení je v `docs/manual/SERVER.md` (Oprávnenia).
 
 ### Pečiatka pred odoslaním do AI (ADR-0039, návrh)
 
@@ -172,6 +176,12 @@ Claude nesmie vidieť rohovú pečiatku ani titulný blok výkresu. Pri zákazke
 - Keď do **Výkresov** pribudne PDF (nahratím, presunutím alebo z prílohy v Gmaile), EOS výkresy sám prečíta. Panel ukazuje „Číta sa výkres…“ a potom „Návrh pripravený“, počet položiek, chyby a otázky (chýbajúce listy, CAD, množstvo, nejasné pozície).
 - Do kalkulácie pribudnú riadky **návrh AI**: polotovar s hmotnosťou zo vzorca podľa tvaru (priradenie je na stránke **Parametre**), výrez výkresu a výsledok kontroly; nakupované diely v nákupe. Ceny za kg a kus doplníš.
 - **potvrdiť** pri riadku alebo **Potvrdiť riadky, kde kontrola sedí** v paneli. **Prečítať výkresy znova** nahradí iba nepotvrdené riadky.
+- **Chýba CAD model** (výkres naň odkazuje pre chýbajúce kóty, otázka 20): návrh sa zastaví („Návrh zastavený: chýba CAD model“) a do kalkulácie nič nepribudne. Vypýtaj model od zákazníka a nahraj ho do **Modely**; EOS potom zopakuje kontroly bez nového čítania výkresov a návrh dokončí.
+- **Spôsob nákupu** tyče a rúry vyberieš pri riadku materiálu: celá dĺžka (zvyšok zapíš do skladu) alebo presná dĺžka (nareže dodávateľ), otázka 26.
+
+### Dôvernosť zákazky (otázka 13)
+
+V hlavičke zákazky vyber dôvernosť: interná, dôverná (predvolené) alebo **najvyššia**. Prechod na najvyššiu dôvernosť vypne AI. Zapnúť ho potom ide iba so zaškrtnutím **Výslovne povoľujem AI pri tejto zákazke**; povolenie sa zapíše do auditného logu.
 
 ## Čo zatiaľ nevie
 

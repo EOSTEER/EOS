@@ -132,6 +132,25 @@
       <div>Jednotne {{ k.sadzby.pracaEurH|cas }} €/h<br><b>{{ jednotna.spolu|eur }} €</b></div>
       {% if predaj %}<div>„Doporučený predaj“ {{ k.sadzby.predajEurH|cas }} €/h<br><b>{{ predaj.spolu|eur }} €</b> <span class="small muted">({{ predaj.zaKus|eur }} €/ks)</span></div>{% endif %}
     </div>
+    {# Výrobná a odporúčaná predajná cena (spoločný dotazník, otázka 36) #}
+    <h3 style="margin-top:16px">Výrobná a predajná cena</h3>
+    <div class="scen">
+      <div>Výrobná cena<br><b>{{ cena.vyrobnaCena|eur }} €</b> <span class="small muted">({{ cena.vyrobnaZaKus|eur }} €/ks · {{ cena.hodin|cas }} h)</span></div>
+      {% if cena.spolu is not none %}
+      <div>Odporúčaná predajná cena<br><b>{{ cena.spolu|eur }} €</b> <span class="small muted">({{ cena.zaKus|eur }} €/ks)</span>
+        <div class="small muted">× koeficient {{ cena.koeficient|cas }} ({{ "len táto zákazka: " ~ cena.dovod if cena.zdroj == "zakazka" else "firmy z Parametrov" }})</div></div>
+      {% else %}
+      <div>Odporúčaná predajná cena<br><span class="small muted">Interný koeficient firmy nie je nastavený. Pridaj na stránke <a href="/parametre">Parametre</a> parameter <code>{{ KOEFICIENT_PREDAJA }}</code> so zdrojom, alebo zadaj koeficient pre túto zákazku.</span></div>
+      {% endif %}
+    </div>
+    <form class="vstupy" hx-post="/zakazka/{{ jobRef }}/koeficient" {{ hx|safe }}>
+      <div><label class="lbl" for="koef-k">Koeficient len pre túto zákazku</label><br>
+        <input id="koef-k" class="num" type="text" inputmode="decimal" name="hodnota" value="{{ k.predaj.koeficient|cas if k.predaj else '' }}" placeholder="koeficient firmy"></div>
+      <div><label class="lbl" for="koef-d">Dôvod (zákazník, zákazka, počet kusov…)</label><br>
+        <input id="koef-d" type="text" name="dovod" value="{{ k.predaj.dovod if k.predaj else '' }}"></div>
+      <div><br><button type="submit">Uložiť koeficient</button></div>
+    </form>
+    <p class="small muted">Prázdny koeficient vráti koeficient firmy. Sadzbu stroja alebo pracoviska zadáš pri operácii.</p>
     {% if scenare %}
     <h3 style="margin-top:16px">Norma ↔ prax</h3>
     {% for s in scenare %}
@@ -210,14 +229,18 @@
     <h3 id="h-mat">Materiál ({{ k.material|length }})</h3>
     <div class="tbl">
     <table>
-      <thead><tr><th>Diel</th><th>Polotovar</th><th>Materiál</th><th class="num">kg</th><th class="num">€/kg</th><th class="num">€</th><th></th></tr></thead>
+      <thead><tr><th>Diel</th><th>Polotovar</th><th>Materiál</th><th>Nákup</th><th class="num">kg</th><th class="num">€/kg</th><th class="num">€</th><th></th></tr></thead>
       <tbody>
       {% for m in k.material %}
       <tr><td>{{ m.diel }} {{ navrh_chip("material", m) }}</td><td>{{ m.polotovar or "–" }}{% if m.norma %} <span class="chip">{{ m.norma }}</span>{% endif %}</td><td>{{ m.material or "–" }}</td>
+        <td><select name="sposob" aria-label="Spôsob nákupu, {{ m.diel }}" hx-post="/zakazka/{{ jobRef }}/material/{{ m.id }}/nakup" hx-trigger="change" {{ hx|safe }}>
+          <option value="" {% if not m.sposobNakupu %}selected{% endif %}>nezvolené</option>{% for kluc, text in SPOSOBY_NAKUPU.items() %}
+          <option value="{{ kluc }}" {% if m.sposobNakupu == kluc %}selected{% endif %}>{{ text }}</option>{% endfor %}</select>
+          {% if m.sposobNakupu == "cela_dlzka" %}<div class="small muted">Zvyšok zapíš do <a href="/sklad">skladu</a>.</div>{% endif %}</td>
         <td class="num">{% call hodnota("material", m, m.diel) %}{{ pole("material", m, "kg", "kg, " ~ m.diel) }}{% endcall %}</td><td class="num">{{ pole("material", m, "eurZaKg", "€/kg, " ~ m.diel) }}</td><td class="num">{{ (m.kg * m.eurZaKg)|eur }}</td>
         <td>{{ zmaz("material", m, "materiál pre " ~ m.diel) }}</td></tr>
-      {{ rozpis_riadok("material", m, 7) }}
-      {% else %}<tr><td colspan="7" class="muted">Bez materiálu.</td></tr>{% endfor %}
+      {{ rozpis_riadok("material", m, 8) }}
+      {% else %}<tr><td colspan="8" class="muted">Bez materiálu.</td></tr>{% endfor %}
       </tbody>
     </table>
     </div>

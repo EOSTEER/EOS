@@ -23,6 +23,8 @@ TABULKY = {".xls", ".xlsx", ".xlsm"}
 NAHLAD = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
           ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8"}
 KATEGORIE = job_intake.FOLDERS  # priečinok → kategória manifestu
+# Dôvernosť zákazky (ADR-0019, job_intake_manifest.schema.json) a jej popis v UI.
+DOVERNOST = {"internal": "interná", "confidential": "dôverná (údaje zákazníka)", "restricted": "najvyššia (iba určené osoby)"}
 NAZOV_RE = re.compile(r"[^\w.\- ()+,]", re.UNICODE)
 
 
@@ -115,6 +117,21 @@ class Sklad:
             manifest["aiProcessingAllowed"] = bool(povolene)
             manifest["updatedAt"] = job_intake.now()
             job_intake.save_manifest(z["priecinok"], manifest)
+
+    def nastav_doveronost(self, job_ref: str, doveronost: str) -> None:
+        """Dôvernosť zákazky v manifeste. Pri prechode na ``restricted`` sa AI vypne: pri takej zákazke ho smie zapnúť
+        iba výslovné povolenie pri tejto zákazke (spoločný dotazník, otázka 13; ADR-0039 bod 5)."""
+        if doveronost not in DOVERNOST:
+            raise ValueError(f"Neznáma dôvernosť {doveronost}.")
+        z = self.zakazka(job_ref)
+        manifest = job_intake.load_manifest(z["priecinok"])
+        if manifest["confidentiality"] == doveronost:
+            return
+        manifest["confidentiality"] = doveronost
+        if doveronost == "restricted":
+            manifest["aiProcessingAllowed"] = False
+        manifest["updatedAt"] = job_intake.now()
+        job_intake.save_manifest(z["priecinok"], manifest)
 
     def uloz_podklad(self, job_ref: str, priecinok: str, nazov_suboru: str, obsah: bytes) -> str:
         """Uloží nahratý súbor do priečinka zákazky a doplní ho do manifestu (job_intake scan)."""

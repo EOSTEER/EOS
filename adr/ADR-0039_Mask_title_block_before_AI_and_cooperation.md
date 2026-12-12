@@ -69,3 +69,4 @@ Po prvom porovnaní vyťaženia z obrázkov a z PDF na skutočnom výkrese.
 | --- | --- |
 | 2026-12-09 | Návrh (Claude) podľa odpovedí Marca a rozhodnutia Robina z 2026-12-09 |
 | 2026-12-09 | Implementácia bodov 1–3 a 5 čiastočne (Claude, na zadanie Robina): `scripts/ai/zakrytie.py`, panel pri zákazke, čítanie výkresu iba zo zakrytých obrázkov; prechodné vypnutie `EOS_ZAKRYTIE_PECIATKY=0`. Bod 4 (dopyt na kooperáciu) netreba: balík pre dodávateľa laseru PDF výkresy neobsahuje (`laser_package.py`) a iný dopyt s výkresom EOS dnes neposiela. Bod 5 (`restricted`) čaká, kým sa dá dôvernosť nastaviť v UI. |
+| 2026-12-12 | Implementácia bodu 5 (Claude): dôvernosť sa nastavuje v hlavičke zákazky; prechod na `restricted` vypne AI a zapnutie chce výslovné povolenie pri zákazke (audit `job.ai_toggle` s `restricted_consent`). |

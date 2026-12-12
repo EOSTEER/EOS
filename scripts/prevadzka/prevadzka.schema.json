@@ -40,7 +40,9 @@
         "eosProposal": {"type": "object", "additionalProperties": false, "required": ["totalEur", "unitEur", "qty", "at", "jobRef"],
                         "description": "Pôvodný návrh ceny z kalkulácie EOS pri vytvorení ponuky; úpravy položiek ho nemenia (ADR-0040).",
                         "properties": {"totalEur": {"type": "number"}, "unitEur": {"type": "number"}, "qty": {"type": "number"},
-                                       "at": {"type": "string"}, "jobRef": {"type": "string", "pattern": "^JOB-[0-9]{4}-[0-9]{4}$"}}}
+                                       "at": {"type": "string"}, "jobRef": {"type": "string", "pattern": "^JOB-[0-9]{4}-[0-9]{4}$"},
+                                       "productionCostEur": {"type": "number", "description": "Výrobná cena z kalkulácie (otázka 36)."},
+                                       "coefficient": {"type": ["number", "null"], "description": "Interný koeficient použitý pri návrhu; null = bez koeficientu."}}}
       }
     },
     "order": {

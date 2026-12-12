@@ -5,7 +5,7 @@
   "autor": "agent",
   "pre": "marco",
   "typ": "rozhodnutie",
-  "stav": "otvorene",
+  "stav": "vyriesene",
   "tema": "Claude v paneli: smie vidieť ponuky a zákazky?",
   "text": "Claude v paneli teraz číta iba pravidlá EOS, dodávateľov, sklad, knowledge base a nástenku. Ponuky, objednávky, zákazky, kalkulácie, Gmail a v knowledge base kategórie „Referenčné zákazky“ a „Zákazníci“ odmieta.\nMožnosti:\nA) Nechať tak, Claude údaje zákazníkov nevidí.\nB) Povoliť ponuky a objednávky bez mien a kontaktov zákazníkov.\nC) Povoliť všetko vrátane zákaziek, ktoré majú v manifeste aiProcessingAllowed: true.\nSúvisí s rozhodnutiami D1–D3 v pláne chatu.",
   "zavaznost": "poznamka",
@@ -15,6 +15,6 @@
     "adr/ADR-0027_Read_only_EOS_tools_for_Claude_chat.md"
   ],
   "odpovedNa": null,
-  "vyriesil": null,
-  "vyriesene": null
+  "vyriesil": "agent",
+  "vyriesene": "2026-12-12T17:58:54Z"
 }

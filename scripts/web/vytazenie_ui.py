@@ -18,11 +18,12 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from scripts.audit import audit
+from scripts.calc import kontroly as KO
 from scripts.calc import navrh_kalkulacie as NK
 from scripts.calc import parametre as PR
 
 STAVY = {"bezi": "Číta sa výkres…", "hotovo": "Návrh pripravený", "chyba": "Vyťaženie zlyhalo",
-         "caka": "Čaká na potvrdenie zakrytia pečiatky"}
+         "caka": "Čaká na potvrdenie zakrytia pečiatky", "zastavene": "Návrh zastavený: chýba CAD model"}
 
 
 def _cas() -> str:
@@ -104,14 +105,7 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
             try:
                 navrh = VV.vytaz(sklad, job_ref, klient(), model=model(), priebeh=priebeh)
                 priebeh(_krokov(navrh), _krokov(navrh), "Zapisuje sa návrh do kalkulácie")
-                with zamok:  # kalkuláciu medzitým mohol niekto meniť v UI
-                    z = sklad.zakazka(job_ref)
-                    k, chyby = NK.navrhni(sklad.nacitaj_kalkulaciu(job_ref), navrh, PR.nacitaj(parametre_cesta),
-                                          job_ref=job_ref, nazov=z["nazov"])
-                    sklad.uloz_kalkulaciu(k)
-                pocty = {s: sum(1 for n in navrh["findings"] if n["severity"] == s) for s in ("error", "question")}
-                zapis_stav(job_ref, "hotovo", f"{len(navrh['items'])} položiek z {len(navrh['drawings'])} strán.",
-                           chyby=pocty["error"], otazky=pocty["question"], nevypocitane=chyby, zaciatok=zaciatok)
+                dokonci(job_ref, navrh, zaciatok)
             except Exception as e:  # stav ukáže príčinu; kľúč sa nikde nevypisuje
                 zapis_stav(job_ref, "chyba", f"{type(e).__name__}: {e}"[:500], zaciatok=zaciatok)
                 audit("drawing.extract.failed", job=job_ref, error=type(e).__name__)
@@ -121,6 +115,39 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
                     continue  # počas behu prišiel ďalší výkres
                 bezi.discard(job_ref)
                 return
+
+    def dokonci(job_ref: str, navrh: dict, zaciatok: str | None) -> None:
+        """Návrh z vyťaženia zapíše do kalkulácie. Ak výkres odkazuje na chýbajúci CAD model, návrh sa zastaví
+        a kalkulácia sa nemení (spoločný dotazník, otázka 20)."""
+        pocty = {s: sum(1 for n in navrh["findings"] if n["severity"] == s) for s in ("error", "question")}
+        with zamok:  # kalkuláciu medzitým mohol niekto meniť v UI
+            z = sklad.zakazka(job_ref)
+            try:
+                k, chyby = NK.navrhni(sklad.nacitaj_kalkulaciu(job_ref), navrh, PR.nacitaj(parametre_cesta),
+                                      job_ref=job_ref, nazov=z["nazov"])
+            except NK.NavrhZastaveny:
+                zapis_stav(job_ref, "zastavene", "Výkres odkazuje na CAD model, ktorý v zákazke nie je. Vypýtaj model od "
+                           "zákazníka a nahraj ho do Modely; návrh sa potom dokončí sám.",
+                           chyby=pocty["error"], otazky=pocty["question"], zaciatok=zaciatok)
+                audit("drawing.proposal.blocked", job=job_ref, reason="cad_missing")
+                return
+            sklad.uloz_kalkulaciu(k)
+        zapis_stav(job_ref, "hotovo", f"{len(navrh['items'])} položiek z {len(navrh['drawings'])} strán.",
+                   chyby=pocty["error"], otazky=pocty["question"], nevypocitane=chyby, zaciatok=zaciatok)
+
+    def po_zmene_podkladov(job_ref: str) -> None:
+        """Po nahratí podkladov: ak bol návrh zastavený pre chýbajúci CAD model, kontroly sa zopakujú bez nového
+        čítania výkresov (bez volania AI) a návrh sa dokončí, keď model v zákazke je."""
+        s = stav(job_ref)
+        navrh = VV.nacitaj(sklad, job_ref)
+        if not s or s.get("stav") != "zastavene" or navrh is None:
+            return
+        try:
+            navrh["findings"] = KO.skontroluj(navrh, sklad.zakazka(job_ref)["subory"])
+        except KeyError:
+            return
+        VV.uloz(sklad, navrh)
+        dokonci(job_ref, navrh, s.get("zaciatok"))
 
     def spusti(job_ref: str) -> bool:
         """Spustí vyťaženie, ak má zákazka povolené AI a PDF výkres. Vráti, či sa spustilo."""
@@ -254,13 +281,30 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
         return sablony.TemplateResponse(request, "_vytazenie.html", {"z": z, "jobRef": job_ref, **kontext(job_ref)})
 
     @app.post("/zakazka/{job_ref}/ai")
-    def prepni_ai(job_ref: str):
+    def prepni_ai(job_ref: str, povolenie: str = Form("")):
+        """Zapne alebo vypne AI pri zákazke. Pri dôvernosti ``restricted`` treba výslovné povolenie pri tejto zákazke
+        (spoločný dotazník, otázka 13); zapíše sa do auditného logu."""
         try:
             z = sklad.zakazka(job_ref)
         except KeyError:
             raise HTTPException(404, "Neznáma zákazka.") from None
-        sklad.nastav_ai(job_ref, not z.get("aiPovolene"))
-        audit("job.ai_toggle", job=job_ref, allowed=str(not z.get("aiPovolene")).lower())
+        zapnut = not z.get("aiPovolene")
+        if zapnut and z.get("doveronost") == "restricted" and povolenie != "ano":
+            raise HTTPException(409, "Zákazka má najvyššiu dôvernosť. AI zapni iba s výslovným povolením pri tejto zákazke.")
+        sklad.nastav_ai(job_ref, zapnut)
+        audit("job.ai_toggle", job=job_ref, allowed=str(zapnut).lower(),
+              **({"restricted_consent": "true"} if zapnut and z.get("doveronost") == "restricted" else {}))
+        return RedirectResponse(f"/zakazka/{job_ref}", status_code=303)
+
+    @app.post("/zakazka/{job_ref}/doveronost")
+    def doveronost(job_ref: str, hodnota: str = Form(...)):
+        try:
+            sklad.nastav_doveronost(job_ref, hodnota)
+        except KeyError:
+            raise HTTPException(404, "Neznáma zákazka.") from None
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+        audit("job.confidentiality", job=job_ref, level=hodnota)
         return RedirectResponse(f"/zakazka/{job_ref}", status_code=303)
 
     def ulozena(job_ref: str, nova: dict):
@@ -301,10 +345,10 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
                 raise HTTPException(404, "Zákazka nemá kalkuláciu.")
             nova = dict(k, jakelNorma=norma)
             navrh = VV.nacitaj(sklad, job_ref)
-            if navrh is not None:
+            if navrh is not None and not NK.blokery(navrh):
                 nova, _ = NK.navrhni(nova, navrh, PR.nacitaj(parametre_cesta), job_ref=job_ref, nazov=k.get("nazov"))
             ulozena(job_ref, nova)
         audit("calc.rect_tube_standard", job=job_ref, standard=norma)
         return vykresli_kalkulaciu(request, job_ref, nova)
 
-    return {"spusti": spusti, "kontext": kontext}
+    return {"spusti": spusti, "kontext": kontext, "po_zmene_podkladov": po_zmene_podkladov}

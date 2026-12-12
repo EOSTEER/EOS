@@ -1,5 +1,10 @@
 # Index dokumentácie EOS
 
+## Odpovede Marca v kóde (2026-12-12)
+
+- Chýbajúci CAD model zastaví návrh (otázka 20), výrobná a predajná cena s koeficientom (36), spôsob nákupu (26), oprávnenia na ceny a skutočné časy (28, 41), dôvernosť zákazky v UI (13): `CHANGELOG.md`
+- [ADR-0041: ponuky a objednávky v EOS chate bez mien a kontaktov zákazníkov](../adr/ADR-0041_Quotes_and_orders_in_Claude_chat_without_customer_names.md) (Draft, otázka 14)
+
 ## Zhoda s Excelom
 
 - [ADR-0040: zhoda návrhu ceny EOS so schválenou cenou ponuky](../adr/ADR-0040_Quote_price_agreement_with_approved_price.md) (Draft)

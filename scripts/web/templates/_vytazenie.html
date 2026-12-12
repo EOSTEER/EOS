@@ -5,6 +5,11 @@
   <div class="vyt-head">
     <h3 id="h-vyt">Návrh z výkresu</h3>
     <form method="post" action="/zakazka/{{ jobRef }}/ai">
+      {% if not z.aiPovolene and z.doveronost == "restricted" %}
+      {# Najvyššia dôvernosť: AI iba s výslovným povolením pri tejto zákazke (spoločný dotazník, otázka 13) #}
+      <label class="small"><input type="checkbox" name="povolenie" value="ano" required>
+        Výslovne povoľujem AI pri tejto zákazke s najvyššou dôvernosťou</label>
+      {% endif %}
       <button type="submit" class="{{ '' if z.aiPovolene else 'primary' }}"
               title="{{ 'Výkresy tejto zákazky nepôjdu do AI' if z.aiPovolene else 'Výkresy pôjdu do Claude API' }}">
         AI {{ "povolené – vypnúť" if z.aiPovolene else "nepovolené – zapnúť" }}</button>

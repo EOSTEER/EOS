@@ -14,9 +14,11 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 from scripts.audit import audit
+from scripts.calc import kalkulacia as K
 from scripts.calc import parametre as PR
 from scripts.calc import zdrojovy_vypocet as Z
 from scripts.status import spravy as S
+from scripts.web.tailnet_identity import require_permission
 
 ID_RE = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 LUDIA_ZMIEN = {k: v for k, v in S.LUDIA.items() if k != "agent"}  # zmeny parametrov robí človek
@@ -60,9 +62,14 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu) -> dict:
                 out.append(sklad.nacitaj_kalkulaciu(z["jobRef"]))
         return out
 
+    def koeficient_firmy() -> float | None:
+        return PR.hodnoty(parametre()).get(K.KOEFICIENT_PREDAJA)
+
     def kontext_kalkulacie(k: dict) -> dict:
         p = parametre()
-        return {"rozpis": Z.rozpis(k, p), "scenare": Z.scenare(k, p)}
+        return {"rozpis": Z.rozpis(k, p), "scenare": Z.scenare(k, p),
+                "cena": K.odporucana_cena(k, K.vypocitaj(k), PR.hodnoty(p).get(K.KOEFICIENT_PREDAJA)),
+                "KOEFICIENT_PREDAJA": K.KOEFICIENT_PREDAJA}
 
     def prepocitaj_vsetko(p: dict, dovod: str) -> list[str]:
         """Po zmene parametra alebo vzorca prepočíta a uloží všetky kalkulácie, ktoré ho používajú."""
@@ -229,6 +236,7 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu) -> dict:
 
     @app.post("/zakazka/{job_ref}/skutocnost/{op_id}", response_class=HTMLResponse)
     def skutocnost(request: Request, job_ref: str, op_id: str, hodnota: str = Form("")):
+        require_permission(request, "EOS_ACTUAL_TIMES")  # oprávnenie role, nie meno (otázka 41)
         k = nacitaj_kalk(job_ref)
         try:
             minut = _cislo(hodnota) if hodnota.strip() else None
@@ -240,4 +248,17 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu) -> dict:
             return vykresli_kalkulaciu(request, job_ref, k, f"Skutočný čas sa neuložil: {e or 'zlé číslo'}")
         return vykresli_kalkulaciu(request, job_ref, nova)
 
-    return {"kontext_kalkulacie": kontext_kalkulacie}
+    @app.post("/zakazka/{job_ref}/koeficient", response_class=HTMLResponse)
+    def koeficient(request: Request, job_ref: str, hodnota: str = Form(""), dovod: str = Form("")):
+        """Koeficient len pre túto zákazku (otázka 36); prázdna hodnota vráti koeficient firmy."""
+        k = nacitaj_kalk(job_ref)
+        try:
+            koef = _cislo(hodnota) if hodnota.strip() else None
+            nova = K.nastav_koeficient(k, koef, dovod)
+            sklad.uloz_kalkulaciu(nova)
+        except ValueError as e:
+            return vykresli_kalkulaciu(request, job_ref, k, f"Koeficient sa neuložil: {e or 'zlé číslo'}")
+        audit("calc.coefficient", job=job_ref, own=koef is not None)
+        return vykresli_kalkulaciu(request, job_ref, nova)
+
+    return {"kontext_kalkulacie": kontext_kalkulacie, "koeficient_firmy": koeficient_firmy}

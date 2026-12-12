@@ -22,7 +22,7 @@ from scripts import gmail as G
 from scripts import prevadzka as P
 from scripts.audit import audit
 
-from .tailnet_identity import authorized_user
+from .tailnet_identity import authorized_user, require_permission
 
 QUOTE_LINES = {"items": [("name", "Položka", "text"), ("qty", "Množstvo", "num"), ("unit", "Jedn.", "short"),
                          ("unitPrice", "Cena/jedn. €", "num"), ("note", "Poznámka", "text")]}
@@ -64,7 +64,8 @@ RECORDS["ceny"] = {
                ("date", "Dátum ceny", "date", True), ("supplier", "Dodávateľ alebo zdroj", "text", True),
                ("sourceKind", "Odkiaľ je cena", "price_source", True), ("url", "Odkaz (pri webe povinný)", "text", False),
                ("note", "Poznámka", "area", False)],
-    "cols": ["name", "eurPerKg", "date", "supplier", "sourceKind"]}
+    "cols": ["name", "eurPerKg", "date", "supplier", "sourceKind"],
+    "permission": "EOS_MATERIAL_PRICES"}  # kto smie meniť ceny, je nastavenie firmy (otázka 28)
 COL_LABELS = {"name": "Názov", "category": "Kategória", "qty": "Množstvo", "unit": "Jedn.", "location": "Miesto", "minQty": "Minimum",
               "note": "Poznámka", "supplies": "Čo dodáva", "status": "Stav", "title": "Názov", "source": "Zdroj", "content": "Obsah",
               "eurPerKg": "€/kg", "date": "Dátum", "supplier": "Dodávateľ / zdroj", "sourceKind": "Zdroj ceny"}
@@ -552,6 +553,8 @@ def register(app: FastAPI, sablony, store: P.Prevadzka, gmail_provider, gmail_sa
     def save_page(kind):
         async def page(request: Request, id_: str):
             d = RECORDS[kind]
+            if d.get("permission"):
+                require_permission(request, d["permission"])
             form = await request.form()
             if form.get("akcia") == "zmazat" and id_ != "novy":
                 store.delete(kind, id_)
