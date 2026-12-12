@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261212T180535Z-agent-spolocny-dotaznik-marcove-odpovede-2",
+  "cas": "2026-12-12T18:05:35Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "info",
+  "stav": "otvorene",
+  "tema": "Spoločný dotazník: Marcove odpovede 2026-12-12",
+  "text": "Marco zodpovedal ďalších 24 otázok (33–35, 37–40, 43, 45, 46, 48–50, 54–58, 77–79, 81, 82). Hlavné body: EOS má byť konfigurovateľný komerčný softvér pre viac firiem (stroje, kooperácie, DPH, podmienky a údaje firmy sú nastavenie firmy); rezné podmienky podľa TPV výpočty Lite; presnosť času ±10 %; oddeliť čas nastavenia od času na kus; Excel sa prestane používať; normy nekupovať, EOS napíše poznámku, keď normu potrebuje; skutočné časy sú dnes v MRP. Otvorené: 35 (typ drôtu), 47, 80, 83 a laser 59–76.",
+  "zavaznost": null,
+  "vetva": "docs/odpovede-marca-2026-12-12",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-12-06_spolocny-dotaznik_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

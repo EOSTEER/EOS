@@ -426,7 +426,9 @@ Strojný čas = dráha / (otáčky × posuv) podľa učebníc obrábania (Kocman
 - B: Strojnické tabulky alebo iná kniha (napíš ktorá)
 - C: zatiaľ nepočítať, ostať pri vzorcoch zo šablóny
 
+> **TPV výpočty Lite** – rezná rýchlosť a posuv podľa programu, v ktorom Marco dnes časy overuje.
 >
+> Pre Robina: zistiť, z akých zdrojov TPV výpočty Lite berie rezné podmienky (nadväzuje na otázku 31); kým to nie je známe, hodnoty z neho sú v EOS zdroj P s poznámkou „TPV výpočty Lite“. (Marco, 2026-12-12)
 
 ### 34. Ako dnes odhadujete čas zvárania?
 
@@ -434,13 +436,17 @@ Strojný čas = dráha / (otáčky × posuv) podľa učebníc obrábania (Kocman
 - B: odhadom podľa skúsenosti
 - C: iné
 
+> **Dnes podľa toho, čo povie zvárač.** Dnes však existujú dosť presné vzorce aj na čas zvárania: keď je na výkrese správne zakótovaný typ zvaru a vieme (alebo EOS určí) metódu, vieme veľkosť zvaru, počet vrstiev (koreň, výplň) atď. Výpočtov na zváranie je na internete dosť, sú aj napríklad v TPV výpočty Lite.
 >
+> Pre Robina: čas zvárania počítať vzorcom z typu a veľkosti zvaru, metódy a počtu vrstiev so zdrojom (napr. TWI, TPV výpočty Lite – zdroj overiť); kým vzorec nie je schválený, ostáva odhad zvárača ako zdroj P. (Marco, 2026-12-12)
 
 ### 35. Aký drôt alebo elektródy používate pri zváraní (výrobca, typ, priemer)?
 
 Čas zvárania sa dá počítať z hmotnosti zvaru a výkonu odtavenia (kg za hodinu, uvádza výrobca drôtu) podľa postupu britského inštitútu TWI. K tomu treba ešte podiel času, keď zvárač naozaj zvára.
 
+> **Mení sa od zákazky k zákazke.** Pri bežnom zváraní sa používa najčastejší drôt (presný typ Marco doplní, pozri otázku pod).
 >
+> Pre Robina: drôt a metóda sú parametre zákazky alebo operácie, nie jedna hodnota pre firmu; výkon odtavenia brať z katalógu zvoleného drôtu. (Marco, 2026-12-12; text odpovede bol nedopovedaný, typ drôtu treba doplniť)
 
 ### 36. ★ Ktorá sadzba práce platí kedy?
 
@@ -473,19 +479,27 @@ V šablóne je viac sadzieb (Nesortovaný, Prípravky, „doporučený predaj“
 
 Napríklad „čas na kus ± 20 % pri sústružení“. „Neviem“ je v poriadku, zistíme to na skúške.
 
->
+> **± 10 %** na čase. (Marco, 2026-12-12)
 
 ### 38. Ktoré stroje máte a aké majú limity?
 
 Napríklad najväčší priemer na píle, najväčšia hrúbka pri pálení, dĺžka na sústruhu. Podľa toho EOS navrhne stroj pre operáciu.
 
+> **EOS nemá byť softvér iba pre našu firmu, ale špecializovaný komerčný softvér pre strojárske firmy.** Každá firma si musí vedieť nakonfigurovať svoju dielňu: stroje a ich parametre.
 >
+> Príklad z našej dielne: okrem iných strojov máme sústruh na **7 500 mm**, čo v dielňach nie je zvykom, preto máme veľa zákaziek na dlhé obrábanie (hriadele atď.).
+>
+> Pre Robina: stroje a ich limity (najväčší priemer, dĺžka, hrúbka…) sú nastavenie dielne konkrétnej firmy na stránke Parametre, nie pevné hodnoty v EOS; súvisí s otázkou 6. Zoznam strojov našej dielne Marco zatiaľ nevymenoval. (Marco, 2026-12-12)
 
 ### 39. Ktoré operácie idú vždy do kooperácie?
 
 Napríklad nitridácia, farbenie, pálenie plechu.
 
+> **U nás vždy do kooperácie:** nitridácia, kalenie, zinkovanie, žíhanie (tepelné spracovanie vo všeobecnosti), brúsenie dlhých kusov, dierové brúsenie.
 >
+> Rovnako ako pri otázke 38: to platí pre nás. Firma, ktorá bude raz za EOS platiť, môže mať iné možnosti vo vlastnej dielni.
+>
+> Pre Robina: zoznam operácií „vždy kooperácia“ je nastavenie firmy, nie pevný zoznam v EOS. (Marco, 2026-12-12)
 
 ### 40. Ako prepočítať kalkuláciu skopírovanú z podobnej zákazky s iným množstvom?
 
@@ -495,7 +509,7 @@ Dnes EOS prepočíta kusy a kg pomerom množstiev, časy na kus nechá a upozorn
 - B: neprepočítavať nič, kusy upravíš ručne
 - C: oddeliť čas nastavenia od času na kus (väčšia práca)
 
->
+> **C – oddeliť čas nastavenia stroja od času na kus.** Pri inom počte kusov sa prepočíta iba čas na kus, nastavenie ostane raz za zákazku. Pre Robina: zmena modelu kalkulácie (väčšia práca), samostatná úloha. (Marco, 2026-12-12)
 
 ## F. Skutočné časy a staré zákazky
 
@@ -531,7 +545,7 @@ Kalkulácie vznikajú kopírovaním starých, preto v nich ostávajú zvyšky a 
 - B: Excel prestaneš používať a kalkuluješ iba v EOS
 - C: nechať ako je, EOS chyby pri importe ukáže
 
->
+> **B – Excel prestane používať, kalkuluje sa iba v EOS.** (Marco, 2026-12-12)
 
 ## G. Knihy, normy a katalógy
 
@@ -569,7 +583,7 @@ Rok vydania je na prvej strane. Rôzne vydania majú iné strany a niekde iné h
 - B: nie, stačí prvý diel
 - C: neviem, najprv chcem vidieť obsah
 
->
+> **A – áno, kúpiť** aj druhý diel (Řasa: Strojnické tabulky 2). (Marco, 2026-12-12)
 
 ### 46. Hodí sa vám nemecká kniha Tabellenbuch Metall?
 
@@ -579,7 +593,7 @@ Rok vydania je na prvej strane. Rôzne vydania majú iné strany a niekde iné h
 - B: nie
 - C: neviem
 
->
+> **A – áno**, Tabellenbuch Metall sa hodí (nemecké výkresy, normy DIN). (Marco, 2026-12-12)
 
 ### 47. Kto vo firme bude knihy a normy „vlastniť“ a kontrolovať hodnoty prepísané do EOS?
 
@@ -594,7 +608,9 @@ Kým hodnotu niekto neporovná s knihou, ostane v EOS ako „návrh“.
 - C: kupujeme jednotlivo, keď treba
 - D: nemáme
 
+> **B – niektoré normy máme na papieri.** Dajú sa nájsť aj na internete, aj keď nie v celom rozsahu.
 >
+> Pre Robina: ako zdroj v EOS (trieda N) uvádzať iba normu, ktorú firma má (papier alebo kúpené PDF), s číslom a rokom vydania; útržky noriem z internetu iba ako orientácia, kým sa norma nekúpi (pozri otázku 44). (Marco, 2026-12-12)
 
 ### 49. Ktoré normy kúpiť ako prvé?
 
@@ -606,7 +622,9 @@ Vyber, doplň alebo škrtni:
 - EN ISO 13920: všeobecné tolerancie zváraných konštrukcií
 - iná: …
 
+> **Žiadne normy zatiaľ nekupovať.** Nájsť, čo sa dá nájsť na internete. Keď EOS vyhodnotí, že potrebuje nejakú normu, napíše poznámku.
 >
+> Pre Robina: EOS pri hodnote, ktorá by mala zdroj v norme, ktorú firma nemá, zobrazí poznámku „potrebná norma …“ (číslo normy) a hodnotu nechá ako návrh. Z internetu brať iba legálne voľne dostupné zdroje (výťahy výrobcov, katalógy dodávateľov, verejné tabuľky); pirátske kópie noriem sa ako zdroj nepoužívajú (otázka 44). (Marco, 2026-12-12)
 
 ### 50. Keď sa kniha a vaša prax líšia, čo má EOS ukázať ako predvolené?
 
@@ -614,7 +632,7 @@ Vyber, doplň alebo škrtni:
 - B: prax firmy (kniha ako alternatíva na porovnanie)
 - C: obe vedľa seba a vyberám zakaždým
 
->
+> **A – predvolene kniha alebo norma**, prax firmy ako alternatíva, ktorú môže kalkulant zvoliť. (Marco, 2026-12-12)
 
 ### 51. Smie EOS prepisovať celé tabuľky z kníh, alebo iba hodnoty, ktoré naozaj používate?
 
@@ -650,33 +668,37 @@ Teraz je nastavené 3.
 
 Ak áno, priprav jednu bez mena zákazníka a cien (stačí aj fotka). EOS sa jej prispôsobí.
 
->
+> **Nie, navrhnite.** Vlastný vzor ponuky nemáme. (Marco, 2026-12-12)
 
 ### 55. Má byť v ponuke DPH?
 
 - A: iba ceny bez DPH
 - B: bez DPH, DPH a spolu s DPH
 
+> **Závisí od toho, ako firma funguje** – nevytvárame úplne nový svet. Väčšinou sa do ponúk dáva cena **bez DPH aj s DPH**; treba si overiť bežnú prax.
 >
+> Pre Robina: predvolene bez DPH, DPH a spolu s DPH; zobrazenie DPH je nastavenie firmy (platca / neplatca, sadzba podľa platného zákona, nie pevné číslo v kóde). (Marco, 2026-12-12)
 
 ### 56. Aké podmienky majú byť pod položkami?
 
 Napríklad platnosť ponuky, splatnosť, dodacia podmienka (napr. EXW dielňa), záruka. Napíš texty, ktoré používaš, alebo „žiadne“.
 
+> **Nájsť bežnú prax.** Klasicky sa dávajú právnické formulácie: koľko dní je ponuka platná, že pri zmene požiadavky sa môže zmeniť cena a podobne.
 >
+> Pre Robina: podmienky ponuky sú texty v nastavení firmy; agent navrhne predvolené znenie podľa bežnej praxe, firma ho upraví. (Marco, 2026-12-12)
 
 ### 57. Má byť pri položke aj cena za kus, alebo iba cena spolu?
 
 - A: množstvo, cena za kus a spolu
 - B: iba množstvo a spolu
 
->
+> **A – množstvo, cena za kus a spolu.** (Marco, 2026-12-12)
 
 ### 58. Kto doplní údaje firmy (IČO, DIČ, banka, kontakt, logo) do EOS?
 
 Ukladajú sa iba na serveri EOS, nie do gitu.
 
->
+> **Každá firma sama** v nastaveniach firmy v EOS. (Marco, 2026-12-12)
 
 ## J. Laser (preskoč, ak laser zatiaľ neriešite)
 
@@ -844,19 +866,32 @@ Dnes: jeho cena × kusy + jednorazový poplatok + naše ohyby + prirážka + pr�
 
 Kroky v poradí: kto čo robí, v akom programe a koľko to zhruba trvá. Bez mena zákazníka.
 
+> 1. Príde **dopyt od firmy**: s výkresom, so skicou alebo iba slovne (napr. pri hydraulickom valci). Tak je to u nás, inde to môže byť inak.
+> 2. **Predajcovia** komunikujú s klientom a materiály prepošlú nám, **konštruktérom a technológom**.
+> 3. Pozrieme výkres, **navrhneme výrobný postup, načasujeme**, nájdeme materiál (sklad, alebo dopyt cez **nákupcov**).
+> 4. Hotovú **cenovú ponuku** pošleme predajcom, tí ju pošlú klientovi.
+> 5. Keď klient **akceptuje**, zákazka sa vráti k nám: zaradíme ju do výroby, dáme **odpísať a narezať materiál**, založíme **pracovný list** k zákazke s presným postupom, vytlačíme výkres.
+> 6. Ideme na **prvé pracovisko**, kde sa robí prvý úkon, a vysvetlíme, čo a ako.
+> 7. Hotový diel ide na **bránu na expedíciu**.
+> 8. Zoberieme zákazkový list a v **MRP** zadáme reálne časy výroby, náklady na materiál a podobne, aby sme vedeli, koľko nás zákazka stála, a zmeníme stav na **vybavené**.
 >
+> Pre Robina: skutočné časy sa dnes zapisujú do MRP (doplnenie k otázke 41); systém sa volá MRP (Marco, 2026-12-12). Pracovný list s postupom a zmena stavu zákazky sú kroky, ktoré EOS môže prevziať. (Marco, 2026-12-12)
 
 ### 78. Kde dnes strácaš najviac času alebo kde vznikajú chyby?
 
 Jeden až tri konkrétne príklady.
 
->
+> **Čakanie na materiál, zlý postup, kooperácie.** (Marco, 2026-12-12)
 
 ### 79. S čím iným musí EOS spolupracovať?
 
 Fakturácia, účtovníctvo, ERP, CAD, Excel, e-mail. Pri každom: vymieňať údaje, alebo stačí, že budú vedľa seba.
 
+> - **MRP**: áno (výmena údajov, napr. reálne časy a náklady – otázka 77).
+> - **CAD**: možno v ďalšej fáze, napríklad tvorba výkresov hydrauliky iba z textového zadania.
+> - **E-mail**: asi v poriadku tak, ako je.
 >
+> (Marco, 2026-12-12)
 
 ### 80. Na ktorej zákazke EOS prvýkrát použiješ naostro, od dopytu po ponuku?
 
@@ -868,13 +903,17 @@ Stačí číslo `JOB-…` alebo „najbližší nový dopyt“.
 
 Ak vieš, napíš aj, ako by sa to dalo zmerať.
 
+> - **dobrá cenová ponuka do pár minút**,
+> - **dobre analyzované výkresy**,
+> - **technologický postup**.
 >
+> (Marco, 2026-12-12)
 
 ### 82. Čo by EOS urobilo horším než dnešný stav?
 
 Napríklad veľa klikania, pomalé zadávanie, nedôvera k cene, potreba internetu v dielni.
 
->
+> **Neviem.** (Marco, 2026-12-12)
 
 ### 83. Zodpovieš otázky z rozboru zákaziek (sadzba do ponúk, ložisko vo valci, cena púzdier, materiál rúry)?
 
