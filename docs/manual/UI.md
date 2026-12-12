@@ -114,9 +114,13 @@ Stránka **Stav** má dva stĺpce: **Pre Marca** (doména: entity, hodnoty, zdro
 - **Sklad, Dodávatelia, Knowledge:** zoznamy s filtrom a úpravou. Hodnoty v knowledge base zapisuj so zdrojom N/L/P/V.
 - Všetko sa ukladá do `intake/_eos/prevadzka/` mimo gitu. Spustenie na serveri: [SERVER.md](SERVER.md).
 
+### Ceny materiálu
+
+Stránka **Ceny** je cenník materiálu za kg. Každá cena má dátum, dodávateľa alebo zdroj a druh zdroja v poradí, ako ich EOS skúša: skladová karta, cenník dodávateľa alebo posledná faktúra, web, dopyt. Cena z webu má triedu **W** a povinný odkaz. Cena staršia ako 60 dní má označenie **stará**. Pri ponuke ju treba overiť. Lehotu mení správca servera (`EOS_CENA_PLATNOST_DNI`).
+
 ### Parametre a vzorce so zdrojom (ADR-0034, návrh)
 
-Stránka **Parametre** ukazuje hodnoty (napr. hustota ocele) a vzorce (napr. hmotnosť plechu, čas rezania). Pri každej je zdroj: **N** norma, **L** literatúra, **P** prax firmy, **V** overené na výrobe. Prehľad vzorcov a zdrojov je v [MET-001](../methodologies/MET-001_Vypocet_polotovaru_a_casov.md).
+Stránka **Parametre** ukazuje hodnoty (napr. hustota ocele) a vzorce (napr. hmotnosť plechu, čas rezania). Pri každej je zdroj: **N** norma, **L** literatúra, **P** prax firmy, **V** overené na výrobe, pri cenách aj **W** web (orientačná cena). Prehľad vzorcov a zdrojov je v [MET-001](../methodologies/MET-001_Vypocet_polotovaru_a_casov.md).
 
 - **Zmena hodnoty alebo vzorca** chce meno a dôvod. EOS hneď prepočíta všetky kalkulácie, ktoré ju používajú, a ukáže, o koľko sa zmenila cena každej zákazky. Zmena je v **Histórii** pri hodnote.
 - **Iné hodnoty so zdrojom:** pri hodnote môže byť viac možností (napr. 7,85 podľa normy a 8 zo šablóny). **Použiť túto** ich prehodí; obe ostanú viditeľné.

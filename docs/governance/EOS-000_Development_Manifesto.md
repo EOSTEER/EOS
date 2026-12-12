@@ -3,11 +3,11 @@
 **Project:** EOS - Engineering Operating System  
 **Document ID:** EOS-000  
 **Version:** 0.1  
-**Revision:** 1  
+**Revision:** 2  
 **Status:** Draft  
 **Language:** Slovak  
 **Author:** Chief Engineering Knowledge Architect + Codex  
-**Last update:** 2026-07-13  
+**Last update:** 2026-12-09  
 **Document basis:** Internal governance decision  
 
 ---
@@ -103,6 +103,10 @@ Používajú sa tieto triedy:
 - **L** - technická literatúra,
 - **P** - výrobná alebo inžinierska skúsenosť,
 - **V** - overené reálnou výrobou.
+
+Pre ceny platí navyše trieda:
+
+- **W** - orientačná cena z webu. Ukladá sa vždy s dátumom zistenia a odkazom na stránku a v EOS je viditeľne označená ako orientačná. Nie je to trieda pre technické údaje; technický údaj z webu sa zaradí podľa toho, čo stránka je (napr. katalóg výrobcu = L).
 
 Žiadna technická informácia nemá byť v EOS uvedená bez klasifikácie.
 
@@ -280,4 +284,5 @@ Každá revízia má EOS spraviť presnejším.
 | --- | --- | --- | --- | --- |
 | 2026-07-13 | 0.1 | 0 | Chief Engineering Knowledge Architect + Codex | Initial draft |
 | 2026-07-13 | 0.1 | 1 | Codex | Jazyková normalizácia do slovenčiny s plnou diakritikou bez zmeny významu |
+| 2026-12-09 | 0.1 | 2 | Chief Engineering Knowledge Architect + Claude | Pravidlo 2: trieda W pre orientačné ceny z webu (spoločný dotazník, otázka 29) |
 

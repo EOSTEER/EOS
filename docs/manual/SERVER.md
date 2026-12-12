@@ -223,6 +223,8 @@ Sudo pravidlo dovolí používateľovi `eos` iba reštart služby `eos-ui`, nič
 
 **Zakrytie pečiatky (ADR-0039)** je povinné a potrebuje `.[pdf]`. Do Claude ide iba obrázok strany so zakrytou pečiatkou, a to až po potvrdení človekom pri zákazke. Bez `.[pdf]` sa výkres do AI neodošle. Vypnúť ho (a posielať pôvodný PDF) sa dá iba výslovným rozhodnutím Software Architecta: `Environment=EOS_ZAKRYTIE_PECIATKY=0`.
 
+**Lehota platnosti ceny materiálu** (stránka Ceny, spoločný dotazník otázka 28) je predvolene 60 dní; iná hodnota: `Environment=EOS_CENA_PLATNOST_DNI=90`.
+
 **Po ADR-0035 (výrezy výkresov) treba `.[pdf]`.** Kópia skriptu v `/usr/local/bin` z doby pred ADR-0035 ho neinštaluje a nový commit by odmietla pre preskočený test. Raz zopakuj prvý príkaz `install` vyššie alebo pridaj do `eos-deploy.service` riadok `Environment=EOS_DEPLOY_EXTRAS=ui,import,ai,cloudflare,pdf`.
 
 Skript beží z kópie v `/usr/local/bin`, ktorá patrí rootovi. Zmena `ops/deploy/` v repozitári sa preto na server nedostane sama: po jej merge zopakuj prvé dva príkazy `install`. Je to zámer, chybný commit tak nepokazí samotné nasadzovanie.

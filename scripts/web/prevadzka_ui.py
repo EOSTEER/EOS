@@ -11,6 +11,7 @@ import json
 import os
 import re
 import unicodedata
+from datetime import date as date_cls
 from email.utils import parseaddr
 from urllib.parse import urlsplit
 
@@ -55,8 +56,35 @@ RECORDS = {
                       ("source", "Zdroj (N/L/P/V)", "source", False), ("content", "Obsah", "area", True)],
            "cols": ["title", "category", "source", "content"]},
 }
+RECORDS["ceny"] = {
+    "title": "Ceny materiálu", "one": "Cena materiálu", "prefix": "c", "sort": ("name", "date"),
+    "intro": "Cena za kg vždy s dátumom a zdrojom. Poradie zdrojov: skladová karta, cenník alebo faktúra, web (orientačná, W), dopyt. "
+             "Cena staršia ako lehota je označená; pri ponuke ju over (spoločný dotazník, otázky 27–29).",
+    "fields": [("name", "Materiál (akosť, polotovar)", "text", True), ("eurPerKg", "€/kg", "num", True),
+               ("date", "Dátum ceny", "date", True), ("supplier", "Dodávateľ alebo zdroj", "text", True),
+               ("sourceKind", "Odkiaľ je cena", "price_source", True), ("url", "Odkaz (pri webe povinný)", "text", False),
+               ("note", "Poznámka", "area", False)],
+    "cols": ["name", "eurPerKg", "date", "supplier", "sourceKind"]}
 COL_LABELS = {"name": "Názov", "category": "Kategória", "qty": "Množstvo", "unit": "Jedn.", "location": "Miesto", "minQty": "Minimum",
-              "note": "Poznámka", "supplies": "Čo dodáva", "status": "Stav", "title": "Názov", "source": "Zdroj", "content": "Obsah"}
+              "note": "Poznámka", "supplies": "Čo dodáva", "status": "Stav", "title": "Názov", "source": "Zdroj", "content": "Obsah",
+              "eurPerKg": "€/kg", "date": "Dátum", "supplier": "Dodávateľ / zdroj", "sourceKind": "Zdroj ceny"}
+SOURCE_CLASSES = ("N", "L", "P", "V", "W")
+
+
+def price_age_days() -> int:
+    """Po koľkých dňoch je cena materiálu stará (otázka 28). Nastavenie firmy, predvolene 2 mesiace."""
+    try:
+        return max(1, int(os.environ.get("EOS_CENA_PLATNOST_DNI", "60")))
+    except ValueError:
+        return 60
+
+
+def price_is_old(date: str | None, today: date_cls | None = None) -> bool:
+    try:
+        d = date_cls.fromisoformat(str(date))
+    except ValueError:
+        return True
+    return ((today or date_cls.today()) - d).days > price_age_days()
 
 
 def norm(s) -> str:
@@ -150,7 +178,9 @@ def register(app: FastAPI, sablony, store: P.Prevadzka, gmail_provider, gmail_sa
     """gmail_provider(request) vráti Gmail alebo None; gmail_saver(email, heslo | None) uloží alebo zmaže údaje."""
     sablony.env.filters["eur2"] = eur
     sablony.env.globals.update(QUOTE_STATUS=P.QUOTE_STATUS, ORDER_STATUS=P.ORDER_STATUS, MATERIAL_STATUS=P.MATERIAL_STATUS,
-                               SUPPLIER_STATUS=P.SUPPLIER_STATUS, KB_CATEGORIES=P.KB_CATEGORIES, COL_LABELS=COL_LABELS)
+                               SUPPLIER_STATUS=P.SUPPLIER_STATUS, KB_CATEGORIES=P.KB_CATEGORIES, COL_LABELS=COL_LABELS,
+                               PRICE_SOURCES=P.PRICE_SOURCES, SOURCE_CLASSES=SOURCE_CLASSES, price_is_old=price_is_old,
+                               price_age_days=price_age_days)
 
     def get_or_404(kind, id_):
         try:
@@ -530,9 +560,24 @@ def register(app: FastAPI, sablony, store: P.Prevadzka, gmail_provider, gmail_sa
                     if typ == "num":
                         new[name] = num(raw)
                     elif typ == "source":
-                        new[name] = raw if raw in ("N", "L", "P", "V") else None
+                        new[name] = raw if raw in SOURCE_CLASSES else None
+                    elif typ == "date":
+                        try:
+                            new[name] = date_cls.fromisoformat(raw).isoformat() if raw else ""
+                        except ValueError:
+                            raise ValueError(f"{label}: dátum v tvare RRRR-MM-DD.") from None
+                    elif typ == "price_source":
+                        if raw not in P.PRICE_SOURCES:
+                            raise ValueError(f"Vyber: {label}.")
+                        new[name] = raw
                     else:
                         new[name] = raw
+                if kind == "ceny":
+                    if new["sourceKind"] == "web" and not new.get("url"):
+                        raise ValueError("Cena z webu potrebuje odkaz na stránku.")
+                    new["source"] = "W" if new["sourceKind"] == "web" else new.get("source")
+                    if new["eurPerKg"] is None or new["eurPerKg"] <= 0:
+                        raise ValueError("€/kg musí byť kladné číslo.")
                 if kind == "dodavatelia" and new.get("searchUrl") and "{q}" not in new["searchUrl"]:
                     raise ValueError("Odkaz na vyhľadávanie musí obsahovať {q}.")
                 if id_ == "novy":

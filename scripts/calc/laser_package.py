@@ -171,7 +171,7 @@ def add_offer(job: dict, supplier: str, reference: str | None, source: str | Non
               items: list[dict], who: str | None) -> dict:
     if not supplier.strip() or not items:
         raise ValueError("Ponuka dodávateľa potrebuje dodávateľa a aspoň jednu cenu.")
-    if source not in ("N", "L", "P", "V"):
+    if source not in ("N", "L", "P", "V", "W"):
         raise ValueError("Ponuka dodávateľa potrebuje zdroj (napr. V – písomná ponuka).")
     job.setdefault("supplierOffers", [])
     offer = {"id": f"OF-{len(job['supplierOffers']) + 1:03d}", "supplier": supplier.strip()[:200], "at": LP.now(),

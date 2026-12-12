@@ -52,7 +52,7 @@ def map_supplier(r):
 def map_kb(r):
     src = r.get("source")
     return {"id": _id(r, "kb"), "title": _s(r.get("title")), "category": _s(r.get("category") or "Iné"),
-            "source": src if src in ("N", "L", "P", "V") else None, "content": _s(r.get("content"))}
+            "source": src if src in ("N", "L", "P", "V", "W") else None, "content": _s(r.get("content"))}
 
 
 def map_stock(r):

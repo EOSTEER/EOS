@@ -40,7 +40,7 @@
       "additionalProperties": false,
       "required": ["trieda", "citacia"],
       "properties": {
-        "trieda": { "enum": ["N", "L", "P", "V"] },
+        "trieda": { "enum": ["N", "L", "P", "V", "W"] },
         "citacia": { "type": "string", "minLength": 1, "maxLength": 500 },
         "srcRef": { "type": ["string", "null"], "pattern": "^SRC-[0-9]{6}$" }
       }

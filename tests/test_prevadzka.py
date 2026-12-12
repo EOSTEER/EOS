@@ -646,6 +646,26 @@ class PrevadzkaUiTests(unittest.TestCase):
         self.assertEqual(list(Draft202012Validator(schema).iter_errors(data)), [])
         self.assertEqual(([i["text"] for i in data["items"]], [s["domain"] for s in data["suppliers"]]), (["Fiktívna rúra"], ["example.com"]))
 
+    def test_material_prices_need_date_source_and_web_link_and_old_ones_are_flagged(self):
+        """Otázky 27–29: cena za kg s dátumom a zdrojom; web = trieda W s odkazom; staršia ako lehota je označená."""
+        zaklad = {"name": "Fiktívna oceľ X1 plech", "eurPerKg": "1,5", "supplier": "Fiktívny A", "sourceKind": "web"}
+        r = self.client.post("/ceny/novy", data={**zaklad, "date": "2026-01-02"})
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("odkaz", r.text)
+        r = self.client.post("/ceny/novy", data={**zaklad, "date": "2026-01-02", "url": "https://example.com/x"}, follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        cena = self.store.list("ceny")[0]
+        self.assertEqual((cena["eurPerKg"], cena["source"], cena["date"]), (1.5, "W", "2026-01-02"))
+        self.assertEqual(self.client.post("/ceny/novy", data={**zaklad, "sourceKind": "cennik"}).status_code, 422)  # bez dátumu
+        self.assertEqual(len(self.store.errors("ceny", {"id": "c-x", "name": "x", "eurPerKg": 1, "date": "2026-01-01",
+                                                         "supplier": "x", "sourceKind": "web", "source": "P", "url": "u"})) > 0, True)
+        from datetime import date
+        from scripts.web import prevadzka_ui as U
+        with patch.dict(os.environ, {"EOS_CENA_PLATNOST_DNI": "60"}):
+            self.assertTrue(U.price_is_old("2026-01-01", today=date(2026, 3, 3)))
+            self.assertFalse(U.price_is_old("2026-01-01", today=date(2026, 3, 1)))
+        self.assertIn("stará", self.client.get("/ceny").text)  # 2026-01-02 je dnes dávno staršia ako 60 dní
+
     def test_records_pages_and_foreign_origin(self):
         r = self.client.post("/kb/novy", data={"title": "Fiktívne pravidlo", "category": "Iné", "source": "P", "content": "text"}, follow_redirects=False)
         self.assertEqual(r.status_code, 303)

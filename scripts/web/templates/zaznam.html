@@ -19,7 +19,11 @@
     {% elif typ == "kb_category" %}
     <label><span class="lbl">{{ label }}</span><select name="{{ name }}">{% for k in KB_CATEGORIES %}<option {% if v == k %}selected{% endif %}>{{ k }}</option>{% endfor %}{% if v and v not in KB_CATEGORIES %}<option selected>{{ v }}</option>{% endif %}</select></label>
     {% elif typ == "source" %}
-    <label><span class="lbl">{{ label }}</span><select name="{{ name }}"><option value="">–</option>{% for k in ["N", "L", "P", "V"] %}<option {% if v == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></label>
+    <label><span class="lbl">{{ label }}</span><select name="{{ name }}"><option value="">–</option>{% for k in SOURCE_CLASSES %}<option {% if v == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></label>
+    {% elif typ == "date" %}
+    <label><span class="lbl">{{ label }}</span><input type="date" name="{{ name }}" value="{{ v or '' }}" {% if req %}required{% endif %}></label>
+    {% elif typ == "price_source" %}
+    <label><span class="lbl">{{ label }}</span><select name="{{ name }}" {% if req %}required{% endif %}><option value="">–</option>{% for k, t in PRICE_SOURCES.items() %}<option value="{{ k }}" {% if v == k %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
     {% elif typ == "num" %}
     <label><span class="lbl">{{ label }}</span><input type="text" inputmode="decimal" name="{{ name }}" value="{{ '' if v is none else ('%g' % v)|replace('.', ',') }}"></label>
     {% else %}
