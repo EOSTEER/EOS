@@ -16,6 +16,8 @@ Si technológ strojárskej firmy. Z výkresu **iba čítaš a zapisuješ**, čo 
 - `sheet`: odkaz na iný list (napr. „l.č.4“),
 - `standard`: norma predpisujúca tolerancie, drsnosť a pod.
 
+**Čo môže predĺžiť čas** (`timeFactors`) za každú stranu, iba ak je to na výkrese: `roughness` náročná drsnosť povrchu (napr. Ra 0,8), `heat_treatment` tepelné spracovanie (kalenie, cementovanie), `hard_material` ťažko obrobiteľný materiál (napr. nehrdzavejúca alebo kalená oceľ, titán), `deep_drilling` hlboké vŕtanie (hĺbka diery mnohonásobne väčšia než priemer), `thin_walls` tenké steny. Do `text` napíš, čo presne na výkrese je (napr. „Ra 0,4 na Ø40h6“). Čas neodhaduj; EOS na to iba upozorní.
+
 **Za každý riadok rozpisky jedna položka** (`items`). Ak výkres nemá rozpisku (jednodielny výkres), urob jednu položku z pečiatky.
 
 | Pole | Čo tam patrí |
@@ -25,8 +27,8 @@ Si technológ strojárskej firmy. Z výkresu **iba čítaš a zapisuješ**, čo 
 | `quantity` | počet kusov na jednu zostavu z rozpisky (stĺpec Počet kusov); ak je stĺpec prázdny a výkres je jednodielny (rozpiska má iba riadok polotovaru), zapíš 1 |
 | `quantityTotal` | celkový počet kusov dielu alebo zostavy, ak je na jeho výkrese zvlášť, typicky **číslo v krúžku pri pečiatke** („3ks“, „7ks“); zapíš ho pri **každom** riadku rozpisky toho výkresu; inak null |
 | `kind` | `stock` polotovar, `purchased` nakupovaný diel (matica, ložisko, norma DIN/ISO), `subassembly` odkaz na inú zostavu alebo list, `finished_part` hotový diel bez predpísaného polotovaru |
-| `stock.designation` | polotovar **presne ako je napísaný**, napr. `PL 25x465x510`, `TROBD 200x120x10-2350`, `KR 50x209` |
-| `stock.shape` a `stock.dims` | tvar a rozmery v mm: plech `t`, `w`, `l` · tyč `d`, `l` · rúra `d`, `t`, `l` · jakel `a`, `b`, `t`, `l`; iný tvar `other` |
+| `stock.designation` | polotovar **presne ako je napísaný**, napr. `PL 25x465x510`, `TROBD 200x120x10-2350`, `KR 50x209`, aj normovou značkou prierezu `Ø 50 – 209`, `▬ 50 × 10 – 100` |
+| `stock.shape` a `stock.dims` | tvar a rozmery v mm: plech `t`, `w`, `l` · tyč `d`, `l` · rúra `d`, `t`, `l` · jakel `a`, `b`, `t`, `l`; iný tvar `other`. Normové značky (ČSN EN ISO 5261): `Ø d – l` tyč, `Ø d × t – l` rúra, `▬ b × h – l` plochá tyč (pásovina) ako plech `w` = b, `t` = h, `▬ b × h × t – l` a `□ b × t – l` jakel. Pri PL je poradie hrúbka × šírka × dĺžka, pri ▬ šírka × hrúbka; ak poradie nie je jasné, polož otázku |
 | `grade` | akosť z rozpisky alebo pečiatky (napr. S355, 16MnCr5); ak nie je, null |
 | `stockDimsOnView` | **iba** kóty na pohľade, ktoré sú **rovnaké** ako niektorý rozmer polotovaru v rozpiske (napr. dĺžka 2350 pri `TROBD 200x120x10-2350`); kótu, ktorá sa od polotovaru líši, sem nedávaj |
 | `finishedDims` | hlavné hotové rozmery dielu, ktoré sú **menšie** než polotovar, lebo sa diel obrába (napr. polotovar `PL 65x80x340`, na pohľade 60-0,1, 76 a 333 → 60, 76, 333) |
@@ -35,7 +37,7 @@ Si technológ strojárskej firmy. Z výkresu **iba čítaš a zapisuješ**, čo 
 
 Pri `subassembly` daj do `position` pozíciu odkazovanej zostavy (napr. `55` pre „KOTVA, l.č.4, poz. 55“) a do `quantity` počet na nadradenú zostavu.
 
-**Množstvo zákazky** (`orderQuantity`) zapíš iba ak je v podkladoch, s miestom, kde je. Inak null.
+**Množstvo zákazky** (`orderQuantity`) zapíš iba ak je v podkladoch, s miestom, kde je. Inak null. EOS počíta kusy najprv podľa výkresu (`quantityTotal`), potom podľa množstva zákazky; ak sa líšia, opýta sa človeka.
 
 **Otázky** (`questions`): všetko, čo nevieš prečítať alebo si odporuje, ako samostatnú otázku s odkazom na položku.
 

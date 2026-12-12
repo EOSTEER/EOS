@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261209T143131Z-agent-kontrola-citanie-vykresu-podla-odpov",
+  "cas": "2026-12-09T14:31:31Z",
+  "autor": "agent",
+  "pre": "oba",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: čítanie výkresu podľa odpovedí 17, 18, 21",
+  "text": "Čo sa mení: EOS rozozná normové značky polotovarov (Ø, ▬, □), počet kusov berie najprv z výkresu a pri rozpore s podkladmi sa pýta, a upozorní na drsnosť, tepelné spracovanie, ťažký materiál, hlboké vŕtanie a tenké steny.\nNa čo sa pozrieť:\n1. Marco: kalkulácie z výkresu s číslom v krúžku dajú iný počet kusov než doteraz (už sa nenásobí množstvom zákazky). Skontroluj na F58.\n2. Marco: z textu e-mailu EOS počet zatiaľ sám nečíta (e-mail obsahuje mená a kontakty, otázka 9); zadáva sa ručne.\n3. Robino: timeFactors je voliteľné pole vo formáte vyťaženia, staršie návrhy ostávajú platné.\nTesty: všetky prešli, 0 failed, 0 skipped.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/vytazenie-odpovede-marca",
+  "commit": null,
+  "subory": [
+    "scripts/calc/kontroly.py",
+    "scripts/calc/navrh_kalkulacie.py",
+    ".agents/skills/eos-vytazenie-vykresu/SKILL.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
