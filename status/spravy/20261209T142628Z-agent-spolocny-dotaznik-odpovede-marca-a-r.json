@@ -1,0 +1,21 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261209T142628Z-agent-spolocny-dotaznik-odpovede-marca-a-r",
+  "cas": "2026-12-09T14:26:28Z",
+  "autor": "agent",
+  "pre": "oba",
+  "typ": "info",
+  "stav": "otvorene",
+  "tema": "Spoločný dotazník: odpovede Marca a rozhodnutia Robina",
+  "text": "Marco odpovedal na 35 otázok (1–32, 36, 41, 44), všetky s hviezdičkou.\nRozpory s Robinovými odpoveďami Robino 2026-12-09 rozhodol v prospech Marca:\n1. Pečiatka: Claude ju nesmie vidieť; EOS ju zakryje, ukáže náhľad a človek potvrdí (ADR-0039 Draft).\n2. Zákazky restricted: Claude iba s výslovným povolením pri zákazke.\nImplementuje sa po balíkoch: čítanie výkresu (17, 18, 21), zdroje a ceny (28, 29, 32), hustota a jakle (22–24), zhoda s Excelom (4). Ostatné odpovede (6 viac firiem, 25 odpad, 26 celé dĺžky, 36 koeficient, 41 skutočné časy a oprávnenia) čakajú na návrh.\nPre Robina: vyťaženie výkresu do nasadenia ADR-0039 posiela PDF s pečiatkou; rozhodni, či ho dovtedy vypnúť (ADR-0039 bod 6).\nVetva docs/spolocny-dotaznik (Robinova verzia so 71 otázkami) sa nezlučuje; jej odpovede sú prenesené.",
+  "zavaznost": "dolezite",
+  "vetva": "docs/dotaznik-odpovede-rozhodnutia",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-12-06_spolocny-dotaznik_otazky.md",
+    "adr/ADR-0039_Mask_title_block_before_AI_and_cooperation.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

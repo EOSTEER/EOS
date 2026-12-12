@@ -152,6 +152,10 @@ Podrobný návod so snímkami je priamo v aplikácii: **Laser → Návod** (`/la
 - **Skutočné časy** z CAM alebo stroja načítaš z CSV (`partNumber;revision;cutTimeMinPerPiece`); detail dielu ukáže odchýlku od odhadu.
 - Na serveri: `EOS_LASER_APPROVERS` a `EOS_LASER_RATES` (zoznam e-mailov oddelený čiarkou) obmedzia schválenie a zmenu sadzieb; `EOS_LASER_CAM_DIR` je priečinok, kam sa rozbalí interný výrobný balík.
 
+### Pečiatka pred odoslaním do AI (ADR-0039, návrh)
+
+Claude nesmie vidieť rohovú pečiatku ani titulný blok výkresu. Pri zákazke s povoleným AI ukáže panel **Pečiatka pred odoslaním do AI** každú stranu PDF tak, ako pôjde do Claude, teda so zakrytým pravým dolným rohom. Oblasť uprav v percentách strany, prípadne pridaj ďalšiu (napr. logo v hlavičke), a klikni **Pečiatka je zakrytá – potvrdiť**. Výkresy sa prečítajú až po potvrdení všetkých. Do Claude ide iba obrázok, nie PDF. Pri novej verzii súboru alebo zmene oblastí treba potvrdiť znova.
+
 ### Návrh z výkresu (ADR-0034, návrh)
 
 - Nová zákazka má **AI povolené**. Vypínač je v paneli **Návrh z výkresu** v detaile zákazky; vypni ho pri zákazníkoch, ktorých výkresy nesmú ísť do Claude API.

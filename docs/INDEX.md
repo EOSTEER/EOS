@@ -1,5 +1,10 @@
 # Index dokumentácie EOS
 
+## Odpovede z dotazníkov (2026-12-09)
+
+- [Spoločný dotazník s odpoveďami Marca](handoff/2026-12-06_spolocny-dotaznik_otazky.md) a [údaje, AI a oprávnenia (Robino)](handoff/2026-12-06_udaje-ai-opravnenia_otazky.md); rozpory pri otázkach 11 a 13 rozhodnuté v prospech Marca
+- [ADR-0039: zakrytie rohovej pečiatky pred AI a kooperáciou](../adr/ADR-0039_Mask_title_block_before_AI_and_cooperation.md) (Draft)
+
 ## EOS Laser (návrh)
 
 - [RFC-0004: modul EOS Laser – posúdenie, architektúra, plán, kritériá MVP](rfc/RFC-0004_EOS_Laser_Module.md)

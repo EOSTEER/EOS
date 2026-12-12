@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## Zakrytie pečiatky pred AI (ADR-0039) - 2026-12-09
+
+- Pri čítaní výkresu ide do Claude iba **obrázok strany so zakrytou pečiatkou**, nie PDF. Textová vrstva PDF tak pečiatku nenesie. Kód je v `scripts/ai/zakrytie.py`, formát `zakrytie.schema.json`, údaje v `intake/_eos/zakrytie/` mimo gitu.
+- Panel **Pečiatka pred odoslaním do AI** pri zákazke: náhľad každej strany, oblasti v percentách (predvolene pravý dolný roh) a potvrdenie s menom. Bez potvrdenia sa nič neodošle. Nová verzia súboru alebo zmena oblastí potvrdenie zruší. Po potvrdení všetkých výkresov sa čítanie spustí samo.
+- Bez `.[pdf]` sa výkres do AI neodošle. Prechodné vypnutie: `EOS_ZAKRYTIE_PECIATKY=0` (rozhoduje Robino).
+- Testy v `tests/test_zakrytie.py`. Staršie testy čítania výkresu bežia s vypnutým zakrytím.
+
+## Odpovede Marca v spoločnom dotazníku a rozhodnutia Robina - 2026-12-09
+
+- Marcove odpovede na 35 z 83 otázok (1–32, 36, 41, 44; všetkých 15 s ★) v `docs/handoff/2026-12-06_spolocny-dotaznik_otazky.md`. Odstránená zdvojená odpoveď pri otázke 17 a zastaraná poznámka pri otázke 11.
+- Rozpor s Robinovými odpoveďami (`docs/handoff/2026-12-06_udaje-ai-opravnenia_otazky.md`) pri pečiatke a zákazkách `restricted`: platí Marco (Robino 2026-12-09).
+- [ADR-0039](adr/ADR-0039_Mask_title_block_before_AI_and_cooperation.md) (Draft): do Claude a do dopytu na kooperáciu iba obrázok strany so zakrytou pečiatkou, po náhľade a potvrdení človekom.
+
 
 ## UI: podklady zákazky po skupinách, nákup na celú šírku - 2026-12-06
 

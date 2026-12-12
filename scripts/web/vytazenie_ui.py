@@ -14,14 +14,15 @@ import threading
 from datetime import datetime, timezone
 from typing import Any, Callable
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from scripts.audit import audit
 from scripts.calc import navrh_kalkulacie as NK
 from scripts.calc import parametre as PR
 
-STAVY = {"bezi": "Číta sa výkres…", "hotovo": "Návrh pripravený", "chyba": "Vyťaženie zlyhalo"}
+STAVY = {"bezi": "Číta sa výkres…", "hotovo": "Návrh pripravený", "chyba": "Vyťaženie zlyhalo",
+         "caka": "Čaká na potvrdenie zakrytia pečiatky"}
 
 
 def _cas() -> str:
@@ -65,6 +66,7 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
              klient: Callable[[], Any] = predvoleny_klient, synchronne: bool = False) -> dict:
     """Pridá trasy a vráti funkcie pre app.py. ``synchronne`` = bez vlákna (testy)."""
     from scripts.ai import vytazenie_vykresu as VV
+    from scripts.ai import zakrytie as ZK
 
     priecinok = sklad.intake / "_eos" / "vytazenia"
     parametre_cesta = sklad.intake / "_eos" / "parametre.json"
@@ -128,6 +130,10 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
             return False
         if z.get("aiPovolene") is not True or not VV.vykresy_zakazky(z):
             return False
+        if ZK.zapnute() and not all(ZK.potvrdene(sklad, job_ref, f["path"]) for f in VV.vykresy_zakazky(z)):
+            # bez potvrdeného zakrytia pečiatky výkres do AI nejde (ADR-0039); spustí sa po potvrdení
+            zapis_stav(job_ref, "caka", "Skontroluj zakrytie pečiatky pri výkresoch a potvrď ho.")
+            return False
         with zamok:
             if job_ref in bezi:
                 znova.add(job_ref)
@@ -140,11 +146,92 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
             threading.Thread(target=beh, args=(job_ref,), name=f"vytazenie-{job_ref}", daemon=True).start()
         return True
 
+    def zakrytie_kontext(job_ref: str) -> dict:
+        """Stav zakrytia pečiatky každého PDF výkresu (ADR-0039)."""
+        if not ZK.zapnute():
+            return {"zakrytie": None}
+        try:
+            z = sklad.zakazka(job_ref)
+        except KeyError:
+            return {"zakrytie": None}
+        stav_z = ZK.nacitaj(sklad, job_ref)
+        out, chyba = [], None
+        for f in VV.vykresy_zakazky(z):
+            try:
+                zaznam = ZK.zaznam_suboru(sklad, job_ref, f["path"], stav_z)
+            except ZK.ChybaZakrytia as e:
+                chyba = str(e)
+                break
+            except Exception:  # poškodené PDF: ukáže sa bez náhľadu
+                out.append({"subor": f["path"], "strany": [], "potvrdene": None, "poskodene": True})
+                continue
+            out.append({"subor": f["path"], "strany": zaznam["strany"], "potvrdene": zaznam["potvrdene"],
+                        "poskodene": False})
+        return {"zakrytie": {"subory": out, "chyba": chyba}}
+
     def kontext(job_ref: str) -> dict:
         s = stav(job_ref)
         navrh = VV.nacitaj(sklad, job_ref)
         return {"vytazenie_stav": s, "vytazenie": navrh,
-                "navrhy": NK.pocet_navrhov(sklad.nacitaj_kalkulaciu(job_ref))}
+                "navrhy": NK.pocet_navrhov(sklad.nacitaj_kalkulaciu(job_ref)), **zakrytie_kontext(job_ref)}
+
+    def vykres_alebo_404(job_ref: str, subor: str) -> None:
+        try:
+            z = sklad.zakazka(job_ref)
+        except KeyError:
+            raise HTTPException(404, "Neznáma zákazka.") from None
+        if subor not in {f["path"] for f in VV.vykresy_zakazky(z)}:
+            raise HTTPException(404, "Výkres nie je v zákazke.")
+
+    @app.get("/zakazka/{job_ref}/zakrytie/nahlad")
+    def zakrytie_nahlad(job_ref: str, subor: str, strana: int = 1):
+        """PNG strany tak, ako pôjde do Claude: so zakrytými oblasťami (ADR-0039)."""
+        vykres_alebo_404(job_ref, subor)
+        try:
+            zaznam = ZK.zaznam_suboru(sklad, job_ref, subor)
+            if not 1 <= strana <= len(zaznam["strany"]):
+                raise HTTPException(404, "Strana nie je v dokumente.")
+            png = ZK.vykresli(sklad.cesta_suboru(job_ref, subor).read_bytes(), strana,
+                              zaznam["strany"][strana - 1]["oblasti"], ZK.NAHLAD_MAX_PX)
+        except ZK.ChybaZakrytia as e:
+            raise HTTPException(503, str(e)) from None
+        return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+    @app.post("/zakazka/{job_ref}/zakrytie/oblasti")
+    async def zakrytie_oblasti(request: Request, job_ref: str):
+        """Oblasti strany v percentách. Pridať, odobrať a uložiť; každá zmena zruší potvrdenie."""
+        form = await request.form()
+        subor, strana, akcia = str(form.get("subor", "")), int(form.get("strana") or 1), str(form.get("akcia", "ulozit"))
+        vykres_alebo_404(job_ref, subor)
+        oblasti = []
+        for i in range(ZK.MAX_OBLASTI):
+            hodnoty = [str(form.get(f"o{i}-{k}", "")).replace(",", ".").strip() for k in ("x0", "y0", "x1", "y1")]
+            if not any(hodnoty) or akcia == f"odobrat-{i}":
+                continue
+            try:
+                oblasti.append([float(v) / 100 for v in hodnoty])
+            except ValueError:
+                raise HTTPException(422, "Oblasť musí mať štyri čísla v percentách.") from None
+        if akcia == "pridat":
+            oblasti.append([0.0, 0.0, 0.2, 0.1])
+        try:
+            ZK.nastav_oblasti(sklad, job_ref, subor, strana, oblasti)
+        except ZK.ChybaZakrytia as e:
+            raise HTTPException(422, str(e)) from None
+        audit("drawing.mask_edit", job=job_ref, page=strana, areas=len(oblasti))
+        return RedirectResponse(f"/zakazka/{job_ref}#zakrytie", status_code=303)
+
+    @app.post("/zakazka/{job_ref}/zakrytie/potvrdit")
+    def zakrytie_potvrdit(job_ref: str, subor: str = Form(...), kto: str = Form("")):
+        """Človek skontroloval náhľad. Po potvrdení všetkých výkresov sa spustí čítanie výkresov."""
+        vykres_alebo_404(job_ref, subor)
+        try:
+            ZK.potvrd(sklad, job_ref, subor, kto)
+        except ZK.ChybaZakrytia as e:
+            raise HTTPException(422, str(e)) from None
+        audit("drawing.mask_confirm", job=job_ref, by=kto.strip()[:60])
+        spusti(job_ref)
+        return RedirectResponse(f"/zakazka/{job_ref}#zakrytie", status_code=303)
 
     @app.post("/zakazka/{job_ref}/vytazenie")
     def spusti_rucne(job_ref: str):
@@ -153,6 +240,8 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu, *,
         except KeyError:
             raise HTTPException(404, "Neznáma zákazka.") from None
         if not spusti(job_ref):
+            if (stav(job_ref) or {}).get("stav") == "caka":
+                return RedirectResponse(f"/zakazka/{job_ref}#zakrytie", status_code=303)
             raise HTTPException(409, "Zákazka nemá povolené AI alebo nemá PDF výkres vo Výkresoch.")
         return RedirectResponse(f"/zakazka/{job_ref}", status_code=303)
 

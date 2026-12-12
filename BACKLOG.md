@@ -30,6 +30,7 @@ Material a Supplier sú COMPLETE; SEC-0001/0002/0003 zostávajú CLOSED. Manufac
 
 ## Ďalšie otvorené položky
 
+- [ADR-0039](adr/ADR-0039_Mask_title_block_before_AI_and_cooperation.md) (Draft): zakrytie pečiatky pred AI a kooperáciou; Robino rozhodne o prechodnom období (bod 6). Implementácia je samostatná úloha.
 - [ADR-0038](adr/ADR-0038_Price_search_tool_in_Claude_chat.md) (Draft): hľadanie cien v EOS chate je implementované vo vetve `feature/chat-hladanie-cien` a otestované lokálne s náhradným API; ostáva schválenie ADR, na serveri `EOS_CHAT_CENY=1`, skúška so skutočným API a rozhodnutie, či smie chat hľadať nových dodávateľov na celom webe.
 - [RFC-0004](docs/rfc/RFC-0004_EOS_Laser_Module.md) (Draft) a [ADR-0037](adr/ADR-0037_Laser_module_parts_approval_packages.md) (Draft): fázy 1b–4 modulu EOS Laser sú implementované ako návrh vo vetve `feat/laser-kalkulacka` s dočasnými predvoľbami; ostávajú Marcove odpovede (dotazník, otázky 1–21), schválenie ADR-0036/0035, overenie AI so skutočným API a na serveri nastavenie `EOS_LASER_APPROVERS`, `EOS_LASER_RATES`, `EOS_LASER_CAM_DIR`.
 - [ADR-0036](adr/ADR-0036_Laser_cutting_quote_calculator_from_DXF.md) (Draft): stránka Laser (orientačná cena z DXF) a Sadzby a zdroje sú implementované vo vetve `feat/laser-kalkulacka` a otestované lokálne; ostáva schválenie ADR, Marcove odpovede v `docs/handoff/2026-12-05_laser-kalkulacka_otazky.md` a vyplnenie sadzieb so zdrojmi.

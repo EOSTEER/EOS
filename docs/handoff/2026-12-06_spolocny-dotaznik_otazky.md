@@ -43,7 +43,7 @@ Claude ti otázku vysvetlí, rozhoduješ ty. Odpoveď zapíše pod otázku (riad
 
 Vyber jednu ako hlavnú, ostatné môžeš zoradiť za ňou.
 
->
+> **A – cenová ponuka**: rýchlejšie a s menej chybami od výkresu po cenu. Poradie B a C Marco neurčil. (Marco, 2026-12-06)
 
 ### 2. Na aký druh zákaziek sa má EOS zamerať najprv?
 
@@ -55,7 +55,7 @@ Vyber jednu ako hlavnú, ostatné môžeš zoradiť za ňou.
 
 Napíš aj, ktorý druh je u vás najčastejší.
 
->
+> **B – diely a zvarence podľa výkresu zákazníka** (napr. F58). Ktorý druh je najčastejší, Marco neuviedol. (Marco, 2026-12-06)
 
 ### 3. Ktoré časti EOS potrebuješ?
 
@@ -63,27 +63,32 @@ Pri každej napíš A (teraz), B (možno neskôr) alebo C (nepotrebujem).
 
 | Časť EOS | Čo robí | A / B / C |
 | --- | --- | --- |
-| Zákazky a podklady | založenie zákazky, výkresy, náhľad PDF | |
-| Čítanie výkresu cez Claude | rozpiska, polotovary, kóty, kontrola, návrh kalkulácie | |
-| Kalkulácia | operácie, časy, materiál, nákup, cena | |
-| Parametre | hodnoty a vzorce so zdrojom, ktoré meníš ty | |
-| Ponuky z Gmailu | dopyt → ponuka → koncept odpovede | |
-| Ponuka v PDF / Exceli | dokument pre zákazníka | |
-| Objednávky | prijatá ponuka → materiál, operácie, stroje | |
-| Sklad | čo je na sklade | |
-| Dodávatelia a hľadanie cien | zoznam dodávateľov, Claude hľadá ceny na webe | |
-| Knowledge base a znalostný model | hodnoty z praxe, materiály, stroje, procesy | |
-| Laser | kalkulačka laseru, diely, výrobný balík | |
-| Claude v paneli | otázky a pomoc s textom, dodávateľmi, skladom | |
-| Stav (nástenka) | správy medzi tebou, Robinom a agentom | |
+| Zákazky a podklady | založenie zákazky, výkresy, náhľad PDF | **A** |
+| Čítanie výkresu cez Claude | rozpiska, polotovary, kóty, kontrola, návrh kalkulácie | **A** |
+| Kalkulácia | operácie, časy, materiál, nákup, cena | **A** |
+| Parametre | hodnoty a vzorce so zdrojom, ktoré meníš ty | **A** |
+| Ponuky z Gmailu | dopyt → ponuka → koncept odpovede | **B** |
+| Ponuka v PDF / Exceli | dokument pre zákazníka | **A** |
+| Objednávky | prijatá ponuka → materiál, operácie, stroje | **A** |
+| Sklad | čo je na sklade | **A** |
+| Dodávatelia a hľadanie cien | zoznam dodávateľov, Claude hľadá ceny na webe | **B** |
+| Knowledge base a znalostný model | hodnoty z praxe, materiály, stroje, procesy | **A** |
+| Laser | kalkulačka laseru, diely, výrobný balík | **B** |
+| Claude v paneli | otázky a pomoc s textom, dodávateľmi, skladom | **B** |
+| Stav (nástenka) | správy medzi tebou, Robinom a agentom | **B** |
 
->
+> Vyplnené v tabuľke vyššie: **A (teraz)** zákazky, čítanie výkresu, kalkulácia, parametre, ponuka v PDF/Exceli, objednávky, sklad, znalostný model; **B (možno neskôr)** ponuky z Gmailu, dodávatelia a hľadanie cien, laser, Claude v paneli, nástenka. Žiadna časť nie je C. (Marco, 2026-12-06)
 
 ### 4. ★ Čo musí EOS vedieť, aby si prestal používať Excel na kalkuláciu a ponuky?
 
 Napíš veci, bez ktorých to nejde. Napríklad „rovnaký výsledok ako môj Excel“, „vytlačiť ponuku“, „rýchlejšie zadávanie operácií“.
 
->
+> Excel nahradí EOS, keď sa splní **kritérium zhody**:
+> - Porovnáva sa návrh ceny z EOS s cenou ponuky, ktorú zadal alebo upravil človek (Marco alebo iný kalkulant). Tá platí ako správna.
+> - **Aspoň 95 % ponúk** má cenu z EOS **v rozmedzí ±5 %** od schválenej ceny.
+> - Overuje sa na **všetkých ponukách za 3 mesiace**, EOS a Excel počas toho bežia súbežne.
+> - Pre Robina: EOS musí ukladať pôvodný návrh aj schválenú cenu, aby sa zhoda dala vyhodnotiť.
+> (Marco, 2026-12-06)
 
 ### 5. Pokračovať v znalostnom modeli (materiál, dodávateľ, proces, stroj, diel) teraz, alebo až keď ho bude potrebovať kalkulácia?
 
@@ -91,7 +96,7 @@ Napíš veci, bez ktorých to nejde. Napríklad „rovnaký výsledok ako môj E
 - B: pozastaviť a rozširovať iba vtedy, keď ho potrebuje kalkulácia alebo ponuka (ušetrí najviac práce, nič sa nestratí)
 - C: neviem
 
->
+> **A – pokračovať v znalostnom modeli teraz** (materiál, dodávateľ, proces, stroj, diel). (Marco, 2026-12-06)
 
 ### 6. Je EOS iba pre vašu dielňu, alebo ho raz chcete ponúkať aj iným firmám?
 
@@ -99,13 +104,18 @@ Napíš veci, bez ktorých to nejde. Napríklad „rovnaký výsledok ako môj E
 - B: neskôr aj pre iné firmy (treba od začiatku myslieť na oddelenie údajov, väčšia práca)
 - C: neviem
 
->
+> **B – neskôr aj pre iné firmy.** Pre Robina: od začiatku myslieť na oddelenie údajov jednotlivých firiem; parametre ako sadzby a koeficient sú nastavenia firmy (otázka 36). (Marco, 2026-12-06)
 
 ### 7. Kto bude EOS používať a na čo?
 
 Pri každom napíš, čo by robil. Kto ho používať nebude, vynechaj: ty, technológ / kalkulant, obchodník, majster / dielňa, nákup / sklad, účtovníctvo, niekto iný.
 
+> **Zatiaľ určite:**
+> - **technológ / kalkulant**,
+> - **obchodník / predajca**,
+> - **majster / dielňa**.
 >
+> **V najlepšom prípade, keď bude EOS raz komplexný systém, všetci** zo zoznamu (aj Marco, nákup / sklad, účtovníctvo). Čo presne bude ktorá rola robiť, Marco zatiaľ neuviedol (súvisí s oprávneniami, časť H, a so zapisovaním skutočných časov, otázka 41). (Marco, 2026-12-06)
 
 ## B. Údaje a čo smie vidieť Claude
 
@@ -117,13 +127,21 @@ Server je váš, údaje sú mimo gitu, záloha je šifrovaná. Cez firemnú dom�
 - B: áno, ale bez cien (ceny ostanú iba v kalkulácii na tvojom počítači)
 - C: niečo iné, napíš čo nesmie byť na serveri
 
->
+> **A – áno, všetko.** Ponuky a objednávky (zákazník, položky, ceny) smú byť na firemnom serveri, mimo gitu, so šifrovanou zálohou. (Marco, 2026-12-06)
 
 ### 9. ★ Ktoré údaje nesmú ísť do žiadnej AI ani na GitHub?
 
 Napríklad mená zákazníkov, kontakty, ceny, výkresy, celé zákazky určitých zákazníkov. Ak ide o konkrétnych zákazníkov, mená povedz Robinovi, nie sem.
 
+> Do žiadnej AI ani na GitHub nesmú ísť:
+> - **mená zákazníkov**,
+> - **kontakty** (e-maily, telefóny).
 >
+> Smú ísť:
+> - **ceny** (z ponúk, kalkulácií aj od dodávateľov),
+> - **výkresy, ale iba bez rohovej pečiatky a titulného bloku** (názov firmy, meno autora či konštruktéra). Pozri otázky 10 a 11.
+>
+> Rovnaké pravidlo platí aj mimo AI: **dopyty na kooperáciu výroby sa posielajú s výkresom bez pečiatky.** Pre Robina: odstránenie pečiatky je spoločná funkcia pre AI aj pre dopyty na kooperáciu. (Marco, 2026-12-06)
 
 ### 10. ★ Smú výkresy zákazníkov (PDF) ísť do Claude (Anthropic)?
 
@@ -134,7 +152,7 @@ Na tom stojí čítanie výkresu aj návrh kalkulácie. Dnes sa výkres pošle i
 - C: iba pri vybraných zákazníkoch (mená povedz Robinovi)
 - D: nie
 
->
+> **A – áno, pri všetkých zákazkách okrem tých, ktoré Marco označí ako dôverné** (AI pri zákazke vypne, otázka 12). Výkres ide do Claude vždy **bez rohovej pečiatky a titulného bloku** (otázka 11). (Marco, 2026-12-06)
 
 ### 11. Smie Claude vidieť rohovú pečiatku výkresu (názov firmy zákazníka, meno konštruktéra)?
 
@@ -144,7 +162,11 @@ EOS ju z PDF spoľahlivo odstrániť nevie. Meno a e-mail odosielateľa dopytu C
 - B: nie, výkresy takých zákazníkov do Claude neposielať (mená povedz Robinovi)
 - C: iné
 
+> **Nie.** Claude nesmie vidieť rohovú pečiatku ani titulný blok (názov firmy, meno autora). **EOS ich má odstrániť automaticky** pred odoslaním do AI a pred dopytom na kooperáciu.
 >
+> **Kým to EOS nevie spoľahlivo:** EOS pečiatku zakryje, ukáže náhľad a **človek pred odoslaním skontroluje a potvrdí**. Bez potvrdenia sa výkres neodošle. (Marco, 2026-12-06)
+>
+> **Rozhodnutie Robina 2026-12-09:** platí Marcova odpoveď (Robinova odpoveď „áno“ v dotazníku `2026-12-06_udaje-ai-opravnenia_otazky.md`, otázka 4, sa ruší). Postup navrhuje ADR-0039.
 
 ### 12. Kto a kedy povolí AI pri zákazke?
 
@@ -154,14 +176,16 @@ Dnes je na serveri nastavené, že nová zákazka má AI povolené a dá sa vypn
 - B: predvolene nie, zapínaš ho ty pri každej zákazke
 - C: iné
 
->
+> **A – tak je to dobre.** Nová zákazka má AI predvolene zapnuté, Marco ho vypne prepínačom pri dôverných zákazkách. (Marco, 2026-12-06)
 
 ### 13. Smie Claude čítať zákazky s najvyšším stupňom dôvernosti („restricted“)?
 
 - A: nie, nikdy
 - B: áno, ak to pri konkrétnej zákazke výslovne povolíš
 
+> **B – áno, ak to Marco pri konkrétnej zákazke výslovne povolí.** Platia aj pravidlá z otázok 9–11 (bez mien, kontaktov a pečiatky). (Marco, 2026-12-06)
 >
+> **Rozhodnutie Robina 2026-12-09:** platí Marcova odpoveď (Robinova odpoveď „nie, nikdy“ v dotazníku `2026-12-06_udaje-ai-opravnenia_otazky.md`, otázka 6, sa ruší).
 
 ### 14. Smie Claude v paneli čítať ponuky a objednávky?
 
@@ -169,7 +193,7 @@ Dnes je na serveri nastavené, že nová zákazka má AI povolené a dá sa vypn
 - B: áno, ale bez mien a kontaktov zákazníkov
 - C: áno, všetko, ale iba pri zákazkách s povoleným AI
 
->
+> **B – áno, ale bez mien a kontaktov zákazníkov.** Položky a ceny Claude v paneli vidieť smie (otázka 9). (Marco, 2026-12-06)
 
 ### 15. Môže Claude navrhovať zmeny kalkulácie, ktoré ty potvrdíš?
 
@@ -178,7 +202,7 @@ Napríklad „zvýš čas operácie 20 na 12 min/ks“. Nič sa nezmení bez tvo
 - A: áno, s potvrdením
 - B: nie, Claude iba odpovedá
 
->
+> **A – áno, s potvrdením.** Claude smie navrhovať zmeny kalkulácie; bez Marcovho potvrdenia sa nič nezmení. (Marco, 2026-12-06)
 
 ### 16. Potvrdzuješ Robinove dočasné rozhodnutia o hľadaní materiálu?
 
@@ -189,7 +213,7 @@ Robino 2026-12-01 rozhodol dočasne:
 
 Napíš „platí“, alebo čo zmeniť (napr. iba Slovensko a Česko, iba vaši dodávatelia, čo sa má pýtať vždy).
 
->
+> **Platí.** Marco potvrdzuje Robinove dočasné rozhodnutia z 2026-12-01 ako trvalé: hľadanie materiálu aj na webe mimo dodávateľov, bez obmedzenia krajiny, iba keď nič nie je v sklade a u dodávateľov, posiela sa iba opis položky; pri neistote sa Claude pýta a najprv urobí plán. (Marco, 2026-12-06)
 
 ## C. Čítanie výkresu
 
@@ -204,7 +228,27 @@ Pri prvom čítaní výkresu F58 sa AI pýtala, čo znamená „TRKR“.
 
 Napíš, či platia, a doplň ďalšie, ktoré používate alebo dostávate od zákazníkov (aj nemecké, napr. Bl., Rd., Rohr).
 
+> Potvrdené Marcom:
+> - **PL** = plech (hrúbka × šírka × dĺžka)
+> - **KR** = kruhová tyč (priemer × dĺžka)
 >
+> **TRKR a TROBD Marco ako pevné skratky nepotvrdil** (nemusia sa tak označovať). Názvy, ktoré používa: **pásovina** = plochá tyč, **rúra**, **tyč dutá**.
+>
+> **Podľa Strojníckych tabuliek** (Leinveber, Vávra; Albra 2003, ISBN 80-86490-74-2, s. 135–137: ČSN EN ISO 5261 (01 3142) Zjednodušené označovanie tyčí a profilov) norma **písmenové skratky pre tyče a rúry nemá**. Používa grafickú značku prierezu, za ňou povinné rozmery a za pomlčkou dĺžku, napr. plochá tyč 50 × 10, dĺžka 100: „▬ 50 × 10 – 100“.
+>
+> | Polotovar | Značka | Povinné rozmery |
+> | --- | --- | --- |
+> | tyč kruhová / rúra kruhová | Ø | d / d × t |
+> | tyč štvorcová / rúra štvorcová | □ | b / b × t |
+> | tyč plochá (pásovina) / rúra obdĺžniková (jakel) | ▬ | b × h / b × h × t |
+> | tyč šesťhranná / rúra šesťhranná | ⬡ | s / s × t |
+>
+> Písmenové skratky má norma iba pre **profily L, T, I, H, U, Z** (napr. „L 80 × 60 × 7 – 500“). **Plech** v tejto tabuľke nie je.
+>
+> Pre Robina / agenta:
+> - PL, KR (a TRKR, TROBD na výkresoch zákazníkov) sú skratky z praxe, nie z normy. EOS má rozpoznať **normové značky aj tieto skratky**.
+> - Pozor na poradie rozmerov plochej tyče: norma b × h (šírka × hrúbka), pri PL v dielni hrúbka × šírka × dĺžka. Pri nejasnom poradí sa EOS pýta.
+> - Pri neznámej skratke alebo názve polotovaru sa EOS pýta. (Marco, 2026-12-06; zdroj normy overil agent v knihe od Marca)
 
 ### 18. ★ Je číslo v krúžku pri pečiatke („3ks“) vždy celkový počet kusov dielu na zákazku?
 
@@ -214,7 +258,16 @@ Pri F58 je pri KOTVA „3ks“, pri ROHOVÁ MATICA „7ks“. EOS ním teraz ná
 - B: počet na jednu zostavu vyššej úrovne
 - C: iné
 
+> **Odkiaľ EOS berie počet kusov** (v tomto poradí):
+> 1. z **výkresu**,
+> 2. z **textu e-mailu** (dopytu),
+> 3. ak ho nenájde ani na jednom mieste, **zadá ho človek ručne**.
 >
+> **Čo znamená počet na výkrese:**
+> - **Výkres dielu:** počet platí pre tento jeden diel (výkres).
+> - **Výkres zostavy:** počet platí pre zostavu. Rozpiska zostavy uvádza konkrétne počty dielov na celú zostavu. Pre Robina: počet dielu = počet zostáv × počet dielu v rozpiske zostavy.
+>
+> **Rozpor medzi výkresom a e-mailom:** Marco na otázku neodpovedal. Dočasne (predpoklad agenta, Marco potvrdí): EOS ukáže oba počty a **opýta sa človeka**, nič nevyberie sám. (Marco, 2026-12-06)
 
 ### 19. ★ Prídavok na polotovar: platí to, čo napíše konštruktér do rozpisky, a čo keď tam nie je?
 
@@ -224,20 +277,27 @@ Pri skúške mali niektoré diely v rozpiske polotovar väčší než hotový ro
 - B: rozpiska platí; keď chýba, použiť pravidlo (napíš pravidlo **aj zdroj**: prax dielne, norma, dodávateľ)
 - C: vždy sa pýtať, aj keď je v rozpiske
 
->
+> **A – rozpiska platí.** Keď konštruktér v rozpiske uvedie polotovar s prídavkom, EOS ho použije. **Keď prídavok (polotovar) chýba, EOS sa opýta.** Pravidlo na dopočítanie prídavku zatiaľ nie je. (Marco, 2026-12-06)
 
 ### 20. Čo má EOS urobiť, keď výkres odkazuje na CAD model pre chýbajúce kóty a model v zákazke nie je?
 
 - A: zastaviť návrh a vypýtať model od zákazníka
 - B: pokračovať s tým, čo je na výkrese, a chýbajúce kóty označiť ako otázku
 
->
+> **A – zastaviť návrh a vypýtať CAD model od zákazníka.** Návrh ponuky sa nepohne, kým model nepríde. (Marco, 2026-12-06)
 
 ### 21. Čo na výkrese najčastejšie rozhoduje o čase, a na prvý pohľad to nevidno?
 
 Napríklad tesné tolerancie, drsnosť, tepelné spracovanie, materiál, dĺžka vŕtania. Pomôže to Claudovi vedieť, na čo sa pozerať.
 
+> O čase najčastejšie rozhoduje (a na prvý pohľad to nevidno):
+> - **drsnosť** povrchu,
+> - **tepelné spracovanie**,
+> - **ťažko obrobiteľný materiál**,
+> - **hlboké vŕtanie**,
+> - **tenké steny**.
 >
+> Pre Robina / agenta: pri čítaní výkresu ich Claude vyhľadá a pri každom náleze upozorní v kontrole kalkulácie (že môže predĺžiť čas); čas sám neupravuje, rozhodne človek. (Marco, 2026-12-06)
 
 ## D. Materiál a hmotnosť
 
@@ -249,7 +309,7 @@ Vaša šablóna počíta s 8 kg/dm³, normy pre plechy a profily so 7,85 kg/dm³
 - B: 8 ako v šablóne (napíš prečo: rezerva, opal, zvyk…; zapíše sa ako prax firmy)
 - C: 7,85 a rezerva zvlášť ako percento so zdrojom
 
->
+> **C – hustota ocele 7,85 kg/dm³ podľa noriem ako pevná konštanta.** Rezerva sa do hustoty ani do hmotnosti polotovaru nezapočítava, **pridáva sa inde** (kde a koľko, Marco zatiaľ neurčil; súvisí s otázkou 25 – prirážka na odpad). (Marco, 2026-12-06)
 
 ### 23. Odkiaľ brať hmotnosť jaklov a profilov?
 
@@ -259,23 +319,33 @@ Jednoduchý vzorec bez zaoblených rohov hmotnosť nadhodnocuje.
 - B: z katalógu dodávateľa, od ktorého kupujete (napíš ktorého)
 - C: zjednodušený vzorec stačí
 
+> **Vzorec treba vymyslieť.** Marco nechce brať hmotnosť jaklov a profilov ani z tabuľky, ani z katalógu; chce výpočet vzorcom, ktorý zohľadní skutočný tvar.
 >
+> Pre Robina / agenta: vzorec si nevymýšľať. Odvodiť ho z normy (EN 10210-2 za tepla, EN 10219-2 za studena), ktorá uvádza výpočet prierezu vrátane zaoblených rohov (polomery podľa hrúbky steny), a overiť ho na niekoľkých rozmeroch proti tabuľkovej hmotnosti z tej istej normy. Kým nie je overený, EOS hmotnosť jaklu označí ako odhad. Druh jaklu (za tepla / za studena) zatiaľ nie je určený (otázka 24). (Marco, 2026-12-06)
 
 ### 24. Kupujete jakle (TROBD) zvyčajne za tepla, alebo za studena?
 
 Na výkresoch to nebýva. Od toho závisí tabuľka v otázke 23.
 
->
+> **Väčšinou za tepla (EN 10210), ale závisí od zákazky.** Pre Robina: predvolene počítať jakel ako valcovaný za tepla (EN 10210-2); pri zákazke sa dá zmeniť na za studena (EN 10219-2) a druh sa zobrazí pri kontrole kalkulácie. (Marco, 2026-12-06)
 
 ### 25. Je prirážka na odpad materiálu rovnaká pre všetko, alebo iná pre plech, tyč a rúru?
 
 Ak iná, napíš percentá a odkiaľ sú.
 
+> **Nie je rovnaká pre všetko**; časom sa dá doladiť. Podľa druhu výroby:
 >
+> - **Sústruženie:** prídavok **nepatrí do odpadu, ale do rozmeru potrebného polotovaru**. Polotovar musí byť dosť veľký **na priemer**, aby sa dal pohodlne obrobiť, a **na dĺžku**, aby sa dal upnúť (upínacia dĺžka). Súvisí s otázkou 19 (prídavok z rozpisky, inak sa EOS pýta).
+> - **Frézovanie:** podobne ako sústruženie, prídavok je súčasť rozmeru polotovaru.
+> - **Zvarence:** dá sa použiť plošná hodnota, napr. **okolo 10 %**, ale je to **odhad, nemusí platiť** (zdroj: odhad Marca).
+> - **Pálenie / laser:** ak má firma vlastný stroj, rieši to **samostatný modul** (EOS Laser). Ak nemá, odpad určí **nárezový plán** dodávateľa. Plošné percento sa povedať nedá.
+> - **Vždy treba rátať s nejakou rezervou pri každej výrobe.** Výšku Marco zatiaľ neurčil.
+>
+> Pre Robina: odpad nie je jedno percento. Pri sústružení a frézovaní sa rieši rozmerom polotovaru (prídavok na priemer a upínacia dĺžka), pri zvarencoch parametrom firmy s označením „odhad“, pri pálení nárezovým plánom alebo laserovým modulom. Rezerva je samostatný parameter firmy (otázka 22), jej výška je otvorená. (Marco, 2026-12-06)
 
 ### 26. Kupuje sa tyč a rúra v celých dĺžkach (napr. 6 m) a počítajú sa zvyšky do ceny?
 
->
+> **D – ako kedy.** Niekedy sa kupujú celé dĺžky a zvyšok ide **na sklad**, niekedy sa kupuje **na presnú dĺžku** (dodávateľ nareže). Od čoho to závisí, Marco neurčil. Pre Robina: spôsob nákupu je voľba pri riadku materiálu v kalkulácii (celá dĺžka so zvyškom na sklad / presná dĺžka); pri celej dĺžke zvyšok pribudne do skladu. Či zvyšok platí zákazník, Marco neuviedol. (Marco, 2026-12-06)
 
 ### 27. ★ Odkiaľ brať cenu materiálu za kg (plech, jakle, tyče, rúry) a má sa ukladať s dátumom a dodávateľom?
 
@@ -285,11 +355,24 @@ V šablóne cena plechu ani jaklu nie je. Tá istá guľatina má v dvoch kalkul
 - B: priemer z posledných nákupov
 - C: zakaždým dopyt pri zákazke, cena ostane iba v kalkulácii
 
+> **A + ďalšie zdroje.** Cena materiálu za kg sa ukladá v EOS **vždy s dátumom a dodávateľom (zdrojom)**. Zdroje:
+> 1. **skladová karta**: keď existuje, je tam zapísaný nákup (cena, dátum, dodávateľ),
+> 2. **cenník alebo posledná faktúra dodávateľa** (konkrétneho dodávateľa Marco neuviedol),
+> 3. **internet**: nejaká priemerná cena (označená ako cena z webu, pozri otázku 29),
+> 4. **dopyt** u dodávateľa.
 >
+> EOS skúša zdroje v tomto poradí (navrhol agent, Marco potvrdil). (Marco, 2026-12-06)
 
 ### 28. Ako často sa majú ceny materiálu aktualizovať a kto to robí?
 
+> **Kedy sa cena materiálu aktualizuje:**
+> - pri **ponuke** (pri tvorbe ponuky sa cena overí),
+> - keď **príde nový materiál** (nákup zapísaný na skladovej karte),
+> - keď je cena **staršia ako napr. 2 mesiace** (EOS upozorní).
 >
+> **Kto:** väčšinou **nákupca**, ale je to vec **oprávnení v EOS**. Každá firma, ktorá bude EOS používať, si to nastaví sama.
+>
+> Pre Robina: lehota platnosti ceny (predvolene 2 mesiace) a rola, ktorá smie ceny meniť, sú **nastavenia firmy**, nie pevné hodnoty (súvisí s otázkami 6 a 41). (Marco, 2026-12-06)
 
 ### 29. Ako zaradiť cenu, ktorú Claude nájde na webe dodávateľa?
 
@@ -299,7 +382,7 @@ Každá hodnota v EOS má zdroj: N (norma), L (literatúra, katalóg), P (prax f
 - B: nová trieda „W“ (web, orientačná)
 - C: nezaraďovať, iba ako pomôcka pri dopyte u dodávateľa
 
->
+> **B – nová trieda zdroja „W“ (web, orientačná cena).** Cena z webu sa uloží s dátumom zistenia a odkazom na stránku a je v EOS jasne označená ako orientačná (pozri aj otázku 27, zdroj 3). (Marco, 2026-12-06)
 
 ## E. Časy a sadzby
 
@@ -307,7 +390,15 @@ Každá hodnota v EOS má zdroj: N (norma), L (literatúra, katalóg), P (prax f
 
 Zoraď od najdôležitejšej: rezanie, sústruženie, frézovanie, vŕtanie, brúsenie, zváranie, ohýbanie plechu, pálenie / laser, honovanie, montáž, iné. Začne sa tam, kde je najviac zákaziek alebo kde strácaš najviac času.
 
+> Poradie od najdôležitejšej:
+> 1. **rezanie**
+> 2. **sústruženie**
+> 3. **frézovanie**
+> 4. **vŕtanie**
+> 5. **brúsenie**
+> 6. **zváranie**
 >
+> Ostatné operácie (ohýbanie plechu, pálenie / laser, honovanie, montáž) Marco nezaradil. (Marco, 2026-12-06)
 
 ### 31. ★ Odkiaľ sú vzorce časov v šablóne (napr. rezanie 1 + 0,1·D, sústruženie 15 + 1,1·D)?
 
@@ -315,13 +406,17 @@ Zoraď od najdôležitejšej: rezanie, sústruženie, frézovanie, vŕtanie, br�
 - B: z knihy alebo normatívov (napíš názov)
 - C: neviem
 
+> **C – neviem.** Odkiaľ sú vzorce časov v šablóne, Marco nevie.
 >
+> Smer do budúcna: **začať pracovať s knihami alebo normami** (otázka 44). Časy dnes Marco **overuje ručne v programe TPV výpočty Lite** (https://www.riadenievyroby.sk/tpv-vypocty-lite).
+>
+> Pre Robina: zistiť, z akých zdrojov TPV výpočty Lite počíta, či vie výsledky exportovať a či sa dá použiť ako porovnávací zdroj pre časy v EOS. Agent stránku 2026-12-06 nevedel otvoriť. Kým zdroj vzorcov zo šablóny nie je známy, EOS ich nesmie brať ako overené. (Marco, 2026-12-06)
 
 ### 32. Smie ich EOS používať ako „prax firmy“ a na aké diely platia?
 
 Napíš rozsah, napríklad priemery, materiály alebo stroje. Bez rozsahu ich EOS použije iba ako návrh s upozornením.
 
->
+> **B – iba ako návrh s upozornením**, kým ich nenahradia vzorce z kníh a noriem (otázky 31 a 44). Ako „prax firmy“ ich EOS nepoužíva. (Marco, 2026-12-06)
 
 ### 33. Podľa čoho brať reznú rýchlosť a posuv, ak sa má strojný čas počítať?
 
@@ -351,7 +446,28 @@ Strojný čas = dráha / (otáčky × posuv) podľa učebníc obrábania (Kocman
 
 V šablóne je viac sadzieb (Nesortovaný, Prípravky, „doporučený predaj“). Napíš, pre ktoré práce platí ktorá a odkiaľ sú čísla (kalkulácia nákladov, rozhodnutie vedenia…). Samotné sumy zadaj v EOS na stránke Parametre, nie sem.
 
+> V podstate sú iba **dve ceny**:
 >
+> 1. **Výrobná cena** = cena materiálu + cena práce + spojovací a nakupovaný materiál + prípadne kooperácie. Zloženie si má firma vedieť prispôsobiť.
+> 2. **Odporúčaná predajná cena** = výrobná cena × **interný koeficient firmy** (koľko firma pridá pre zákazníka).
+>
+> Najdôležitejšie je, aby firma, ktorá EOS používa, vedela:
+> - **koľko ju bude stáť výroba** daného kusu,
+> - **koľko hodín** výroba zaberie,
+> - podľa svojho interného koeficientu, **koľko pridať pre zákazníka**.
+>
+> **Sadzba práce je podľa stroja / pracoviska** (napr. CNC fréza iná než píla).
+>
+> **Interný koeficient sa mení** podľa viacerých okolností, napríklad:
+> - zákazníka,
+> - zákazky,
+> - kusovej alebo sériovej výroby,
+> - toho, či je diel celý v kooperácii, alebo ho vyrába firma sama,
+> - a ďalších.
+>
+> Pre Robina: koeficient nie je jedno číslo. Pri ponuke ho kalkulant musí vedieť nastaviť alebo upraviť; z akých pravidiel sa navrhne predvolená hodnota, Marco zatiaľ neurčil.
+>
+> Sadzby „Nesortovaný“ a „Prípravky“ zo šablóny Marco ako samostatné pravidlá neuviedol. Pre Robina: koeficient a sadzba práce sú parametre firmy (stránka Parametre), nie pevné čísla v kóde. Marco hovorí o „firme, ktorá bude EOS používať“, pozri aj otázku 6. (Marco, 2026-12-06)
 
 ### 37. Aká presnosť odhadu času by ti stačila, aby ti návrh šetril čas?
 
@@ -391,7 +507,11 @@ Dnes EOS prepočíta kusy a kg pomerom množstiev, časy na kus nechá a upozorn
 - B: nie sú, ale vieme ich začať zapisovať (kto?)
 - C: zatiaľ nie
 
+> **A – áno.** Skutočné časy zo zákaziek existujú a budú sa po dokončení zákazky zapisovať do EOS (stĺpec „Skutočne min/ks“).
 >
+> **Kto zapisuje:** ten, kto to bude mať na starosti a **bude mať na to práva**, napríklad **predajca alebo majster**.
+>
+> Pre Robina: zapisovanie skutočných časov je **samostatné oprávnenie** priradené role (predajca, majster…), nie konkrétnemu menu (pozri časť H – Parametre a oprávnenia). Kde sú skutočné časy dnes vedené (výkaz, dochádzka, ERP, papier), Marco zatiaľ neuviedol. (Marco, 2026-12-06)
 
 ### 42. Môžeš dodať 10 až 20 hotových zákaziek s excelovou kalkuláciou, ideálne aj so skutočnými časmi?
 
@@ -425,7 +545,23 @@ Rok vydania je na prvej strane. Rôzne vydania majú iné strany a niekde iné h
 - B: nemáme, treba kúpiť
 - C: máme inú knihu tabuliek (napíš akú)
 
+> Marco: používať **Strojnícke tabuľky, normy (európske EN, ISO) a označenia ako AISI**; agent mal urobiť prehľad, čo má strojár používať. Firma dnes má k dispozícii PDF Leinveber–Vávra, Albra 2003 (1. vyd., ISBN 80-86490-74-2); vlastný kúpený výtlačok zatiaľ neuviedol.
 >
+> **Návrh zdrojov pre EOS (prehľad agenta 2026-12-06, Marco potvrdí pri kontrole):**
+>
+> | Na čo | Zdroj | Poznámka |
+> | --- | --- | --- |
+> | Tabuľky (rozmery, tolerancie, polotovary, označovanie) | **Leinveber, Vávra: Strojnické tabulky, Albra, 2021**, ISBN 978-80-7361-124-8 | posledné nájdené vydanie; každé vydanie sa aktualizuje podľa noriem. Kúpiť, v EOS uvádzať vydanie a stranu. |
+> | To isté po slovensky (voliteľne) | Vávra, Leinveber, Veselovský: Strojnícke tabuľky pre SPŠ strojnícke, Alfa-press 2006, 5. vyd., ISBN 80-89223-07-9 | staršie; iba ak firma chce slovenskú verziu |
+> | Materiály, polotovary, technológie (voliteľne) | Řasa a kol.: Strojnické tabulky 2 (otázka 45) | |
+> | Označovanie ocelí | **STN EN 10027-1** (značky) a **STN EN 10027-2** (čísla ocelí, napr. 1.0570) | kupuje sa na normy.normoff.gov.sk |
+> | Prevod EN ↔ DIN ↔ AISI/SAE ↔ JIS | prevodné tabuľky výrobcov nástrojov (napr. Mitsubishi, Misumi) | iba orientačne, nie norma; ekvivalent nemusí byť zhodný |
+> | Rozmery a hmotnosti polotovarov | EN 10058 (plochá), EN 10059 (štvorcová), EN 10060 (kruhová), EN 10210-2 / 10219-2 (jakle), EN 10029 (plech) | už v MET-001 |
+> | Zjednodušené označovanie tyčí a profilov | ČSN/STN EN ISO 5261 | otázka 17 |
+> | Rezné podmienky a strojné časy | **Sandvik Coromant: Příručka obrábění – kniha pro praktiky** (Scientia 1997) a online kalkulačky / CoroPlus ToolGuide; Kocman, Prokop: Technologie obrábění (CERM 2002) | Kocman–Prokop už v MET-001 |
+> | Overenie časov v praxi | TPV výpočty Lite (otázka 31) | zdroj vzorcov programu treba zistiť |
+>
+> Pre Robina: každý vzorec a hodnota v EOS uvádza zdroj s vydaním a stranou; pirátske kópie kníh a noriem sa ako zdroj v repozitári neukladajú. (Marco, 2026-12-06; prehľad zdrojov agent)
 
 ### 45. Máme kúpiť aj druhý diel (Řasa: Strojnické tabulky 2 – materiály, polotovary, technológie)?
 

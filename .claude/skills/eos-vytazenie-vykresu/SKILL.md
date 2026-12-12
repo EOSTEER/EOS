@@ -44,6 +44,7 @@ Pri `subassembly` daj do `position` pozíciu odkazovanej zostavy (napr. `55` pre
 - Nedopĺňaj nič, čo na výkrese nie je. Prázdne pole je lepšie než odhad.
 - Čísla píš bodkou (12.5), v mm. Tolerancie do rozmerov nepíš (60-0,1 → 60).
 - Mená ľudí z pečiatky (kreslil, schválil) nezapisuj.
+- Rohová pečiatka býva zakrytá čiernym obdĺžnikom (ADR-0039). Čo je pod ním, nedopĺňaj ani neodhaduj. Polia z pečiatky nechaj prázdne (null) a nepýtaj sa na zakrytú oblasť.
 - Polotovar opíš tak, ako je napísaný, aj keď ho nepoznáš; program ho skontroluje.
 - Na konci zavolaj nástroj `zapis_vytazenie` raz, so všetkými stranami a položkami.
 
