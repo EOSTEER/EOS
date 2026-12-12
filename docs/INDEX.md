@@ -1,5 +1,9 @@
 # Index dokumentácie EOS
 
+## Zhoda s Excelom
+
+- [ADR-0040: zhoda návrhu ceny EOS so schválenou cenou ponuky](../adr/ADR-0040_Quote_price_agreement_with_approved_price.md) (Draft)
+
 ## Odpovede z dotazníkov (2026-12-09)
 
 - [Spoločný dotazník s odpoveďami Marca](handoff/2026-12-06_spolocny-dotaznik_otazky.md) a [údaje, AI a oprávnenia (Robino)](handoff/2026-12-06_udaje-ai-opravnenia_otazky.md); rozpory pri otázkach 11 a 13 rozhodnuté v prospech Marca

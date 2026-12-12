@@ -114,6 +114,8 @@ Stránka **Stav** má dva stĺpce: **Pre Marca** (doména: entity, hodnoty, zdro
 - **Sklad, Dodávatelia, Knowledge:** zoznamy s filtrom a úpravou. Hodnoty v knowledge base zapisuj so zdrojom N/L/P/V.
 - Všetko sa ukladá do `intake/_eos/prevadzka/` mimo gitu. Spustenie na serveri: [SERVER.md](SERVER.md).
 
+**Zhoda s Excelom** (Ponuky → Zhoda s Excelom, ADR-0040): pri ponuke z kalkulácie si EOS uloží pôvodný návrh ceny. Prehľad ho porovná s cenou odoslanej ponuky za posledných 90 dní. Kritérium Marca je, že aspoň 95 % ponúk musí byť v rozmedzí ±5 %. Ponuka bez návrhu EOS sa počíta ako mimo rozmedzia.
+
 ### Ceny materiálu
 
 Stránka **Ceny** je cenník materiálu za kg. Každá cena má dátum, dodávateľa alebo zdroj a druh zdroja v poradí, ako ich EOS skúša: skladová karta, cenník dodávateľa alebo posledná faktúra, web, dopyt. Cena z webu má triedu **W** a povinný odkaz. Cena staršia ako 60 dní má označenie **stará**. Pri ponuke ju treba overiť. Lehotu mení správca servera (`EOS_CENA_PLATNOST_DNI`).

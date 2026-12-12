@@ -354,6 +354,9 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
             "items": [{"name": nazov, "qty": k["mnozstvo"], "unit": "ks", "unitPrice": vysledok["zaKus"],
                        "note": f"Z kalkulácie {job_ref}"}],
             "notes": f"Cena z kalkulácie EOS {job_ref} ({vysledok['spolu']:.2f} € spolu). Pred odoslaním skontroluj.",
+            # Pôvodný návrh EOS pre porovnanie so schválenou cenou (ADR-0040, otázka 4).
+            "eosProposal": {"totalEur": round(vysledok["spolu"], 2), "unitEur": vysledok["zaKus"], "qty": k["mnozstvo"],
+                            "at": P.now(), "jobRef": job_ref},
         }
         for pole, kluc in (("Zákazník", "customer"), ("Kontaktný e-mail", "email")):
             if polia.get(pole):

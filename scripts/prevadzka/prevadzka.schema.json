@@ -36,7 +36,11 @@
                   "properties": {"mailbox": {"$ref": "#/$defs/text"}, "threadId": {"$ref": "#/$defs/text"}, "messageId": {"$ref": "#/$defs/text"}, "from": {"$ref": "#/$defs/text"},
                                  "subject": {"$ref": "#/$defs/text"}, "draftSavedAt": {"$ref": "#/$defs/stamp"}}},
         "orderId": {"$ref": "#/$defs/id"},
-        "jobRef": {"type": "string", "pattern": "^JOB-[0-9]{4}-[0-9]{4}$"}
+        "jobRef": {"type": "string", "pattern": "^JOB-[0-9]{4}-[0-9]{4}$"},
+        "eosProposal": {"type": "object", "additionalProperties": false, "required": ["totalEur", "unitEur", "qty", "at", "jobRef"],
+                        "description": "Pôvodný návrh ceny z kalkulácie EOS pri vytvorení ponuky; úpravy položiek ho nemenia (ADR-0040).",
+                        "properties": {"totalEur": {"type": "number"}, "unitEur": {"type": "number"}, "qty": {"type": "number"},
+                                       "at": {"type": "string"}, "jobRef": {"type": "string", "pattern": "^JOB-[0-9]{4}-[0-9]{4}$"}}}
       }
     },
     "order": {
