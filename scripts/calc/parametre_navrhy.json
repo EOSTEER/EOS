@@ -1,0 +1,50 @@
+{
+  "popis": "Návrhy hodnôt a vzorcov so zdrojom na prevzatie na stránke Parametre (MET-001, spoločný dotazník 2026-12-06). Nič sa neprevezme samo; prevzatie zapíše človek s menom. Vzorec bez záznamu o overení dáva odhad.",
+  "parametre": [
+    {
+      "id": "hustota_ocel",
+      "nazov": "Hustota ocele",
+      "jednotka": "kg/dm³",
+      "hodnota": 7.85,
+      "zdroj": {
+        "trieda": "N",
+        "citacia": "EN 10029:1991 a EN 10210-2: hmotnosti sa počítajú s 7,85 kg/dm³ (MET-001 §3). Marco 2026-12-09, otázka 22: pevná konštanta, rezerva sa pridáva inde."
+      }
+    },
+    {
+      "id": "jakel_10210_ro_koef",
+      "nazov": "Jakel za tepla: vonkajší polomer rohu / hrúbka steny",
+      "jednotka": "–",
+      "hodnota": 1.5,
+      "zdroj": {
+        "trieda": "N",
+        "citacia": "EN 10210-2, výpočtové polomery rohov ro = 1,5·T. NEOVERENÉ: agent hodnotu uvádza z pamäti, overiť článok a vydanie v norme (otázka 23)."
+      }
+    },
+    {
+      "id": "jakel_10210_ri_koef",
+      "nazov": "Jakel za tepla: vnútorný polomer rohu / hrúbka steny",
+      "jednotka": "–",
+      "hodnota": 1.0,
+      "zdroj": {
+        "trieda": "N",
+        "citacia": "EN 10210-2, výpočtové polomery rohov ri = 1,0·T. NEOVERENÉ: agent hodnotu uvádza z pamäti, overiť článok a vydanie v norme (otázka 23)."
+      }
+    }
+  ],
+  "vzorce": [
+    {
+      "id": "hmotnost_jakel_tepla",
+      "nazov": "Hmotnosť jaklu za tepla (zaoblené rohy)",
+      "vyraz": "(2*t*(a+b-2*t) - (4-pi)*(jakel_10210_ro_koef**2 - jakel_10210_ri_koef**2)*t**2) * l * hustota_ocel / 1000000",
+      "jednotka": "kg",
+      "vstupy": {"a": "výška profilu [mm]", "b": "šírka profilu [mm]", "t": "hrúbka steny [mm]", "l": "dĺžka [mm]"},
+      "platnost": "duté profily valcované za tepla podľa EN 10210-2; rozmery v mm, hustota v kg/dm³",
+      "zdroj": {
+        "trieda": "N",
+        "citacia": "Plocha prierezu obdĺžnikového dutého profilu so zaoblenými rohmi A = 2t(a + b − 2t) − (4 − π)(ro² − ri²), tvar výpočtu podľa EN 10210-2. Odvodil agent 2026-12-09; overiť na niekoľkých rozmeroch proti tabuľke hmotností normy (otázka 23)."
+      },
+      "overenie": null
+    }
+  ]
+}

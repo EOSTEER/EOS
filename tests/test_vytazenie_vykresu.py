@@ -265,6 +265,30 @@ class NavrhKalkulacieTests(unittest.TestCase):
             with self.subTest(tvar=tvar, vzorec=vzorec), self.assertRaises(ValueError):
                 PR.prirad(p, tvar, vzorec, vstupy, kto="robino")
 
+    def test_rect_tube_follows_job_standard_and_is_estimate_until_verified(self):
+        """Otázky 23–24: jakel za tepla predvolene, za studena podľa zákazky; bez overenia vzorca je hmotnosť odhad."""
+        from scripts.calc import navrh_kalkulacie as NK
+        from scripts.calc import parametre as PR
+        p = PR.pridaj_vzorec(self.parametre(), id_="obsah2", nazov="Fiktívny obsah 2", vyraz="a * b * koef * 10", jednotka="kg",
+                             vstupy={"a": "x", "b": "y"}, zdroj={"trieda": "N", "citacia": "Fiktívna"}, kto="robino")
+        p = PR.prirad(p, "rect_tube", "obsah", {"a": "a", "b": "b"}, kto="robino")
+        p = PR.prirad(p, "rect_tube_cold", "obsah2", {"a": "a", "b": "b"}, kto="robino")
+        jakel = polozka(id="J1", quantity=1, stock={"designation": "TROBD 20x30x2-100", "shape": "rect_tube",
+                                                    "dims": {"a": 20, "b": 30, "t": 2, "l": 100}})
+        n = navrh(items=[jakel], mnozstvo=1)
+        n["findings"] = KO.skontroluj(n, [])
+        k, _ = NK.navrhni(None, n, p, job_ref="JOB-2026-9001", nazov="Fiktívna")
+        r = k["material"][0]
+        self.assertEqual((r["vypocet"]["vzorec"], r["kg"], r["navrh"]["kontrola"]), ("obsah", 20 * 30 * 2, "otazka"))
+        self.assertIn("odhad", " ".join(r["navrh"]["nalezy"]))
+        k, _ = NK.navrhni(dict(k, jakelNorma="EN 10219-2"), n, p, job_ref="JOB-2026-9001", nazov="Fiktívna")
+        self.assertEqual((k["material"][0]["vypocet"]["vzorec"], k["material"][0]["kg"]), ("obsah2", 20 * 30 * 2 * 10))
+        p = PR.nastav_overenie(p, "obsah2", "fiktívne overenie na 3 rozmeroch", kto="robino", dovod="test")
+        k, _ = NK.navrhni(k, n, p, job_ref="JOB-2026-9001", nazov="Fiktívna")
+        self.assertNotIn("odhad", " ".join(k["material"][0]["navrh"]["nalezy"]))
+        self.assertEqual(k["material"][0]["navrh"]["kontrola"], "sedi")
+        self.assertEqual(PR.chyby(p), [])
+
     def test_draft_rows_use_formula_checks_and_keep_confirmed(self):
         from scripts.calc import kalkulacia as K
         from scripts.calc import navrh_kalkulacie as NK
