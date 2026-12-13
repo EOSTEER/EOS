@@ -42,7 +42,7 @@
       <div class="vzorec mono">= {{ f.cisla }}{% if f.nasobok != 1 %} · {{ f.nasobok|cas }} ks{% endif %} = <b>{{ f.hodnota|cas }} {{ f.jednotka }}</b></div>
       <ul class="zdroje small">
         <li>{{ zdroj_chip(f.zdroj) }} vzorec: {{ f.zdroj.citacia }}{% if f.platnost %} · platí pre: {{ f.platnost }}{% endif %}</li>
-        {% for x in f.parametre %}<li>{{ zdroj_chip(x.zdroj) }} <a href="/parametre#p-{{ x.id }}">{{ x.nazov }}</a> = {{ x.hodnota|cas }} {{ x.jednotka }}: {{ x.zdroj.citacia }}</li>{% endfor %}
+        {% for x in f.parametre %}<li>{{ zdroj_chip(x.zdroj) }} <a href="/parametre#p-{{ x.id }}">{{ x.nazov }}</a> = {{ x.hodnota|cas }} {{ x.jednotka }}: {{ x.zdroj.citacia }}{% if x.preZakazku %} <span class="chip">len táto zákazka</span>{% endif %}{% if x.navrh %} <span class="chip warn" title="Hodnotu zo zdroja ešte nikto neporovnal s knihou alebo normou (otázka 47)">návrh</span>{% endif %}</li>{% endfor %}
         {% for v in f.vstupy %}<li><span class="chip">výkres</span> {{ v.meno }} = {{ v.hodnota|cas }} {{ v.popis }}</li>{% endfor %}
       </ul>
       {% if info.oprava %}
@@ -156,12 +156,25 @@
     {% for s in scenare %}
     <div class="lbl" style="margin-top:6px">{{ s.nazov }}</div>
     <div class="scen">{% for m in s.moznosti %}
-      <div class="{{ 'scen-akt' if m.aktualna else '' }}">{{ zdroj_chip(m.zdroj) }} {{ m.hodnota|cas }} {{ s.jednotka }}{% if m.aktualna %} <span class="small muted">(používa sa)</span>{% endif %}<br>
+      <div class="{{ 'scen-akt' if m.aktualna else '' }}">{{ zdroj_chip(m.zdroj) }} {{ m.hodnota|cas }} {{ s.jednotka }}
+        {% if m.predvolena %}<span class="small muted">predvolená</span>{% endif %}{% if m.aktualna %} <span class="small muted">(používa sa)</span>{% endif %}<br>
         <b>{{ m.spolu|eur }} €</b>{% if not m.aktualna %} <span class="{{ 'diff-pos' if m.rozdiel > 0 else 'diff-neg' }}">{{ m.rozdiel|rozdiel }} €</span>{% endif %}
-        <div class="small muted" title="{{ m.zdroj.citacia }}">{{ m.zdroj.citacia|truncate(48) }}</div></div>
+        <div class="small muted" title="{{ m.zdroj.citacia }}">{{ m.zdroj.citacia|truncate(48) }}</div>
+        {% if not m.aktualna and not m.predvolena %}
+        <form hx-post="/zakazka/{{ jobRef }}/volba/{{ s.id }}" {{ hx|safe }} class="small">
+          <input type="hidden" name="index" value="{{ m.index }}">
+          <input type="text" name="dovod" placeholder="Dôvod (povinné)" aria-label="Dôvod voľby, {{ s.nazov }}" required>
+          <select name="kto" required aria-label="Kto volí"><option value="">Kto…</option>{% for kl, v in LUDIA_ZMIEN.items() %}<option value="{{ kl }}">{{ v }}</option>{% endfor %}</select>
+          <button type="submit">Použiť pre túto zákazku</button>
+        </form>
+        {% elif not m.aktualna and m.predvolena %}
+        <form hx-post="/zakazka/{{ jobRef }}/volba/{{ s.id }}" {{ hx|safe }} class="small"><input type="hidden" name="index" value="0">
+          <button type="submit">Vrátiť predvolenú</button></form>
+        {% endif %}</div>
     {% endfor %}</div>
+    {% if s.preZakazku %}<p class="small muted">Pre túto zákazku zvolil {{ LUDIA.get(s.preZakazku.kto, s.preZakazku.kto) }}: {{ s.preZakazku.dovod }}</p>{% endif %}
     {% endfor %}
-    <p class="small muted">Prepnúť platnú hodnotu môžeš na stránke <a href="/parametre">Parametre</a> (s dôvodom).</p>
+    <p class="small muted">Predvolená je hodnota firmy z knihy alebo normy (otázka 50); inú hodnotu zvolíš iba pre túto zákazku s dôvodom. Platnú hodnotu pre všetky zákazky meníš na stránke <a href="/parametre">Parametre</a>.</p>
     {% endif %}
     <h3 style="margin-top:16px">Upozornenia ({{ k.upozornenia|length }})</h3>
     {% if k.upozornenia %}

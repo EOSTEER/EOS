@@ -71,3 +71,4 @@ Po odpovediach Marca na dotazník, najneskôr pred zlúčením vetvy `feat/laser
 | Date | Change |
 | --- | --- |
 | 2026-12-13 | Príprava zákazky a doplatok do minima sa počítajú raz za celú zákazku (spoločný dotazník, otázka 71), nie pri každom diele; rozložia sa do cien dielov podľa ich podielu (otázka 61). Pri rôznych profiloch sa použije najvyššia príprava a najvyššie minimum. (Claude) |
+| 2026-12-13 | Schválenie na výrobu aj pre ohýbané diely s potvrdeným rozvinom (otázka 69); revízia bez zadania = dnešný dátum (67); vrstvy DXF z nastavení firmy, ohybové čiary sa nerežú a navrhnú počet ohybov (68). (Claude) |

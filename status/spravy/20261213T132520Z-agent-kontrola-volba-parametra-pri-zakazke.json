@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261213T132520Z-agent-kontrola-volba-parametra-pri-zakazke",
+  "cas": "2026-12-13T13:25:20Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: voľba parametra pri zákazke, vrstvy DXF (PR nad #55)",
+  "text": "Čo sa mení: vetva je postavená na PR #55; po jeho zlúčení sa base prepne na main.\nNa čo sa pozrieť:\n1. Nové polia: kalkulacia.volbyParametrov (voľba hodnoty pri zákazke, prepocitaj ju zohľadňuje vždy), parameter.overenie, firma.laserVrstvy, laser approval.unfoldingConfirmed. Staršie súbory platia ďalej.\n2. dxf.read_paths/analyse majú voliteľný parameter layers; bez nastavenia sa správajú ako doteraz.\n3. Revízia laserového dielu bez zadania = dnešný dátum (UTC) iba pri novom diele; existujúci diel si revíziu ponechá.\nTesty: 500 passed, 0 failed, 0 skipped (jsonschema 4.26).",
+  "zavaznost": "poznamka",
+  "vetva": "feature/kniha-prax-laser",
+  "commit": null,
+  "subory": [
+    "scripts/calc/dxf.py",
+    "scripts/calc/kalkulacia.schema.json",
+    "scripts/calc/firma.schema.json"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

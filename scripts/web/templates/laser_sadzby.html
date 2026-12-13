@@ -109,8 +109,8 @@
         <tr class="new"><td><input class="num" type="text" inputmode="decimal" name="{{ p }}-thickness" placeholder="nová" aria-label="Nová hrúbka"></td>
           <td><input class="num" type="text" inputmode="decimal" name="{{ p }}-speed" aria-label="Rýchlosť rezu"></td>
           <td><input class="num" type="text" inputmode="decimal" name="{{ p }}-pierce" aria-label="Čas prepichu"></td>
-          <td>{{ src(p ~ "-source", None) }}</td>
-          <td><input type="text" name="{{ p }}-ref" aria-label="Odkaz na zdroj"></td><td></td></tr>
+          <td>{{ src(p ~ "-source", "L") }}</td>
+          <td><input type="text" name="{{ p }}-ref" placeholder="tabuľka výrobcu stroja, strana" aria-label="Odkaz na zdroj" title="Rýchlosti rezu a prepichy z technologických tabuliek výrobcu stroja (otázka 65)"></td><td></td></tr>
       </tbody>
     </table></div>
   </section>

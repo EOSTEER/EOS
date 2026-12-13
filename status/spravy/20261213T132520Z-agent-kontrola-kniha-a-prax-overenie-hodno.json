@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261213T132520Z-agent-kontrola-kniha-a-prax-overenie-hodno",
+  "cas": "2026-12-13T13:25:20Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: kniha a prax, overenie hodnôt, laser (otázky 47, 50, 65, 67–69)",
+  "text": "Čo sa mení:\n1. Otázka 50: predvolená je hodnota z knihy alebo normy; pri zákazke môže kalkulant zvoliť prax firmy s dôvodom, iba pre túto zákazku.\n2. Otázka 47: hodnota zo zdroja N alebo L je „návrh“, kým ju technológ alebo kalkulant neporovná so zdrojom.\n3. Laser: ohýbaný diel sa schváli, keď technológ potvrdí rozvin (69); diel bez revízie dostane dátum (67); vrstvy DXF na rez a ohyb v Nastaveniach (68); rýchlosti rezu so zdrojom L (65).\nNa čo sa pozrieť (rozhodol agent):\n1. Revízia bez zadania = dnešný dátum; číslo dopytu sa dá napísať ručne.\n2. Ohybové čiary z vrstvy ohybu EOS navrhne ako počet ohybov iba pri jednom diele v súbore, so strednou istotou.\n3. Pri zmene hodnoty parametra sa porovnanie so zdrojom zruší a treba ho zapísať znova.\nDo doplňujúceho dotazníka pribudli otázky 18 (ktoré limity strojov kontrolovať) a 19 (prirážka na nastavenie ohraňovačky).\nTesty: 500 passed, 0 failed, 0 skipped.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/kniha-prax-laser",
+  "commit": null,
+  "subory": [
+    "scripts/calc/zdrojovy_vypocet.py",
+    "scripts/calc/laser_parts.py",
+    "docs/handoff/2026-12-13_doplnujuce-otazky_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

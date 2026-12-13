@@ -126,8 +126,11 @@ def _geometry_values(analysis: dict, file_name: str) -> dict:
     raw = {"cutLengthMm": analysis["cutLengthMm"], "pierces": analysis["pierces"],
            "netAreaMm2": analysis["netAreaMm2"], "widthMm": max(r[0] for r in rects),
            "heightMm": max(r[1] for r in rects), "parts": analysis["parts"]}
-    return {k: extracted(round(v, 3) if isinstance(v, float) else v, VALUES[k][1], "dxf", file_name, "high")
-            for k, v in raw.items()}
+    out = {k: extracted(round(v, 3) if isinstance(v, float) else v, VALUES[k][1], "dxf", file_name, "high")
+           for k, v in raw.items()}
+    if analysis.get("bendLines") and analysis["parts"] == 1:  # ohybové čiary z vrstvy ohybu (otázka 68)
+        out["bends"] = extracted(analysis["bendLines"], VALUES["bends"][1], "dxf", f"{file_name}, vrstva ohybu", "medium")
+    return out
 
 
 def _summary(analysis: dict) -> dict:
@@ -142,6 +145,16 @@ def _invalidate(p: dict) -> None:
     p["approval"] = None
 
 
+def _revision(job: dict, part_number: str, revision: str) -> str:
+    """Revízia dielu. Keď ju zákazník nemá (prázdne pole), nový diel dostane dnešný dátum; kalkulant ju môže
+    prepísať napr. číslom dopytu (otázka 67). Existujúci diel si bez zadania ponechá svoju revíziu."""
+    r = revision.strip()[:20]
+    if r:
+        return r
+    existing = next((p for p in job["parts"] if p["partNumber"] == part_number), None)
+    return existing["revision"] if existing else datetime.now(timezone.utc).date().isoformat()
+
+
 def add_drawing(job: dict, part_number: str, revision: str, file_info: dict, analysis: dict | None,
                 error: str | None, who: str | None) -> tuple[dict, str]:
     """Pridá výkres ako nový diel alebo novú revíziu existujúceho dielu.
@@ -149,9 +162,10 @@ def add_drawing(job: dict, part_number: str, revision: str, file_info: dict, ana
     file_info: path (v priečinku zákazky), name, sha256. Rovnaké číslo dielu a revízia s iným
     súborom sa odmietne (ValueError), aby sa nezmiešali revízie.
     """
-    part_number, revision = part_number.strip()[:80], revision.strip()[:20]
+    part_number = part_number.strip()[:80]
     if not part_number:
         raise ValueError("Diel potrebuje číslo (napr. číslo výkresu).")
+    revision = _revision(job, part_number, revision)
     existing = next((p for p in job["parts"] if p["partNumber"] == part_number), None)
     if existing and existing["revision"] == revision:
         if existing["file"] and existing["file"]["sha256"] == file_info["sha256"]:
@@ -190,9 +204,10 @@ def add_drawing(job: dict, part_number: str, revision: str, file_info: dict, ana
 
 def add_pdf(job: dict, part_number: str, revision: str, file_info: dict, who: str | None) -> tuple[dict, str]:
     """PDF výkres k dielu. Diel iba s PDF potrebuje prípravu v CAD: geometria z PDF sa negeneruje."""
-    part_number, revision = part_number.strip()[:80], revision.strip()[:20]
+    part_number = part_number.strip()[:80]
     if not part_number:
         raise ValueError("Diel potrebuje číslo (napr. číslo výkresu).")
+    revision = _revision(job, part_number, revision)
     p = next((x for x in job["parts"] if x["partNumber"] == part_number), None)
     if p and p["revision"] != revision:
         raise ValueError(f"Diel {part_number} má revíziu „{p['revision'] or '–'}“. PDF inej revízie nahrajte spolu s jej DXF.")
@@ -382,18 +397,27 @@ def small_features(p: dict, rates: dict | None) -> list[dict]:
              "message": f"{len(small)} dier alebo výrezov je menších ako {limit['value']:g} mm (najmenší {min(small):.2f} mm)."}]
 
 
-def approve(job: dict, part_id: str, who: str | None, result: dict | None, profile: dict | None) -> dict:
-    """Schválenie technológom: iba plochý diel bez chýb, s úplnými údajmi a cenou."""
+APPROVABLE = ("flat", "bent")  # otázka 69: aj ohýbané diely, ak technológ potvrdí rozvin
+
+
+def approve(job: dict, part_id: str, who: str | None, result: dict | None, profile: dict | None,
+            unfolding_confirmed: bool = False) -> dict:
+    """Schválenie technológom: plochý diel, alebo ohýbaný diel s potvrdeným rozvinom (otázka 69), bez chýb,
+    s úplnými údajmi a cenou."""
     p = part(job, part_id)
     if status(p) != "awaiting-approval":
         raise ValueError(f"Diel v stave „{STATUS[status(p)][0]}“ sa nedá schváliť.")
-    if value(p, "classification") != "flat":
-        raise ValueError("Na výrobu sa v MVP schvaľujú iba ploché diely (iba rez).")
+    kind = value(p, "classification")
+    if kind not in APPROVABLE:
+        raise ValueError("Na výrobu sa schvaľujú ploché diely a ohýbané diely s potvrdeným rozvinom.")
+    if kind == "bent" and not unfolding_confirmed:
+        raise ValueError("Ohýbaný diel: potvrď, že DXF je rozvin a ohybové čiary nie sú v reze.")
     if not result or not result.get("ok"):
         raise ValueError("Diel nemá úplnú cenu.")
     p["approval"] = {"by": who, "at": now(), "fileSha256": p["file"]["sha256"],
                      "profileId": (profile or {}).get("id"), "profileVersion": (profile or {}).get("version"),
-                     "unitPriceEur": round(result["perPieceEur"], 4), "totalEur": round(result["totalEur"], 4)}
+                     "unitPriceEur": round(result["perPieceEur"], 4), "totalEur": round(result["totalEur"], 4),
+                     **({"unfoldingConfirmed": True} if kind == "bent" else {})}
     log(job, who, "approve", part_id, f"rev {p['revision'] or '–'} {p['approval']['totalEur']} €")
     return p
 

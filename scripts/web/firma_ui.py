@@ -126,6 +126,12 @@ def register(app: FastAPI, sablony, sklad, prevadzka, quote_total) -> dict:
                 f["dielna"]["stroje"] = _riadky(form, "stroj", ("nazov", "druh", "limity", "zdroj"))
             elif cast == "moduly":
                 f["moduly"]["laser"] = form.get("laser") == "ano"
+                vrstvy = {k: list(dict.fromkeys(x.strip()[:100] for x in str(form.get(f"vrstvy_{k}") or "").split(",")
+                                                 if x.strip())) for k in ("rez", "ohyb")}
+                if vrstvy["rez"] or vrstvy["ohyb"]:
+                    f["laserVrstvy"] = vrstvy
+                else:
+                    f.pop("laserVrstvy", None)
             F.uloz(cesta, f, kto=kto, cast=cast)
         except ValueError as e:
             return stranka(request, f"{CASTI[cast]}: neuložené – {e}", status_code=422)

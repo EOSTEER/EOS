@@ -38,7 +38,7 @@
       <span class="hint">Viac súborov naraz = každý súbor je diel s číslom podľa názvu súboru. DXF najviac 5 MB, PDF 20 MB. PDF k dielu nahrajte s rovnakým číslom dielu ako jeho DXF.</span></label>
     <label class="field"><span class="lbl">Číslo dielu</span><input type="text" name="cislo" placeholder="podľa názvu súboru">
       <span class="hint">Číslo výkresu. Pri jednom súbore ho môžete zadať; rovnaké číslo = ten istý diel.</span></label>
-    <label class="field"><span class="lbl">Revízia</span><input type="text" name="revizia" placeholder="napr. A">
+    <label class="field"><span class="lbl">Revízia</span><input type="text" name="revizia" placeholder="napr. A alebo číslo dopytu" title="Keď zákazník revíziu nemá, nový diel dostane dnešný dátum (otázka 67).">
       <span class="hint">Nová revízia existujúceho dielu odloží starú do histórie a zruší schválenie. Rovnaká revízia s iným súborom sa odmietne.</span></label>
     <label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
     <div class="field"><span class="lbl">&nbsp;</span><button type="submit" class="primary">Nahrať a analyzovať</button></div>

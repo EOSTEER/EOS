@@ -66,10 +66,16 @@ def je_odhad(p: dict, vzorec_id: str) -> bool:
         return True
 
 
+def neoverena_hodnota(x: dict) -> bool:
+    """Otázka 47: hodnota zo zdroja N alebo L ostáva návrhom, kým ju technológ alebo kalkulant neporovná so zdrojom."""
+    return x["zdroj"]["trieda"] in ("N", "L") and not (x.get("overenie") or "").strip()
+
+
 def nastav_overenie(p: dict, id_: str, overenie: str, *, kto: str, dovod: str) -> dict:
+    """Zápis overenia vzorca (otázka 23) alebo hodnoty parametra (otázka 47)."""
     _over_dovod(kto, dovod)
     n = deepcopy(p)
-    x = vzorec(n, id_)
+    x = next((y for y in n["parametre"] if y["id"] == id_), None) or vzorec(n, id_)
     nove = overenie.strip()[:500] or None
     if nove != x.get("overenie"):
         x["historia"].append({"cas": _cas(), "kto": kto, "pole": "overenie", "povodne": x.get("overenie"), "nove": nove,
@@ -175,6 +181,7 @@ def nastav(p: dict, id_: str, hodnota: float, *, kto: str, dovod: str, zdroj: di
     if nove != povodne:
         x["historia"].append({"cas": _cas(), "kto": kto, "pole": "hodnota", "povodne": povodne,
                               "nove": nove, "dovod": dovod.strip()})
+        x.pop("overenie", None)  # nová hodnota treba porovnať so zdrojom znova (otázka 47)
     return n
 
 
@@ -189,6 +196,7 @@ def pouzi_alternativu(p: dict, id_: str, index: int, *, kto: str, dovod: str) ->
     x["alternativy"].insert(index, {"hodnota": x["hodnota"], "zdroj": x["zdroj"]})
     povodne = {"hodnota": x["hodnota"], "zdroj": x["zdroj"]}
     x["hodnota"], x["zdroj"] = zvolena["hodnota"], zvolena["zdroj"]
+    x.pop("overenie", None)
     x["historia"].append({"cas": _cas(), "kto": kto, "pole": "hodnota", "povodne": povodne,
                           "nove": zvolena, "dovod": dovod.strip()})
     return n

@@ -139,18 +139,47 @@ def _spline(ent: dict) -> list[tuple[float, float]]:
     return out
 
 
-def read_paths(text: str) -> dict:
-    """Rozloží DXF na jednotlivé dráhy (body, dĺžka, uzavretosť) v mm."""
+def _layer(ent: dict) -> str:
+    return next((v.strip() for c, v in ent["codes"] if c == 8), "0")
+
+
+def _layer_role(layer: str, layers: dict | None) -> str:
+    """Úloha vrstvy podľa nastavenia firmy (otázka 68): rez, ohyb alebo ignorovať. Bez nastavenia sa reže všetko."""
+    if not layers:
+        return "cut"
+    name = layer.casefold()
+    if name in {x.casefold() for x in layers.get("ohyb") or []}:
+        return "bend"
+    cut = {x.casefold() for x in layers.get("rez") or []}
+    return "cut" if not cut or name in cut else "ignore"
+
+
+def read_paths(text: str, layers: dict | None = None) -> dict:
+    """Rozloží DXF na jednotlivé dráhy (body, dĺžka, uzavretosť) v mm.
+
+    ``layers`` = {"rez": [...], "ohyb": [...]} z nastavení firmy: dráhy na vrstvách ohybu sa nerežú, iba spočítajú;
+    keď je zoznam vrstiev rezu vyplnený, ostatné vrstvy sa ignorujú."""
     if text.startswith("AutoCAD Binary DXF"):
         raise DxfError("Binárny DXF nie je podporovaný. Uložte výkres ako ASCII DXF.")
     pairs = _pairs(text)
     if not any(c == 0 and v == "SECTION" for c, v in pairs):
         raise DxfError("Súbor nevyzerá ako DXF (chýba sekcia SECTION).")
     ents, units = _entities(pairs)
-    paths, skipped = [], {}
+    paths, skipped, bend_lines, ignored_layers = [], {}, 0, {}
     k = 0
     while k < len(ents):
         e, t = ents[k], ents[k]["type"]
+        role = _layer_role(_layer(e), layers) if t not in IGNORED else "cut"
+        if role != "cut":
+            if role == "bend" and t not in NOT_CUT:
+                bend_lines += 1
+            elif role == "ignore":
+                ignored_layers[_layer(e)] = ignored_layers.get(_layer(e), 0) + 1
+            if t == "POLYLINE":
+                while k + 1 < len(ents) and ents[k + 1]["type"] in ("VERTEX", "SEQEND"):
+                    k += 1
+            k += 1
+            continue
         if t == "LINE":
             a, b = (_num(e, 10), _num(e, 20)), (_num(e, 11), _num(e, 21))
             paths.append({"points": [a, b], "length": math.dist(a, b), "closed": False})
@@ -203,7 +232,8 @@ def read_paths(text: str) -> dict:
     for p in paths:
         p["points"] = [(x * scale, y * scale) for x, y in p["points"]]
         p["length"] *= scale
-    return {"paths": [p for p in paths if len(p["points"]) > 1], "skipped": skipped, "units": units}
+    return {"paths": [p for p in paths if len(p["points"]) > 1], "skipped": skipped, "units": units,
+            "bendLines": bend_lines, "ignoredLayers": ignored_layers}
 
 
 def _chain(paths: list[dict], tol: float) -> list[dict]:
@@ -257,9 +287,11 @@ def _bbox(pts) -> dict:
     return {"x0": min(xs), "y0": min(ys), "x1": max(xs), "y1": max(ys), "w": max(xs) - min(xs), "h": max(ys) - min(ys)}
 
 
-def analyse(text: str, tol: float = JOIN_TOLERANCE_MM) -> dict:
-    """Geometria výkresu pre kalkuláciu rezania. Hodí DxfError, keď v súbore nie sú obrysy."""
-    raw = read_paths(text)
+def analyse(text: str, tol: float = JOIN_TOLERANCE_MM, layers: dict | None = None) -> dict:
+    """Geometria výkresu pre kalkuláciu rezania. Hodí DxfError, keď v súbore nie sú obrysy.
+
+    ``layers``: vrstvy rezu a ohybu z nastavení firmy (otázka 68)."""
+    raw = read_paths(text, layers)
     if not raw["paths"]:
         raise DxfError("V sekcii ENTITIES nie sú žiadne rezné obrysy. Rozložte bloky a uložte ako ASCII DXF.")
     paths, duplicates = _dedupe(raw["paths"])
@@ -287,6 +319,11 @@ def analyse(text: str, tol: float = JOIN_TOLERANCE_MM) -> dict:
         warnings.append(skipped_msg)
     if not raw["units"]:
         warnings.append("Jednotky nie sú v súbore uvedené, predpokladajú sa mm.")
+    if raw["ignoredLayers"]:
+        warnings.append("Nerežú sa vrstvy mimo nastavenia firmy: "
+                        + ", ".join(f"{n} ×{c}" for n, c in sorted(raw["ignoredLayers"].items())) + ".")
+    if raw["bendLines"]:
+        warnings.append(f"Ohybové čiary na vrstve ohybu: {raw['bendLines']} (nerežú sa).")
     issues = []
     if open_count:
         issues.append(_issue("open-contour", "error", f"{open_count} neuzavretých kontúr."))
@@ -314,6 +351,7 @@ def analyse(text: str, tol: float = JOIN_TOLERANCE_MM) -> dict:
         "netAreaMm2": sum(-c["area"] if c["depth"] % 2 else c["area"] for c in closed),
         "partRects": rects,
         "bbox": _bbox([p for c in contours for p in c["points"]]),
+        "bendLines": raw["bendLines"],
         "contours": contours,
         "warnings": warnings,
     }

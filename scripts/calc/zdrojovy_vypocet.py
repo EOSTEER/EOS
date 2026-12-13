@@ -36,6 +36,11 @@ def _riadok(k: dict, cast: str, id_: str) -> dict:
     raise KeyError(f"{cast}: neznáme id {id_}")
 
 
+def volby(k: dict) -> dict[str, float]:
+    """Hodnoty parametrov zvolené pre túto zákazku (otázka 50: predvolene kniha alebo norma, prax ako voľba)."""
+    return {pid: v["hodnota"] for pid, v in (k.get("volbyParametrov") or {}).items()}
+
+
 def hodnota_vzorca(r: dict, p: dict, prepisy: dict | None = None) -> float:
     """Hodnota riadku podľa vzorca (bez ohľadu na opravu). Vyhodí KeyError/ChybaVzorca pri chybe."""
     v = PR.vzorec(p, r["vypocet"]["vzorec"])
@@ -51,6 +56,7 @@ def prepocitaj(k: dict, p: dict, prepisy: dict | None = None, *, zapis: str | No
     """
     n = deepcopy(k)
     chyby = []
+    prepisy = {**volby(k), **(prepisy or {})}
     for cast, r in _riadky(n):
         if not r.get("vypocet"):
             continue
@@ -89,7 +95,8 @@ def rozpis(k: dict, p: dict) -> dict[str, dict]:
     Kľúč je ``<časť>.<id>``. Riadky bez vzorca majú iba dôkaz, ak ho majú.
     """
     out = {}
-    hod = PR.hodnoty(p)
+    zvolene = k.get("volbyParametrov") or {}
+    hod = PR.hodnoty(p, volby(k))
     for cast, r in _riadky(k):
         kluc = f"{cast}.{r['id']}"
         info = {"pole": POLE[cast], "oprava": r.get("oprava"), "dokaz": r.get("dokaz"), "vzorec": None}
@@ -99,15 +106,19 @@ def rozpis(k: dict, p: dict) -> dict[str, dict]:
                 v = PR.vzorec(p, vid)
                 premenne = {**hod, **r["vypocet"]["vstupy"]}
                 text, cisla = V.dosadene(v["vyraz"], premenne)
-                hodnota = hodnota_vzorca(r, p)
+                hodnota = hodnota_vzorca(r, p, volby(k))
                 parametre = [PR.parameter(p, x) for x in sorted(V.premenne(v["vyraz"]) & set(hod))]
                 info["vzorec"] = {"id": vid, "nazov": v["nazov"], "text": text, "cisla": cisla, "hodnota": hodnota,
                                   "jednotka": v["jednotka"], "nasobok": r["vypocet"].get("nasobok", 1),
                                   "zdroj": v["zdroj"], "platnost": v.get("platnost"),
                                   "vstupy": [{"meno": m, "popis": v["vstupy"].get(m, ""), "hodnota": x}
                                              for m, x in r["vypocet"]["vstupy"].items()],
-                                  "parametre": [{"id": x["id"], "nazov": x["nazov"], "hodnota": x["hodnota"],
-                                                 "jednotka": x["jednotka"], "zdroj": x["zdroj"]} for x in parametre]}
+                                  "parametre": [{"id": x["id"], "nazov": x["nazov"], "jednotka": x["jednotka"],
+                                                 "hodnota": zvolene.get(x["id"], x)["hodnota"],
+                                                 "zdroj": zvolene.get(x["id"], x)["zdroj"],
+                                                 "preZakazku": x["id"] in zvolene,
+                                                 "navrh": x["id"] not in zvolene and PR.neoverena_hodnota(x)}
+                                                for x in parametre]}
             except (KeyError, V.ChybaVzorca) as e:
                 info["vzorec"] = {"id": vid, "chyba": str(e)}
         if info["vzorec"] or info["dokaz"]:
@@ -118,18 +129,48 @@ def rozpis(k: dict, p: dict) -> dict[str, dict]:
 def scenare(k: dict, p: dict) -> list[dict]:
     """Pre každý použitý parameter s alternatívou: koľko by stála zákazka s každou hodnotou."""
     out = []
+    zvolene = k.get("volbyParametrov") or {}
     zaklad = K.vypocitaj(prepocitaj(k, p)[0])["spolu"]
     for pid in pouzite_parametre(k, p):
         x = PR.parameter(p, pid)
         if not x["alternativy"]:
             continue
-        moznosti = [{"hodnota": x["hodnota"], "zdroj": x["zdroj"], "aktualna": True, "spolu": zaklad, "rozdiel": 0.0}]
-        for alt in x["alternativy"]:
-            spolu = K.vypocitaj(prepocitaj(k, p, {pid: alt["hodnota"]})[0])["spolu"]
-            moznosti.append({"hodnota": alt["hodnota"], "zdroj": alt["zdroj"], "aktualna": False,
-                             "spolu": spolu, "rozdiel": round(spolu - zaklad, 2)})
-        out.append({"id": pid, "nazov": x["nazov"], "jednotka": x["jednotka"], "moznosti": moznosti})
+        platna = zvolene.get(pid, x)["hodnota"]
+        moznosti = []
+        for i, m in enumerate([x] + x["alternativy"]):
+            spolu = K.vypocitaj(prepocitaj(k, p, {pid: m["hodnota"]})[0])["spolu"]
+            moznosti.append({"index": i, "hodnota": m["hodnota"], "zdroj": m["zdroj"], "predvolena": i == 0,
+                             "aktualna": m["hodnota"] == platna, "spolu": spolu, "rozdiel": round(spolu - zaklad, 2)})
+        out.append({"id": pid, "nazov": x["nazov"], "jednotka": x["jednotka"], "moznosti": moznosti,
+                    "preZakazku": zvolene.get(pid)})
     return out
+
+
+def zvol_hodnotu(k: dict, p: dict, pid: str, index: int | None, *, dovod: str, kto: str) -> dict:
+    """Otázka 50: kalkulant pri zákazke zvolí inú hodnotu parametra (napr. prax firmy namiesto knihy) s dôvodom.
+
+    ``index`` 0 alebo ``None`` vráti predvolenú hodnotu firmy. Riadky so vzorcom sa hneď prepočítajú a zmena
+    ide do histórie kalkulácie."""
+    x = PR.parameter(p, pid)
+    moznosti = [x] + x["alternativy"]
+    n = deepcopy(k)
+    volby_k = n.setdefault("volbyParametrov", {})
+    povodne = volby_k.get(pid)
+    if not index:
+        volby_k.pop(pid, None)
+    else:
+        if not 0 < index < len(moznosti):
+            raise KeyError("neznáma alternatíva")
+        if not (kto or "").strip() or not (dovod or "").strip():
+            raise ValueError("Voľba inej hodnoty pre zákazku potrebuje meno a dôvod.")
+        volby_k[pid] = {"hodnota": moznosti[index]["hodnota"], "zdroj": moznosti[index]["zdroj"],
+                        "dovod": dovod.strip()[:300], "kto": kto}
+    nove = volby_k.get(pid)
+    if not volby_k:
+        n.pop("volbyParametrov")
+    if nove != povodne:
+        n["zmeny"].append({"cas": _cas(), "pole": f"volbyParametrov.{pid}", "povodne": povodne, "nove": nove})
+    return prepocitaj(n, p, zapis=f"voľba {pid}")[0]
 
 
 def oprav(k: dict, cast: str, id_: str, hodnota: float, *, dovod: str, kto: str) -> dict:
