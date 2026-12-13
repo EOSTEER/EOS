@@ -164,6 +164,7 @@ Podrobný návod so snímkami je priamo v aplikácii: **Laser → Návod** (`/la
 - **Dopyt dodávateľom** pripraví balík a v Gmaile koncept e-mailu s prílohou pre každého vybraného dodávateľa. Nič sa neodošle samo.
 - **Údaje z PDF**: ak je pre zákazku vyťaženie výkresov (ADR-0034, iba s povoleným AI v manifeste), tlačidlo v detaile dielu z neho navrhne hrúbku, rozmery, počet a názov; prevezmeš iba to, čo potvrdíš.
 - **Skutočné časy** z CAM alebo stroja načítaš z CSV (`partNumber;revision;cutTimeMinPerPiece`); detail dielu ukáže odchýlku od odhadu.
+- Ohýbaný diel sa schváli na výrobu, keď technológ zaškrtne, že DXF je rozvin a ohybové čiary nie sú v reze. Diel bez revízie dostane dnešný dátum (dá sa prepísať napr. číslom dopytu). Vrstvy DXF na rez a ohyb sa nastavujú v **Nastaveniach → Moduly**.
 - Príprava zákazky a doplatok do minima sa počítajú **raz za celú zákazku** a sú rozložené v cene každého dielu (otázka 71). Spotreba plechu je predvolene netto plocha × koeficient odpadu, ak je plocha známa (otázka 60).
 - Na serveri: `EOS_LASER_APPROVERS` a `EOS_LASER_RATES` (zoznam e-mailov oddelený čiarkou) obmedzia schválenie a zmenu sadzieb; `EOS_LASER_CAM_DIR` je priečinok, kam sa rozbalí interný výrobný balík. Prehľad všetkých oprávnení je v `docs/manual/SERVER.md` (Oprávnenia).
 
@@ -191,6 +192,11 @@ Stránka **Nastavenia** (v navigácii vpravo). Každá časť má vlastné tlač
 - **Normy a knihy firmy:** čo firma naozaj má. Hodnota so zdrojom N, ktorej normu firma nemá, má na stránke Parametre poznámku **potrebná norma**.
 - **Stroje dielne:** stroj, druh, limity a zdroj limitov.
 - **Moduly:** vypnutý Laser zmizne z navigácie.
+
+### Kniha alebo norma a prax firmy (otázky 47, 50)
+
+- Predvolená je hodnota firmy z knihy alebo normy. V kalkulácii v časti **Norma ↔ prax** môžeš pri zákazke zvoliť inú hodnotu (napr. prax firmy) tlačidlom **Použiť pre túto zákazku** s menom a dôvodom. Platí iba pre túto zákazku; **Vrátiť predvolenú** ju zruší.
+- Hodnota so zdrojom N alebo L je **návrh**, kým ju technológ alebo kalkulant neporovná s knihou alebo normou (**Zapísať porovnanie so zdrojom** pri parametri). Zmena hodnoty porovnanie zruší.
 
 ### Ponuka na tlač a do PDF (ADR-0043, návrh)
 

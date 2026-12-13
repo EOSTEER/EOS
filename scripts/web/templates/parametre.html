@@ -90,7 +90,16 @@
       <div>
         <h3>{{ x.nazov }} <span class="chip">{{ x.id }}</span></h3>
         <div class="param-val"><span class="kpi">{{ x.hodnota|cas }}</span> {{ x.jednotka }}</div>
-        <div>{{ zdroj(x.zdroj) }}</div>
+        <div>{{ zdroj(x.zdroj) }}{% if x.zdroj.trieda not in ("N", "L") and x.alternativy|selectattr("zdroj.trieda", "in", ["N", "L"])|list %}
+          <span class="chip warn" title="Firma rozhodla: predvolene kniha alebo norma, prax ako alternatíva pri zákazke (otázka 50).">predvolená má byť kniha/norma</span>{% endif %}</div>
+        {% if x.zdroj.trieda in ("N", "L") %}
+        <div class="small">{% if x.overenie %}<span class="chip ok">porovnané so zdrojom</span> {{ x.overenie }}{% else %}<span class="chip warn">návrh</span> Hodnotu ešte nikto neporovnal s knihou alebo normou (otázka 47).{% endif %}</div>
+        <details class="edit"><summary class="small">Zapísať porovnanie so zdrojom</summary>
+          <form class="pridaj" method="post" action="/parametre/{{ x.id }}/overenie">
+            <input type="text" name="overenie" value="{{ x.overenie or '' }}" placeholder="napr. porovnané s tab. 3, vydanie 2019" aria-label="Porovnanie so zdrojom" style="flex:2 1 320px">
+            {{ kto_vyber("kto-ov-" ~ x.id) }}<button type="submit">Uložiť</button>
+          </form></details>
+        {% endif %}
         <div class="small muted">Používa {{ pouzitie[x.id] }} {{ "kalkulácia" if pouzitie[x.id] == 1 else "kalkulácie" }}.</div>
       </div>
       {% if x.alternativy %}

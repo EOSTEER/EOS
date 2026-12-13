@@ -77,6 +77,7 @@
             "properties": { "hodnota": { "type": "number" }, "zdroj": { "$ref": "#/$defs/zdroj" } }
           }
         },
+        "overenie": { "type": ["string", "null"], "maxLength": 500, "description": "Kto a ako porovnal hodnotu so zdrojom (kniha, norma). Prázdne pri zdroji N alebo L = hodnota je návrh (spoločný dotazník, otázka 47)." },
         "historia": { "type": "array", "items": { "$ref": "#/$defs/zmena" } }
       }
     },

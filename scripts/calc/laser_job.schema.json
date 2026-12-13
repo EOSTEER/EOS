@@ -449,6 +449,10 @@
        },
        "totalEur": {
         "type": "number"
+       },
+       "unfoldingConfirmed": {
+        "type": "boolean",
+        "description": "Ohýbaný diel: technológ potvrdil rozvin, ohybové čiary nie sú v reze (spoločný dotazník, otázka 69)."
        }
       }
      },
@@ -717,6 +721,10 @@
           },
           "totalEur": {
            "type": "number"
+          },
+          "unfoldingConfirmed": {
+           "type": "boolean",
+           "description": "Ohýbaný diel: technológ potvrdil rozvin, ohybové čiary nie sú v reze (spoločný dotazník, otázka 69)."
           }
          }
         },

@@ -184,6 +184,17 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu) -> dict:
         p = parametre()
         return zmen(request, p, lambda: PR.prevezmi_navrh(p, nid, kto=_kto(kto)), f"prevzatý návrh {nid}")
 
+    @app.post("/parametre/{pid}/overenie", response_class=HTMLResponse)
+    def overenie_hodnoty(request: Request, pid: str, overenie: str = Form(""), kto: str = Form(""), dovod: str = Form("")):
+        """Otázka 47: technológ alebo kalkulant zapíše, že hodnotu porovnal s knihou alebo normou."""
+        p = parametre()
+        try:
+            PR.parameter(p, pid)
+        except KeyError:
+            raise HTTPException(404, "Neznámy parameter.") from None
+        return zmen(request, p, lambda: PR.nastav_overenie(p, pid, overenie, kto=_kto(kto), dovod=dovod or "overenie"),
+                    f"overenie {pid}")
+
     @app.post("/vzorce/{vid}/overenie", response_class=HTMLResponse)
     def overenie(request: Request, vid: str, overenie: str = Form(""), kto: str = Form(""), dovod: str = Form("")):
         """Ako bol vzorec overený proti tabuľke normy; prázdne = výsledok je odhad (otázka 23)."""
@@ -222,6 +233,21 @@ def register(app: FastAPI, sablony, sklad, vykresli_kalkulaciu) -> dict:
         except ValueError as e:
             return vykresli_kalkulaciu(request, job_ref, k, f"Oprava sa neuložila: {e or 'zlé číslo'}")
         audit("calc.override", job=job_ref, row=f"{cast}.{id_}")
+        return vykresli_kalkulaciu(request, job_ref, nova)
+
+    @app.post("/zakazka/{job_ref}/volba/{pid}", response_class=HTMLResponse)
+    def volba(request: Request, job_ref: str, pid: str, index: str = Form("0"), dovod: str = Form(""), kto: str = Form("")):
+        """Otázka 50: iná hodnota parametra (napr. prax firmy) iba pre túto zákazku, s menom a dôvodom."""
+        k = nacitaj_kalk(job_ref)
+        try:
+            i = int(index or 0)
+            nova = Z.zvol_hodnotu(k, parametre(), pid, i, dovod=dovod, kto=_kto(kto) if i else "")
+            sklad.uloz_kalkulaciu(nova)
+        except KeyError:
+            raise HTTPException(404, "Neznámy parameter alebo alternatíva.") from None
+        except ValueError as e:
+            return vykresli_kalkulaciu(request, job_ref, k, f"Voľba sa neuložila: {e or 'zlé číslo'}")
+        audit("calc.parameter_choice", job=job_ref, parameter=pid, own=i > 0)
         return vykresli_kalkulaciu(request, job_ref, nova)
 
     @app.post("/zakazka/{job_ref}/oprava/{cast}/{id_}/zrusit", response_class=HTMLResponse)

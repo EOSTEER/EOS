@@ -35,6 +35,25 @@
         "predajEurH": { "type": ["number", "null"], "minimum": 0 }
       }
     },
+    "volbyParametrov": {
+      "type": "object",
+      "description": "Hodnoty parametrov zvolené pre túto zákazku namiesto predvolenej hodnoty firmy (spoločný dotazník, otázka 50: predvolene kniha alebo norma, prax ako voľba kalkulanta).",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,40}$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["hodnota", "zdroj", "dovod", "kto"],
+        "properties": {
+          "hodnota": { "type": "number" },
+          "zdroj": {
+            "type": "object", "additionalProperties": false, "required": ["trieda", "citacia"],
+            "properties": { "trieda": { "type": "string" }, "citacia": { "type": "string" } }
+          },
+          "dovod": { "type": "string", "minLength": 1 },
+          "kto": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
     "predaj": {
       "type": "object",
       "additionalProperties": false,

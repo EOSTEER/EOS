@@ -114,6 +114,31 @@ class DxfReadingTests(unittest.TestCase):
                 D.analyse(text)
 
 
+class DxfLayerTests(unittest.TestCase):
+    """Otázka 68: čo z DXF sa nereže, sa rozlišuje podľa názvov vrstiev z nastavení firmy (fiktívne vrstvy)."""
+
+    @staticmethod
+    def on(layer, entity):
+        return entity[:2] + ["8", layer] + entity[2:]
+
+    def drawing(self):
+        return dxf([self.on("REZ", lwpoly([(0, 0, 0), (100, 0, 0), (100, 50, 0), (0, 50, 0)])),
+                    self.on("OHYB", line(50, 0, 50, 50)), self.on("KOTY", line(0, -10, 100, -10))])
+
+    def test_without_settings_everything_is_cut(self):
+        a = D.analyse(self.drawing())
+        self.assertAlmostEqual(a["cutLengthMm"], 300 + 50 + 100)
+        self.assertEqual(a["bendLines"], 0)
+
+    def test_cut_and_bend_layers(self):
+        a = D.analyse(self.drawing(), layers={"rez": ["rez"], "ohyb": ["OHYB"]})
+        self.assertAlmostEqual(a["cutLengthMm"], 300)                 # iba obrys; ohyb a kóty sa nerežú
+        self.assertEqual((a["bendLines"], a["pierces"], a["openContours"]), (1, 1, 0))
+        self.assertTrue(any("KOTY ×1" in w for w in a["warnings"]))
+        only_bend = D.analyse(self.drawing(), layers={"rez": [], "ohyb": ["OHYB"]})
+        self.assertAlmostEqual(only_bend["cutLengthMm"], 300 + 100)    # bez zoznamu rezu sa reže všetko okrem ohybu
+
+
 class LaserCalculationTests(unittest.TestCase):
     def test_price_breakdown_follows_formula(self):
         # Ručný prepočet: čas 0,1 + 0,02 + 0,04 + 0,1 = 0,26 min/ks; plech 110 × 60 mm × 2 mm × 8000 = 0,1056 kg/ks.

@@ -93,6 +93,15 @@
         }
       }
     },
+    "laserVrstvy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Názvy vrstiev DXF (otázka 68): rez sa reže, ohyb sa nereže a spočítajú sa ohybové čiary. Prázdny zoznam rezu = režú sa všetky vrstvy okrem ohybu.",
+      "properties": {
+        "rez": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 100 }, "maxItems": 50 },
+        "ohyb": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 100 }, "maxItems": 50 }
+      }
+    },
     "moduly": {
       "type": "object",
       "additionalProperties": false,
