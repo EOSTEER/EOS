@@ -315,6 +315,20 @@ class NavrhKalkulacieTests(unittest.TestCase):
         self.assertEqual(len(k2["material"]), 3)                         # potvrdený P1 ostal, návrhy sa nahradili
         self.assertEqual(NK.pocet_navrhov(k2), {"sedi": 0, "otazka": 1, "chyba": 1})
 
+    def test_missing_cad_model_stops_proposal(self):
+        """Otázka 20: výkres odkazuje na CAD model, ktorý v zákazke nie je → návrh sa nepohne, kalkulácia sa nemení."""
+        from scripts.calc import navrh_kalkulacie as NK
+        n = navrh(drawings=[{"file": "vykresy/a.pdf", "page": 1, "sheet": 1, "sheetsTotal": 1,
+                             "references": [{"kind": "cad", "text": "kóty podľa 3D modelu"}]}])
+        n["findings"] = KO.skontroluj(n, [])
+        self.assertEqual([b["code"] for b in NK.blokery(n)], ["cad_chyba"])
+        with self.assertRaises(NK.NavrhZastaveny):
+            NK.navrhni(None, n, self.parametre(), job_ref="JOB-2026-9001", nazov="Fiktívna")
+        n["findings"] = KO.skontroluj(n, [{"category": "model"}])
+        self.assertEqual(NK.blokery(n), [])
+        k, _ = NK.navrhni(None, n, self.parametre(), job_ref="JOB-2026-9001", nazov="Fiktívna")
+        self.assertEqual(len(k["material"]), 1)
+
 
 class AutomatickeVytazenieUiTests(unittest.TestCase):
     """Nahratie PDF do Výkresov spustí vyťaženie a návrh kalkulácie (synchrónne, náhradný klient)."""
@@ -364,6 +378,43 @@ class AutomatickeVytazenieUiTests(unittest.TestCase):
         self.client.post(f"/zakazka/{job}/ai")
         self.assertFalse(Sklad(self.intake).zakazka(job)["aiPovolene"])
         self.assertEqual(self.client.post(f"/zakazka/{job}/vytazenie").status_code, 409)
+
+    def test_missing_cad_model_waits_and_model_upload_finishes_without_ai(self):
+        """Otázka 20: chýba CAD model → stav „zastavené“, kalkulácia bez návrhu; po nahratí modelu sa návrh
+        dokončí bez nového volania AI."""
+        self.klient.vstup = json.loads(json.dumps(VSTUP_AI))
+        self.klient.vstup["drawings"][0]["references"] = [{"kind": "cad", "text": "chýbajúce kóty z modelu"}]
+        r = self.client.post("/nova", data={"nazov": "CAD", "kto": "test", "priecinok": "vykresy"},
+                             files=[("subory", ("a.pdf", b"%PDF-1.4 cad", "application/pdf"))], follow_redirects=False)
+        job = r.headers["location"].rsplit("/", 1)[-1]
+        self.assertIn("Návrh zastavený: chýba CAD model", self.client.get(f"/zakazka/{job}").text)
+        self.assertIsNone(Sklad(self.intake).nacitaj_kalkulaciu(job))
+        self.client.post(f"/zakazka/{job}/podklady", data={"priecinok": "modely"},
+                         files=[("subory", ("a.step", b"ISO-10303-21; fiktivny", "application/octet-stream"))])
+        self.assertEqual(len(self.klient.poziadavky), 1)                 # kontroly znova, AI nie
+        self.assertIn("Návrh pripravený", self.client.get(f"/zakazka/{job}").text)
+        self.assertEqual(len(Sklad(self.intake).nacitaj_kalkulaciu(job)["material"]), 2)
+
+    def test_restricted_job_turns_ai_off_and_needs_explicit_consent(self):
+        """Otázka 13: zákazku s najvyššou dôvernosťou smie Claude čítať iba s výslovným povolením pri nej."""
+        sklad = Sklad(self.intake, ai_predvolene=True)
+        job = sklad.nova_zakazka("Dôverná", "test")
+        self.assertTrue(sklad.zakazka(job)["aiPovolene"])
+        self.assertEqual(self.client.post(f"/zakazka/{job}/doveronost", data={"hodnota": "tajne"}).status_code, 422)
+        self.client.post(f"/zakazka/{job}/doveronost", data={"hodnota": "restricted"})
+        z = sklad.zakazka(job)
+        self.assertEqual((z["doveronost"], z["aiPovolene"]), ("restricted", False))   # prechod na restricted AI vypne
+        stranka = self.client.get(f"/zakazka/{job}").text
+        self.assertIn("Výslovne povoľujem AI", stranka)
+        self.assertEqual(self.client.post(f"/zakazka/{job}/ai").status_code, 409)       # bez povolenia sa nezapne
+        self.assertFalse(sklad.zakazka(job)["aiPovolene"])
+        self.client.post(f"/zakazka/{job}/ai", data={"povolenie": "ano"})
+        self.assertTrue(sklad.zakazka(job)["aiPovolene"])
+        self.client.post(f"/zakazka/{job}/ai")                                         # vypnúť sa dá vždy
+        self.assertFalse(sklad.zakazka(job)["aiPovolene"])
+        self.client.post(f"/zakazka/{job}/doveronost", data={"hodnota": "internal"})
+        self.client.post(f"/zakazka/{job}/ai")
+        self.assertTrue(sklad.zakazka(job)["aiPovolene"])
 
     def test_progress_is_reported_and_shown_while_running(self):
         kroky = []

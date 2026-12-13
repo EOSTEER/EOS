@@ -33,7 +33,7 @@ from scripts.status import spravy as S
 from scripts.export_viewer import AREAS, TRANSLATIONS, load_schemas, load_translations
 
 from . import claude_chat, laser_ui, parametre_ui, prevadzka_ui, vytazenie_ui
-from .sklad import JOB_RE as JOB_REF_RE, KATEGORIE, Sklad
+from .sklad import DOVERNOST, JOB_RE as JOB_REF_RE, KATEGORIE, Sklad
 from .tailnet_identity import authorized_user
 
 # Polia, ktoré sa dajú v UI prepísať číslom (časť → kľúče).
@@ -159,6 +159,8 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
     sablony.env.filters["rozdiel"] = rozdiel
     sablony.env.filters["zmena"] = zmena
     sablony.env.globals["skupiny_podkladov"] = skupiny_podkladov
+    sablony.env.globals["SPOSOBY_NAKUPU"] = K.SPOSOBY_NAKUPU  # otázka 26
+    sablony.env.globals["DOVERNOST"] = DOVERNOST  # otázka 13
     sablony.env.globals.update(LUDIA=S.LUDIA, PRE=S.PRE, TYPY=S.TYPY, ZAVAZNOST=S.ZAVAZNOST,
                                PRIECINKY=PRIECINKY, POLOZKY_PONUKY=POLOZKY_PONUKY)
     # Verzia statických súborov v odkazoch (?v=…): po aktualizácii EOS prehliadač nenačíta starý CSS/JS z cache.
@@ -243,9 +245,12 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
             return frozenset()
 
     def po_nahrati(job_ref: str, pred: frozenset) -> None:
-        """Nový PDF výkres → automatické vyťaženie (ADR-0034), ak má zákazka povolené AI."""
+        """Nový PDF výkres → automatické vyťaženie (ADR-0034), ak má zákazka povolené AI. Iný podklad (napr. CAD
+        model) dokončí návrh, ktorý čakal na model (otázka 20)."""
         if podpis_vykresov(job_ref) - pred:
             vyt["spusti"](job_ref)
+        else:
+            vyt["po_zmene_podkladov"](job_ref)
 
     @app.get("/", response_class=HTMLResponse)
     def zakazky(request: Request, importovane: str = "", preskocene: str = ""):
@@ -345,18 +350,23 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
         k = sklad.nacitaj_kalkulaciu(job_ref)
         if not k:
             raise HTTPException(409, "Zákazka ešte nemá kalkuláciu.")
-        vysledok = K.vypocitaj(k)
+        cena = K.odporucana_cena(k, K.vypocitaj(k), pui["koeficient_firmy"]())
+        # Do ponuky ide odporúčaná predajná cena (výrobná × koeficient, otázka 36); bez koeficientu výrobná cena s upozornením.
+        spolu, za_kus = (cena["spolu"], cena["zaKus"]) if cena["spolu"] is not None else (cena["vyrobnaCena"], cena["vyrobnaZaKus"])
+        popis = (f"odporúčaná predajná cena {spolu:.2f} € = výrobná {cena['vyrobnaCena']:.2f} € × koeficient {cena['koeficient']:g}"
+                 if cena["spolu"] is not None else
+                 f"výrobná cena {spolu:.2f} € BEZ koeficientu (koeficient firmy nie je nastavený v Parametroch)")
         polia = dict(line.split(": ", 1) for line in order_summary_of(job_ref, z).splitlines() if ": " in line)
         nazov = (z.get("nazov") or job_ref).strip()[:300]
         ponuka = {
             "id": P.new_id("cp"), "number": prevadzka_ui.next_quote_number(prevadzka), "status": "draft",
             "subject": nazov, "jobRef": job_ref,
-            "items": [{"name": nazov, "qty": k["mnozstvo"], "unit": "ks", "unitPrice": vysledok["zaKus"],
+            "items": [{"name": nazov, "qty": k["mnozstvo"], "unit": "ks", "unitPrice": za_kus,
                        "note": f"Z kalkulácie {job_ref}"}],
-            "notes": f"Cena z kalkulácie EOS {job_ref} ({vysledok['spolu']:.2f} € spolu). Pred odoslaním skontroluj.",
+            "notes": f"Cena z kalkulácie EOS {job_ref}: {popis}. Pred odoslaním skontroluj.",
             # Pôvodný návrh EOS pre porovnanie so schválenou cenou (ADR-0040, otázka 4).
-            "eosProposal": {"totalEur": round(vysledok["spolu"], 2), "unitEur": vysledok["zaKus"], "qty": k["mnozstvo"],
-                            "at": P.now(), "jobRef": job_ref},
+            "eosProposal": {"totalEur": spolu, "unitEur": za_kus, "qty": k["mnozstvo"], "at": P.now(), "jobRef": job_ref,
+                            "productionCostEur": cena["vyrobnaCena"], "coefficient": cena["koeficient"]},
         }
         for pole, kluc in (("Zákazník", "customer"), ("Kontaktný e-mail", "email")):
             if polia.get(pole):
@@ -411,6 +421,21 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
         if k is None:
             raise HTTPException(404, "Zákazka nemá kalkuláciu.")
         nova = K.zmen(k, f"operacie.{op_id}.sadzbaEurH", None)
+        sklad.uloz_kalkulaciu(nova)
+        return vykresli_kalkulaciu(request, job_ref, nova)
+
+    @app.post("/zakazka/{job_ref}/material/{m_id}/nakup", response_class=HTMLResponse)
+    def sposob_nakupu(request: Request, job_ref: str, m_id: str, sposob: str = Form("")):
+        """Celá dĺžka so zvyškom na sklad alebo presná dĺžka (spoločný dotazník, otázka 26)."""
+        k = sklad.nacitaj_kalkulaciu(job_ref)
+        if k is None:
+            raise HTTPException(404, "Zákazka nemá kalkuláciu.")
+        if sposob and sposob not in K.SPOSOBY_NAKUPU:
+            raise HTTPException(422, "Neznámy spôsob nákupu.")
+        try:
+            nova = K.zmen(k, f"material.{m_id}.sposobNakupu", sposob or None)
+        except KeyError:
+            raise HTTPException(404, "Neznámy riadok materiálu.") from None
         sklad.uloz_kalkulaciu(nova)
         return vykresli_kalkulaciu(request, job_ref, nova)
 

@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## Odpovede Marca v kóde (otázky 13, 14, 20, 26, 28, 36, 41) - 2026-12-12
+
+- **Chýbajúci CAD model zastaví návrh** (otázka 20): pri náleze `cad_chyba` sa návrh kalkulácie nevytvorí, stav je „Návrh zastavený: chýba CAD model“. Po nahratí modelu do Modely sa kontroly zopakujú bez nového volania AI a návrh sa dokončí (`navrh_kalkulacie.blokery`, `vytazenie_ui.po_zmene_podkladov`).
+- **Výrobná a odporúčaná predajná cena** (otázka 36): výrobná cena = súčet kalkulácie, odporúčaná = výrobná × interný koeficient. Koeficient firmy je parameter `koeficient_predaja` na stránke Parametre (bez hodnoty v kóde), koeficient zákazky s dôvodom má prednosť (`kalkulacia.predaj`). Ponuka z kalkulácie dostane odporúčanú cenu; bez koeficientu výrobnú s upozornením. `eosProposal` nesie výrobnú cenu a koeficient (ADR-0040).
+- **Spôsob nákupu tyče a rúry** pri riadku materiálu: celá dĺžka so zvyškom na sklad alebo presná dĺžka (otázka 26, pole `sposobNakupu`).
+- **Oprávnenia firmy** (otázky 28, 41): `EOS_MATERIAL_PRICES` (zmena cien materiálu) a `EOS_ACTUAL_TIMES` (zápis skutočných časov), rovnako ako laserové `EOS_LASER_*`; spoločná kontrola `tailnet_identity.require_permission`. Bez nastavenia smie každý.
+- **Dôvernosť zákazky v UI** (otázka 13, ADR-0039 bod 5): výber v hlavičke zákazky. Prechod na `restricted` vypne AI; zapnutie chce výslovné povolenie pri zákazke a zapíše sa do auditu.
+- **Ponuky a objednávky v chate bez mien a kontaktov** (otázka 14, [ADR-0041](adr/ADR-0041_Quotes_and_orders_in_Claude_chat_without_customer_names.md) Draft): iba vybrané polia, meno zákazníka, e-maily a telefóny v textoch nahradené. Zapnutie `EOS_CHAT_PONUKY=1`, predvolene vypnuté.
+- Testy: 467 → 475 (`test_vytazenie_vykresu`, `test_kalkulacia`, `test_prevadzka`, `test_web_ui`, `test_chat_nastroje`). Bez novej závislosti.
+
 ## Zhoda návrhu EOS so schválenou cenou (otázka 4, ADR-0040 Draft) - 2026-12-09
 
 - [ADR-0040](adr/ADR-0040_Quote_price_agreement_with_approved_price.md): kritérium Marca na nahradenie Excelu.

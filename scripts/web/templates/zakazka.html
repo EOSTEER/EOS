@@ -8,7 +8,13 @@
     <h1>{{ z.nazov or z.jobRef }}</h1>
   </div>
   <div class="chips">
-    <span class="chip">{{ z.doveronost }}</span>
+    <form method="post" action="/zakazka/{{ z.jobRef }}/doveronost" class="inline">
+      <label class="small muted" for="dov-{{ z.jobRef }}">Dôvernosť</label>
+      <select id="dov-{{ z.jobRef }}" name="hodnota" onchange="if (this.value !== 'restricted' || confirm('Najvyššia dôvernosť vypne AI pri tejto zákazke. Pokračovať?')) this.form.submit(); else this.value = '{{ z.doveronost }}'">
+        {% for kluc, text in DOVERNOST.items() %}<option value="{{ kluc }}" {% if z.doveronost == kluc %}selected{% endif %}>{{ text }}</option>{% endfor %}
+      </select>
+      <noscript><button type="submit">Uložiť</button></noscript>
+    </form>
     <span class="chip {{ 'ok' if z.aiPovolene else '' }}">AI {{ "povolené" if z.aiPovolene else "nepovolené" }}</span>
     <a class="btn" href="/zakazka/{{ z.jobRef }}/laser" title="Plechové diely na laserové rezanie: výkresy, kontrola, cena, balík pre výrobu">Laser – diely</a>
   </div>

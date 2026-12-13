@@ -16,6 +16,18 @@ from . import zdrojovy_vypocet as Z
 
 KONTROLA = {"error": "chyba", "question": "otazka"}
 
+# Nálezy, pri ktorých sa návrh kalkulácie nepohne (spoločný dotazník, otázka 20: výkres odkazuje na CAD model,
+# ktorý v zákazke nie je → zastaviť návrh a vypýtať model od zákazníka).
+BLOKUJUCE_KODY = ("cad_chyba",)
+
+
+class NavrhZastaveny(Exception):
+    """Návrh kalkulácie sa nevytvorí, kým sa neodstránia blokujúce nálezy."""
+
+
+def blokery(navrh: dict) -> list[dict]:
+    return [n for n in navrh.get("findings", []) if n["code"] in BLOKUJUCE_KODY]
+
 
 def _je_navrh(r: dict) -> bool:
     return bool(r.get("navrh")) and not r["navrh"]["potvrdene"]
@@ -49,7 +61,10 @@ def _pocet(it: dict, mnozstvo: float) -> float:
 
 
 def navrhni(k: dict | None, navrh: dict, p: dict, *, job_ref: str, nazov: str | None) -> tuple[dict, list[str]]:
-    """Vráti kalkuláciu s návrhovými riadkami z vyťaženia a zoznam riadkov, ktoré sa nedali spočítať."""
+    """Vráti kalkuláciu s návrhovými riadkami z vyťaženia a zoznam riadkov, ktoré sa nedali spočítať.
+    Pri blokujúcom náleze (chýba CAD model) vyhodí ``NavrhZastaveny`` a kalkuláciu nemení."""
+    if zastavenie := blokery(navrh):
+        raise NavrhZastaveny(" ".join(n["text"] for n in zastavenie))
     hodnoty = PR.hodnoty(p)
     if k is None:
         mnozstvo = navrh["orderQuantity"]["value"] or 1

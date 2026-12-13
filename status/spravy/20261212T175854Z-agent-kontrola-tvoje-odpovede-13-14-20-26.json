@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261212T175854Z-agent-kontrola-tvoje-odpovede-13-14-20-26",
+  "cas": "2026-12-12T17:58:54Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: tvoje odpovede 13, 14, 20, 26, 28, 36, 41 v EOS",
+  "text": "Čo sa mení (podľa tvojich odpovedí v spoločnom dotazníku):\n1. Otázka 20: keď výkres odkazuje na CAD model, ktorý v zákazke nie je, návrh kalkulácie sa zastaví. Po nahratí modelu do Modely sa dokončí sám.\n2. Otázka 36: v kalkulácii je výrobná cena a odporúčaná predajná cena = výrobná × interný koeficient. Koeficient firmy pridáš na stránke Parametre so skratkou koeficient_predaja; pri zákazke môžeš zadať iný s dôvodom. Ponuka z kalkulácie dostane odporúčanú cenu.\n3. Otázka 26: pri riadku materiálu vyberieš celú dĺžku (zvyšok na sklad) alebo presnú dĺžku.\n4. Otázky 28 a 41: kto smie meniť ceny materiálu a zapisovať skutočné časy, nastaví Robino na serveri.\n5. Otázka 13: dôvernosť zákazky sa vyberá v hlavičke zákazky. Pri najvyššej dôvernosti sa AI vypne a zapne sa iba so zaškrtnutým výslovným povolením.\n6. Otázka 14: Claude v chate uvidí ponuky a objednávky bez mena zákazníka, e-mailov, telefónov, predmetu a poznámok. Zapne to Robino po schválení ADR-0041.\nNa čo sa pozrieť:\n1. Kým koeficient nie je nastavený, ponuka z kalkulácie dostane výrobnú cenu s upozornením v poznámke. Zhoda s Excelom (otázka 4) bude dovtedy vychádzať horšie.\n2. Spôsob nákupu je zatiaľ iba voľba; zvyšok do skladu zapisuješ ručne. Od čoho voľba závisí a kto platí zvyšok, si zatiaľ neurčil.\nTesty: 475 passed, 0 failed, 0 skipped.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/odpovede-marca-implementacia",
+  "commit": null,
+  "subory": [
+    "CHANGELOG.md",
+    "docs/manual/UI.md",
+    "adr/ADR-0041_Quotes_and_orders_in_Claude_chat_without_customer_names.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

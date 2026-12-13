@@ -92,6 +92,30 @@ H1 = {"B": "Číslo výkresu", "J": "Názov materiálu", "K": "Priemer", "N": "D
 H3 = {"V": "zákazku", "AW": "Čas/1ks min", "BE": "Čas/1ks min", "CL": "Cena spolu", "AQ": "€", "W": "[kg]"}
 
 
+class PredajnaCenaTests(unittest.TestCase):
+    """Spoločný dotazník, otázka 36: výrobná cena × interný koeficient = odporúčaná predajná cena (fiktívne čísla)."""
+
+    def test_company_coefficient_job_override_and_missing(self):
+        k = fiktivna_kalkulacia()
+        v = K.vypocitaj(k)
+        bez = K.odporucana_cena(k, v, None)
+        self.assertEqual((bez["vyrobnaCena"], bez["spolu"], bez["koeficient"]), (v["spolu"], None, None))
+        firma = K.odporucana_cena(k, v, 2.0)
+        self.assertEqual((firma["spolu"], firma["zdroj"]), (round(v["spolu"] * 2, 2), "firma"))
+        self.assertEqual(firma["zaKus"], round(firma["spolu"] / k["mnozstvo"], 2))
+        k2 = K.nastav_koeficient(k, 3.0, "fiktívny zákazník, veľa kusov")
+        self.assertEqual(K.chyby_formatu(k2), [])
+        vlastny = K.odporucana_cena(k2, v, 2.0)
+        self.assertEqual((vlastny["spolu"], vlastny["zdroj"]), (round(v["spolu"] * 3, 2), "zakazka"))
+        self.assertEqual(k2["zmeny"][-1]["pole"], "predaj")
+        k3 = K.nastav_koeficient(k2, None, "")
+        self.assertNotIn("predaj", k3)
+        self.assertEqual(K.odporucana_cena(k3, v, 2.0)["zdroj"], "firma")
+        for koef, dovod in [(0, "x"), (-1, "x"), (1.2, " ")]:
+            with self.subTest(koef=koef, dovod=dovod), self.assertRaises(ValueError):
+                K.nastav_koeficient(k, koef, dovod)
+
+
 class UpravyBezExceluTests(unittest.TestCase):
     def test_empty_calculation_rows_and_quantity(self):
         k = K.prazdna("JOB-2026-9002", nazov="Fiktívna", mnozstvo=2, praca_eur_h=30.0)

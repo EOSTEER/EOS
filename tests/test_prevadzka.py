@@ -491,7 +491,7 @@ class PrevadzkaUiTests(unittest.TestCase):
         from tests.test_kalkulacia import fiktivna_kalkulacia
         job_intake.cmd_new("JOB-2026-9101", "Fiktívny valec 2 ks", "test-suite", intake=self.intake)
         job_intake.cmd_new("JOB-2026-9102", "Fiktívna bez kalkulácie", "test-suite", intake=self.intake)
-        kalk = fiktivna_kalkulacia()
+        kalk = dict(fiktivna_kalkulacia(), jobRef="JOB-2026-9101")
         (self.intake / "_eos" / "kalkulacie").mkdir(parents=True, exist_ok=True)
         (self.intake / "_eos" / "kalkulacie" / "JOB-2026-9101.json").write_text(json.dumps(kalk), encoding="utf-8")
         order = self.intake / "JOB-2026-9101" / "objednavka"
@@ -515,6 +515,16 @@ class PrevadzkaUiTests(unittest.TestCase):
         self.assertIn(f'href="/ponuka/{quote["id"]}"', self.client.get("/zakazka/JOB-2026-9101").text)
         self.assertEqual((quote["eosProposal"]["totalEur"], quote["eosProposal"]["jobRef"]),
                          (round(expected["spolu"], 2), "JOB-2026-9101"))            # pôvodný návrh EOS (ADR-0040)
+        self.assertIsNone(quote["eosProposal"]["coefficient"])           # bez koeficientu výrobná cena s upozornením
+        self.assertIn("BEZ koeficientu", quote["notes"])
+        self.assertIn("Interný koeficient firmy nie je nastavený", detail)
+        self.client.post("/zakazka/JOB-2026-9101/koeficient", data={"hodnota": "1,5", "dovod": "fiktívny dôvod"})
+        r = self.client.post("/zakazka/JOB-2026-9101/ponuka", follow_redirects=False)
+        quote = self.store.get("ponuky", r.headers["location"].rsplit("/", 1)[1])
+        predaj = round(expected["spolu"] * 1.5, 2)                       # otázka 36: výrobná × koeficient zákazky
+        self.assertEqual((quote["eosProposal"]["totalEur"], quote["eosProposal"]["coefficient"],
+                          quote["eosProposal"]["productionCostEur"]), (predaj, 1.5, round(expected["spolu"], 2)))
+        self.assertEqual(quote["items"][0]["unitPrice"], round(predaj / kalk["mnozstvo"], 2))
         self.assertIn("Zhoda návrhu EOS", self.client.get("/ponuky/zhoda").text)
         self.assertEqual(self.client.post("/zakazka/JOB-2026-9102/ponuka").status_code, 409)
         self.assertEqual(self.client.post("/zakazka/JOB-2026-9999/ponuka").status_code, 404)
@@ -668,6 +678,17 @@ class PrevadzkaUiTests(unittest.TestCase):
             self.assertTrue(U.price_is_old("2026-01-01", today=date(2026, 3, 3)))
             self.assertFalse(U.price_is_old("2026-01-01", today=date(2026, 3, 1)))
         self.assertIn("stará", self.client.get("/ceny").text)  # 2026-01-02 je dnes dávno staršia ako 60 dní
+
+    def test_material_price_changes_follow_company_permission(self):
+        """Otázka 28: kto smie meniť ceny materiálu, je nastavenie firmy (EOS_MATERIAL_PRICES); bez neho smie každý."""
+        data = {"name": "Fiktívna oceľ", "eurPerKg": "2", "date": "2026-01-02", "supplier": "Fiktívny", "sourceKind": "cennik"}
+        self.assertEqual(self.client.post("/ceny/novy", data=data, follow_redirects=False).status_code, 303)
+        nakupca, iny = self.serve_client("nakupca@example.org"), self.serve_client("brother@example.org")
+        with patch.dict(os.environ, {"EOS_MATERIAL_PRICES": "nakupca@example.org"}):
+            self.assertEqual(iny.post("/ceny/novy", data=data).status_code, 403)
+            self.assertEqual(iny.post(f"/ceny/{self.store.list('ceny')[0]['id']}", data={"akcia": "zmazat"}).status_code, 403)
+            self.assertEqual(nakupca.post("/ceny/novy", data=data).status_code, 303)
+        self.assertEqual(len(self.store.list("ceny")), 2)
 
     def test_records_pages_and_foreign_origin(self):
         r = self.client.post("/kb/novy", data={"title": "Fiktívne pravidlo", "category": "Iné", "source": "P", "content": "text"}, follow_redirects=False)

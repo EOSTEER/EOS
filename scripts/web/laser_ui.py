@@ -27,7 +27,7 @@ from scripts.calc import laser_parts as LP
 from scripts.calc import laser_profiles as PR
 from scripts import prevadzka as P
 
-from .tailnet_identity import authorized_user
+from .tailnet_identity import require_permission
 
 MAX_DXF_BYTES = 5 * 1024 * 1024  # technický limit nahrávania, nie výrobný údaj
 MAX_PDF_BYTES = 20 * 1024 * 1024
@@ -157,8 +157,7 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
         return resp
 
     def allowed(request: Request, setting: str) -> None:
-        if setting in os.environ and not authorized_user(request, setting):
-            raise HTTPException(403, "Na túto zmenu nemáš povolenie.")
+        require_permission(request, setting)
 
     def profile_or_none(profile_id: str | None, version: int | None = None) -> dict | None:
         if not profile_id:

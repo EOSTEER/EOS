@@ -88,6 +88,29 @@ class WebUiTests(unittest.TestCase):
         self.assertEqual(s["operacie"][0]["casNaKusMin"], 90.0)
         self.assertEqual([z["pole"] for z in s["zmeny"]], ["operacie.O1.casNaKusMin"])
 
+    def test_material_purchase_method_whole_or_exact_length(self):
+        """Otázka 26: pri riadku materiálu sa volí celá dĺžka so zvyškom na sklad alebo presná dĺžka."""
+        m_id = self.stored()["material"][0]["id"]
+        r = self.client.post(f"/zakazka/JOB-2026-9001/material/{m_id}/nakup", data={"sposob": "cela_dlzka"})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("Zvyšok zapíš do", r.text)
+        self.assertEqual(self.stored()["material"][0]["sposobNakupu"], "cela_dlzka")
+        self.client.post(f"/zakazka/JOB-2026-9001/material/{m_id}/nakup", data={"sposob": ""})
+        self.assertIsNone(self.stored()["material"][0]["sposobNakupu"])
+        self.assertEqual([z["pole"] for z in self.stored()["zmeny"]], [f"material.{m_id}.sposobNakupu"] * 2)
+        self.assertEqual(self.client.post(f"/zakazka/JOB-2026-9001/material/{m_id}/nakup", data={"sposob": "x"}).status_code, 422)
+        self.assertEqual(self.client.post("/zakazka/JOB-2026-9001/material/M99/nakup", data={"sposob": "presna_dlzka"}).status_code, 404)
+
+    def test_actual_times_follow_company_permission(self):
+        """Otázka 41: zapisovať skutočné časy smie iba rola s oprávnením (EOS_ACTUAL_TIMES); bez nastavenia každý."""
+        import os
+        from unittest.mock import patch
+        with patch.dict(os.environ, {"EOS_ACTUAL_TIMES": "majster@example.org"}):
+            self.assertEqual(self.client.post("/zakazka/JOB-2026-9001/skutocnost/O1", data={"hodnota": "55"}).status_code, 403)
+        self.assertIsNone(self.stored()["operacie"][0].get("skutocnyCasNaKusMin"))
+        self.assertEqual(self.client.post("/zakazka/JOB-2026-9001/skutocnost/O1", data={"hodnota": "55"}).status_code, 200)
+        self.assertEqual(self.stored()["operacie"][0]["skutocnyCasNaKusMin"], 55.0)
+
     def test_invalid_value_is_rejected_without_saving(self):
         r = self.client.post("/zakazka/JOB-2026-9001/operacia/O1", data={"casNaKusMin": "-5"})
         self.assertIn("nie je nezáporné číslo", r.text)

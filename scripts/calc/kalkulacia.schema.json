@@ -35,6 +35,16 @@
         "predajEurH": { "type": ["number", "null"], "minimum": 0 }
       }
     },
+    "predaj": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["koeficient", "dovod"],
+      "description": "Interný koeficient len pre túto zákazku (spoločný dotazník, otázka 36); bez neho platí koeficient firmy z Parametrov (koeficient_predaja).",
+      "properties": {
+        "koeficient": { "type": "number", "exclusiveMinimum": 0 },
+        "dovod": { "type": "string", "minLength": 1 }
+      }
+    },
     "material": {
       "type": "array",
       "items": {
@@ -49,6 +59,7 @@
           "material": { "type": ["string", "null"] },
           "kg": { "type": "number", "minimum": 0 },
           "eurZaKg": { "type": "number", "minimum": 0 },
+          "sposobNakupu": { "enum": ["cela_dlzka", "presna_dlzka", null], "description": "Celá dĺžka tyče alebo rúry so zvyškom na sklad, alebo presná dĺžka narezaná dodávateľom (spoločný dotazník, otázka 26). null = nezvolené." },
           "vypocet": { "$ref": "#/$defs/vypocet" },
           "oprava": { "$ref": "#/$defs/oprava" },
           "dokaz": { "$ref": "#/$defs/dokaz" },

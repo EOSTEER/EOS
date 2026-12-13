@@ -45,7 +45,7 @@ TOOLS = [
                       "properties": {"cesta": {"type": "string", "maxLength": 300},
                                      "od_riadku": {"type": "integer", "minimum": 1}}}},
     {"name": "eos_zaznamy",
-     "description": "Pracovné záznamy z EOS UI: dodavatelia, sklad, kb (knowledge base) alebo nastenka (správy pre Marca a Robina). Ponuky, objednávky a zákazky zatiaľ nie sú povolené; brána vysvetlí prečo.",
+     "description": "Pracovné záznamy z EOS UI: dodavatelia, sklad, kb (knowledge base), nastenka (správy pre Marca a Robina), ponuky a objednavky. Ponuky a objednávky sú bez mien a kontaktov zákazníkov a iba ak ich server povolil; zákazky zatiaľ nie. Brána vysvetlí, prečo niečo odmietla.",
      "input_schema": {"type": "object", "additionalProperties": False, "required": ["druh"],
                       "properties": {"druh": {"type": "string", "enum": ["dodavatelia", "sklad", "kb", "nastenka", "ponuky", "objednavky", "zakazky"]},
                                      "text": {"type": "string", "maxLength": 200}}}},
@@ -222,7 +222,10 @@ class Nastroje:
             if not allowed:
                 skipped += 1
                 continue
-            if t and t not in _norm(" ".join(str(v) for k, v in r.items() if k not in ("createdAt", "updatedAt"))):
+            if druh in brana.REDACTED_KINDS:
+                r = brana.redact(druh, r)  # bez mien a kontaktov zákazníkov (otázka 14); hľadá sa iba v tom, čo Claude uvidí
+            if t and t not in _norm(json.dumps(r, ensure_ascii=False) if druh in brana.REDACTED_KINDS else
+                                    " ".join(str(v) for k, v in r.items() if k not in ("createdAt", "updatedAt"))):
                 continue
             rows.append({k: v for k, v in r.items() if k not in ("createdAt", "updatedAt", "searchUrl")})
         payload = {"druh": druh, "zaznamy": rows[:MAX_RECORDS]}

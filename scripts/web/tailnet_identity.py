@@ -10,7 +10,7 @@ import logging
 import os
 import threading
 
-from fastapi import Request
+from fastapi import HTTPException, Request
 from urllib.parse import urlsplit
 
 LOCAL = {"127.0.0.1", "::1"}
@@ -119,3 +119,19 @@ def authorized_user(request: Request, setting: str) -> str | None:
         _reported.add((login, setting))  # raz za beh, nie pri každej stránke
         log.warning("Cloudflare Access: %s nie je v %s.", _mask(login), setting)
     return None
+
+
+# Oprávnenia na zmeny podľa nastavenia firmy (spoločný dotazník, otázky 28, 41 a 52). Každé je zoznam e-mailov
+# oddelený čiarkou. Kým nastavenie na serveri nie je, zmenu smie každý prihlásený (prechodné obdobie).
+PERMISSIONS = {
+    "EOS_MATERIAL_PRICES": "meniť ceny materiálu (stránka Ceny)",
+    "EOS_ACTUAL_TIMES": "zapisovať skutočné časy operácií",
+    "EOS_LASER_APPROVERS": "schvaľovať laserové diely na výrobu",
+    "EOS_LASER_RATES": "meniť laserové sadzby a profily",
+}
+
+
+def require_permission(request: Request, setting: str) -> None:
+    """403, ak je oprávnenie nastavené a prihlásený používateľ v ňom nie je."""
+    if setting in os.environ and not authorized_user(request, setting):
+        raise HTTPException(403, "Na túto zmenu nemáš povolenie.")

@@ -118,6 +118,35 @@ class ToolTests(unittest.TestCase):
         out, sources = self.tools.run(name, args)
         return json.loads(out), sources
 
+    def test_quotes_and_orders_without_customer_names_and_contacts(self):
+        """Otázka 14: ponuky a objednávky smú ísť do Clauda bez mien a kontaktov zákazníkov (fiktívne údaje)."""
+        self.store.save("ponuky", {"id": "cp-2", "number": "CP 7", "status": "sent", "customer": "Fiktívna Firma s.r.o.",
+                                   "email": "nakup@fiktivna.example", "subject": "Fiktívna Firma s.r.o. – valec",
+                                   "notes": "volať p. Fiktívny 0900 123 456", "emailBody": "Dobrý deň",
+                                   "items": [{"name": "Valec pre Fiktívna Firma s.r.o.", "qty": 2, "unit": "ks", "unitPrice": 50,
+                                              "note": "kontakt nakup@fiktivna.example"}],
+                                   "eosProposal": {"totalEur": 95, "unitEur": 47.5, "qty": 2, "at": "2026-01-01T00:00:00Z",
+                                                   "jobRef": "JOB-2026-9001", "coefficient": 1.5, "productionCostEur": 63.33}})
+        self.store.save("objednavky", {"id": "o-1", "number": "OBJ 1", "status": "accepted", "customer": "Fiktívna Firma s.r.o.",
+                                       "notes": "tajné", "items": [{"name": "Valec", "qty": 2, "unit": "ks"}],
+                                       "materials": [{"name": "Rúra 50x5", "qty": 1, "status": "to_order", "note": "x"}],
+                                       "operations": [{"part": "Valec", "process": "sústruženie", "minPerPiece": 10, "pieces": 2}]})
+        with patch.dict(os.environ, {"EOS_CHAT_PONUKY": "1"}):
+            data, sources = self.payload("eos_zaznamy", {"druh": "ponuky"})
+            text = json.dumps(data, ensure_ascii=False)
+            for tajne in ("Fiktívna Firma", "nakup@", "fiktivna.example", "0900", "Dobrý deň", "volať", "subject", "customer"):
+                self.assertNotIn(tajne, text)
+            q = next(r for r in data["zaznamy"] if r["id"] == "cp-2")
+            self.assertEqual(q["items"], [{"name": "Valec pre [zákazník]", "qty": 2, "unit": "ks", "unitPrice": 50}])
+            self.assertEqual((q["spoluEur"], q["eosProposal"]["coefficient"]), (100, 1.5))
+            self.assertIn("ponuky/cp-2", sources)
+            self.assertEqual(self.payload("eos_zaznamy", {"druh": "ponuky", "text": "Fiktívna Firma"})[0]["zaznamy"], [])
+            o = self.payload("eos_zaznamy", {"druh": "objednavky"})[0]["zaznamy"][0]
+            self.assertEqual(o, {"id": "o-1", "number": "OBJ 1", "status": "accepted", "items": [{"name": "Valec", "qty": 2, "unit": "ks"}],
+                                 "materials": [{"name": "Rúra 50x5", "qty": 1, "status": "to_order"}],
+                                 "operations": [{"part": "Valec", "process": "sústruženie", "minPerPiece": 10, "pieces": 2}]})
+            self.assertFalse(brana.record("zakazky")[0])
+
     def test_search_reads_only_allowed_repository_files(self):
         data, sources = self.payload("eos_hladaj", {"dotaz": "fiktívna brána"})
         paths = [r["cesta"] for r in data["vysledky"]]
@@ -148,7 +177,7 @@ class ToolTests(unittest.TestCase):
         self.assertIn("1 záznamov", data["vynechane"])
         data, sources = self.payload("eos_zaznamy", {"druh": "ponuky"})
         self.assertNotIn("zaznamy", data)
-        self.assertIn("Marca", data["odmietnute"])
+        self.assertIn("EOS_CHAT_PONUKY", data["odmietnute"])         # bez zapnutia na serveri ponuky nejdú
         self.assertEqual(sources, [])
         data, _ = self.payload("eos_zaznamy", {"druh": "nastenka"})
         self.assertEqual([r["id"] for r in data["zaznamy"]], ["s1"])
