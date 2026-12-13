@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261213T124417Z-agent-kontrola-cas-nastavenia-laser-raz-za",
+  "cas": "2026-12-13T12:44:17Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: čas nastavenia, laser raz za zákazku, netto plocha (otázky 40, 60, 71)",
+  "text": "Čo sa mení (podľa tvojich odpovedí z 12. 12.):\n1. Otázka 40: pri operácii je „Nastavenie (min)“, počíta sa raz za zákazku. Pri kópii kalkulácie s iným množstvom sa prepočíta iba čas na kus.\n2. Otázka 71: laser počíta prípravu a doplatok do minima raz za celú zákazku.\n3. Otázka 60: spotreba plechu je predvolene netto plocha × koeficient odpadu.\n4. ADR-0042 (návrh): stránka Nastavenia firmy pre údaje firmy, DPH, podmienky ponuky, stroje dielne, kooperácie a normy, ktoré firma má.\nNa čo sa pozrieť (rozhodol agent, over prosím):\n1. Prípravu a doplatok do minima EOS rozloží do cien dielov podľa toho, akú časť ceny diel tvorí (otázka 61: príprava sa rozloží do kusov).\n2. Keď majú diely jednej zákazky rôzne profily s inou prípravou alebo minimom, použije sa najvyššie.\n3. Netto plocha iba vtedy, keď je plocha dielu známa (z DXF alebo zadaná). Diel zadaný ručne bez plochy a diel iba s PDF ostávajú pri obdĺžniku, aby sa plech nepočítal ako 0 kg.\n4. Staré kalkulácie nemajú čas nastavenia oddelený; pri kópii s iným množstvom EOS upozorní, že nastavenie je v čase na kus.\nTesty: 481 passed, 0 failed, 0 skipped.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/cas-nastavenia",
+  "commit": null,
+  "subory": [
+    "scripts/calc/kalkulacia.py",
+    "scripts/calc/laser.py",
+    "adr/ADR-0042_Company_settings.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

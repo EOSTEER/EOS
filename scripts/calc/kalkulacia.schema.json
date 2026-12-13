@@ -80,6 +80,7 @@
           "diel": { "type": "string" },
           "proces": { "type": "string" },
           "casNaKusMin": { "type": "number", "minimum": 0 },
+          "casNastaveniaMin": { "type": ["number", "null"], "minimum": 0, "description": "Čas nastavenia stroja raz za zákazku, nezávisle od počtu kusov (spoločný dotazník, otázka 40); null = nie je oddelený, je v čase na kus." },
           "kusov": { "type": "number", "minimum": 0 },
           "sadzbaEurH": { "type": ["number", "null"], "minimum": 0, "description": "Iná sadzba len pre túto operáciu; null = sadzby.pracaEurH." },
           "vypocet": { "$ref": "#/$defs/vypocet" },

@@ -118,9 +118,9 @@
       <fieldset class="laser-usage">
         <legend class="lbl">Spotreba plechu</legend>
         {% for key, label in LASER_USAGE.items() %}
-        <label class="check"><input type="radio" name="spotreba" value="{{ key }}" id="laser-spotreba-{{ key }}" {% if f.get("spotreba", "bbox") == key %}checked{% endif %}> {{ label }}</label>
+        <label class="check"><input type="radio" name="spotreba" value="{{ key }}" id="laser-spotreba-{{ key }}" {% if f.get("spotreba", LASER_DEFAULT_USAGE) == key %}checked{% endif %}> {{ label }}</label>
         {% endfor %}
-        <span class="hint">Obdĺžnik je opatrnejší odhad pre jednotlivé kusy. Netto plocha × koeficient sa hodí pri väčších sériách, kde sa diely na tabuli dobre poskladajú.</span>
+        <span class="hint">Predvolene netto plocha × koeficient odpadu (rozhodnutie firmy). Obdĺžnik je opatrnejší odhad pre jednotlivé kusy.</span>
       </fieldset>
       <fieldset class="laser-usage">
         <legend class="lbl">Predajná cena</legend>

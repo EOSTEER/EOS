@@ -131,6 +131,15 @@ class LaserCalculationTests(unittest.TestCase):
         self.assertAlmostEqual(r["totalWithVatEur"], 54.4624 * 1.2)
         self.assertTrue(all(u["source"] == "P" for u in r["used"]))
 
+    def test_net_area_usage_needs_known_area(self):
+        """Otázka 60: predvolene netto plocha × koeficient; bez známej plochy sa netto nepočíta (nie 0 kg)."""
+        self.assertEqual(L.DEFAULT_USAGE, "net")
+        r = L.calculate(dict(MANUAL, netAreaMm2=0.0), fictional_rates(), "fikt-a", 2, 10, usage="net")
+        self.assertFalse(r["ok"])
+        self.assertIn("Netto plocha", r["missing"][0])
+        ok = L.calculate(dict(MANUAL, netAreaMm2=5000.0), fictional_rates(), "fikt-a", 2, 10, usage="net")
+        self.assertAlmostEqual(ok["areaMm2PerPiece"], 5000 * 1.2)
+
     def test_markup_and_margin_differ(self):
         rates = fictional_rates()
         rates["general"]["marginPercent"] = value(10)
@@ -245,3 +254,30 @@ class LaserPageTests(unittest.TestCase):
         self.write_rates()
         self.assertIn("Predvolený profil", self.client.get("/laser/sadzby").text)
         self.assertTrue((self.intake / "_eos" / "laser" / "profily" / "predvoleny" / "v0001.json").is_file())
+
+
+class JobTotalTests(unittest.TestCase):
+    """Otázka 71: príprava a minimum raz za celú zákazku, rozložené do cien dielov (fiktívne čísla)."""
+
+    @staticmethod
+    def part(var, qty, setup=10.0, minimum=0.0):
+        lines = [{"key": "laser", "eur": var}, {"key": "setup", "eur": setup}]
+        return {"ok": True, "lines": lines, "quantity": qty, "setupEur": setup, "minimumEur": minimum,
+                "totalEur": var + setup, "perPieceEur": (var + setup) / qty}
+
+    def test_setup_once_and_spread_by_share(self):
+        r = L.job_total({"a": self.part(30, 3), "b": self.part(10, 1), "c": None, "d": {"ok": False}})
+        self.assertEqual((r["setupEur"], r["surchargeEur"], r["totalEur"], r["setupsDiffer"]), (10, 0, 50, False))
+        self.assertAlmostEqual(r["parts"]["a"]["totalEur"], 37.5)
+        self.assertAlmostEqual(r["parts"]["a"]["perPieceEur"], 12.5)
+        self.assertAlmostEqual(r["parts"]["b"]["totalEur"], 12.5)
+        self.assertNotIn("c", r["parts"])
+
+    def test_minimum_once_and_highest_setup_when_profiles_differ(self):
+        r = L.job_total({"a": self.part(5, 1, setup=10, minimum=40), "b": self.part(5, 1, setup=20, minimum=30)})
+        self.assertEqual((r["setupEur"], r["minimumEur"], r["surchargeEur"], r["totalEur"]), (20, 40, 10, 40))
+        self.assertTrue(r["setupsDiffer"])
+        self.assertAlmostEqual(sum(x["totalEur"] for x in r["parts"].values()), 40)
+
+    def test_no_priced_parts(self):
+        self.assertEqual(L.job_total({"a": None})["ok"], False)

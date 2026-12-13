@@ -411,6 +411,23 @@ def create_app(root: Path = ROOT, intake: Path | None = None, status: Path | Non
     def uprav_operaciu(request: Request, job_ref: str, op_id: str, casNaKusMin: str = Form(...)):
         return uprav(request, job_ref, f"operacie.{op_id}.casNaKusMin", casNaKusMin)
 
+    @app.post("/zakazka/{job_ref}/operacia/{op_id}/nastavenie", response_class=HTMLResponse)
+    def uprav_nastavenie(request: Request, job_ref: str, op_id: str, hodnota: str = Form("")):
+        """Čas nastavenia stroja raz za zákazku (otázka 40); prázdne pole = nastavenie nie je oddelené."""
+        k = sklad.nacitaj_kalkulaciu(job_ref)
+        if k is None:
+            raise HTTPException(404, "Zákazka nemá kalkuláciu.")
+        try:
+            cislo = cislo_z_formulara(hodnota) if hodnota.strip() else None
+        except ValueError:
+            return vykresli_kalkulaciu(request, job_ref, k, f"„{hodnota}“ nie je nezáporné číslo. Zmena sa neuložila.")
+        try:
+            nova = K.zmen(k, f"operacie.{op_id}.casNastaveniaMin", cislo)
+        except KeyError:
+            raise HTTPException(404, "Neznáma operácia.") from None
+        sklad.uloz_kalkulaciu(nova)
+        return vykresli_kalkulaciu(request, job_ref, nova)
+
     @app.post("/zakazka/{job_ref}/sadzba", response_class=HTMLResponse)
     def uprav_sadzbu(request: Request, job_ref: str, pracaEurH: str = Form(...)):
         return uprav(request, job_ref, "sadzby.pracaEurH", pracaEurH)
