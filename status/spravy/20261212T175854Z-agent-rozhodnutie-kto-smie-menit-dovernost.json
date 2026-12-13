@@ -5,7 +5,7 @@
   "autor": "agent",
   "pre": "marco",
   "typ": "rozhodnutie",
-  "stav": "otvorene",
+  "stav": "vyriesene",
   "tema": "Rozhodnutie: kto smie meniť dôvernosť zákazky a koeficient",
   "text": "Dôvernosť zákazky a koeficient zákazky dnes smie zmeniť každý prihlásený. Kto zníži dôvernosť z najvyššej, môže potom zapnúť AI bez výslovného povolenia (zmena sa zapíše do auditu). Súvisí s otázkou 52 (oprávnenia).\nMožnosti:\nA) Nechať tak, kým nebudú roly (otázka 52).\nB) Dôvernosť a koeficient smú meniť iba ľudia z nového nastavenia (napr. EOS_DOVERNOST, EOS_KOEFICIENT), rovnako ako ceny materiálu.\nC) Znížiť dôvernosť z najvyššej smie iba ten, kto smie povoliť AI pri takej zákazke.",
   "zavaznost": "poznamka",
@@ -16,6 +16,6 @@
     "scripts/web/parametre_ui.py"
   ],
   "odpovedNa": null,
-  "vyriesil": null,
-  "vyriesene": null
+  "vyriesil": "agent",
+  "vyriesene": "2026-12-13T12:46:17Z"
 }

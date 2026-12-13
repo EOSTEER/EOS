@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261213T124617Z-agent-dotaznik-doplnenie-k-tvojim-odpovedi",
+  "cas": "2026-12-13T12:46:17Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "otazka",
+  "stav": "otvorene",
+  "tema": "Dotazník: doplnenie k tvojim odpovediam z 12. 12.",
+  "text": "Prosím vyplň dotazník (17 otázok, najdôležitejšie prvé). Sú to veci, ktoré sa pri implementácii tvojich odpovedí nedali spraviť bez tvojho rozhodnutia: zloženie výrobnej ceny, presnosť ±10 %, laser (príprava, cena za kg, doprava), celá dĺžka a zvyšok, rezerva, zváranie, TPV výpočty Lite, stroje dielne, oprávnenia. Odpovede stačí napísať priamo pod otázky v súbore alebo povedať agentovi. Zo spoločného dotazníka ostávajú ešte otázky 51–53 a 83.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/cas-nastavenia",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-12-13_doplnujuce-otazky_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
