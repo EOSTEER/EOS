@@ -1,0 +1,20 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261212T182210Z-agent-spolocny-dotaznik-marco-dokoncil-35",
+  "cas": "2026-12-12T18:22:10Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "info",
+  "stav": "otvorene",
+  "tema": "Spoločný dotazník: Marco dokončil 35, 47, 80 a laser",
+  "text": "Marco doplnil drôt (G3Si1 Ø 1,2 mm), kontrolu hodnôt z kníh (technológ / kalkulant), prvé ostré použitie (najbližší nový dopyt) a takmer celý laser (59–76). Laser je doplnok pre firmy s laserom, Marco dnes počíta pevnú cenu za kg. Nové úlohy: príprava a minimum raz za zákazku, schvaľovanie aj ohýbaných dielov, doprava k cene dodávateľa (sadzby nájsť na webe), návrh rýchlosti po 10 meraniach, kalkulačka na webe pre zákazníkov (vyžaduje ADR). Otvorená ostáva otázka 83 (rozbor zákaziek s cenami, mimo gitu).",
+  "zavaznost": null,
+  "vetva": "docs/odpovede-marca-2026-12-12",
+  "commit": null,
+  "subory": [
+    "docs/handoff/2026-12-06_spolocny-dotaznik_otazky.md"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}
