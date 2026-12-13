@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cenová ponuka {{ q.number or q.id }}{% if f.udaje.nazov %} · {{ f.udaje.nazov }}{% endif %}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "DM Sans", "Segoe UI", Arial, sans-serif; font-size: 11pt; color: #1b1f24; margin: 0; }
+  .sheet { max-width: 190mm; margin: 0 auto; padding: 12mm 0; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #1b1f24; padding-bottom: 8px; }
+  header img { max-height: 22mm; max-width: 60mm; }
+  .firm { text-align: right; font-size: 9.5pt; line-height: 1.4; }
+  .firm b { font-size: 11pt; }
+  h1 { font-size: 18pt; margin: 14px 0 4px; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; font-size: 10pt; margin: 8px 0 14px; }
+  .meta span { color: #5b6470; }
+  table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+  th, td { padding: 5px 6px; border-bottom: 1px solid #d5d9de; vertical-align: top; }
+  th { text-align: left; background: #f1f3f5; font-weight: 600; }
+  .num { text-align: right; white-space: nowrap; }
+  .note { color: #5b6470; font-size: 9pt; }
+  .sum { margin-left: auto; width: 75mm; margin-top: 8px; }
+  .sum td { border: none; padding: 3px 6px; }
+  .sum tr.total td { border-top: 2px solid #1b1f24; font-weight: 700; font-size: 11.5pt; }
+  .terms { margin-top: 16px; font-size: 9.5pt; white-space: pre-line; }
+  footer { margin-top: 20px; border-top: 1px solid #d5d9de; padding-top: 6px; font-size: 8.5pt; color: #5b6470; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .toolbar { position: sticky; top: 0; background: #fff8e1; border-bottom: 1px solid #e6c766; padding: 8px 16px; font-size: 10pt; display: flex; gap: 12px; align-items: center; }
+  .toolbar button { font: inherit; padding: 4px 12px; }
+  @media print { .toolbar { display: none; } .sheet { padding: 0; } }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button type="button" onclick="window.print()">Tlačiť / uložiť ako PDF</button>
+  <a href="/ponuka/{{ q.id }}">Späť na ponuku</a>
+  {% if chyba_udajov %}<span>Chýba v <a href="/nastavenia">Nastaveniach firmy</a>: {{ chyba_udajov|join(", ") }}.</span>{% endif %}
+  {% if q.status in ("draft", "gmail_draft") %}<span>Ponuka je koncept – pred odoslaním skontroluj ceny.</span>{% endif %}
+</div>
+<div class="sheet">
+<header>
+  <div>{% if f.logo %}<img src="/nastavenia/logo" alt="{{ f.udaje.nazov or 'Logo' }}">{% endif %}</div>
+  <div class="firm">
+    {% if f.udaje.nazov %}<b>{{ f.udaje.nazov }}</b><br>{% endif %}
+    {% if f.udaje.adresa %}{{ f.udaje.adresa }}<br>{% endif %}
+    {% if f.udaje.telefon %}{{ f.udaje.telefon }}{% endif %}{% if f.udaje.telefon and f.udaje.email %} · {% endif %}{% if f.udaje.email %}{{ f.udaje.email }}{% endif %}
+    {% if f.udaje.web %}<br>{{ f.udaje.web }}{% endif %}
+  </div>
+</header>
+
+<h1>Cenová ponuka{% if q.number %} {{ q.number }}{% endif %}</h1>
+<div class="meta">
+  <div><span>Odberateľ:</span> {{ q.customer or "–" }}</div>
+  <div><span>Dátum:</span> {{ dnes.strftime("%d. %m. %Y") }}</div>
+  <div><span>Predmet:</span> {{ q.subject or "–" }}</div>
+  <div><span>Platnosť do:</span> {{ platnost.strftime("%d. %m. %Y") if platnost else "–" }}</div>
+  {% if q.dueDate %}<div><span>Termín dodania:</span> {{ q.dueDate[8:10] }}. {{ q.dueDate[5:7] }}. {{ q.dueDate[:4] }}</div>{% endif %}
+</div>
+
+<table>
+  <thead><tr><th>#</th><th>Položka</th><th class="num">Množstvo</th><th>J.</th><th class="num">Cena za j. (€)</th><th class="num">Spolu (€)</th></tr></thead>
+  <tbody>
+  {% for i in q["items"] %}
+    <tr><td>{{ loop.index }}</td>
+      <td>{{ i.name }}{% if i.note %}<div class="note">{{ i.note }}</div>{% endif %}</td>
+      <td class="num">{{ i.qty|cas if i.qty is not none else "–" }}</td><td>{{ i.unit or "" }}</td>
+      <td class="num">{{ i.unitPrice|eur2 if i.unitPrice is not none else "–" }}</td>
+      <td class="num">{{ ((i.qty or 0) * i.unitPrice)|eur2 if i.unitPrice is not none else "–" }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<table class="sum">
+  {% if sucty.stav == "platca" %}
+  <tr><td>Spolu bez DPH</td><td class="num">{{ sucty.bezDph|eur2 }}</td></tr>
+  <tr><td>DPH {{ sucty.sadzba|cas }} %</td><td class="num">{{ sucty.dph|eur2 }}</td></tr>
+  <tr class="total"><td>Spolu s DPH</td><td class="num">{{ sucty.sDph|eur2 }}</td></tr>
+  {% else %}
+  <tr class="total"><td>Spolu</td><td class="num">{{ sucty.bezDph|eur2 }}</td></tr>
+  {% if sucty.stav == "neplatca" %}<tr><td colspan="2" class="note">Nie sme platcami DPH.</td></tr>{% endif %}
+  {% endif %}
+</table>
+
+{% if f.podmienkyPonuky %}<div class="terms"><b>Podmienky</b>
+{{ f.podmienkyPonuky }}</div>{% endif %}
+{% if q.notes %}<div class="terms"><b>Poznámka</b>
+{{ q.notes }}</div>{% endif %}
+
+<footer>
+  {% for k, t in (("ico", "IČO"), ("dic", "DIČ"), ("icDph", "IČ DPH"), ("registracia", ""), ("banka", "Banka"), ("iban", "IBAN")) %}
+  {% if f.udaje.get(k) %}<span>{% if t %}{{ t }}: {% endif %}{{ f.udaje.get(k) }}</span>{% endif %}
+  {% endfor %}
+</footer>
+</div>
+</body>
+</html>

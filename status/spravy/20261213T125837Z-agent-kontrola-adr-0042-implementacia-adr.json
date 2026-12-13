@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261213T125837Z-agent-kontrola-adr-0042-implementacia-adr",
+  "cas": "2026-12-13T12:58:37Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: ADR-0042 implementácia, ADR-0043 ponuka na tlač",
+  "text": "Čo sa mení: ADR-0042 (Accepted) implementované v scripts/web/firma_ui.py a scripts/calc/firma.py; súbor intake/_eos/firma.json (záloha restic ho pokrýva cez intake). ADR-0043 (Draft): ponuka na tlač, PDF z prehliadača, bez novej závislosti.\nNa čo sa pozrieť:\n1. ADR-0043: schváliť tlač z prehliadača, alebo vybrať serverové PDF (fpdf2/reportlab alebo WeasyPrint) – alternatívy v ADR.\n2. Logo: iba PNG/JPG podľa podpisu súboru, do 1 MB, servované s nosniff a no-store.\n3. Nastavenia smie meniť každý prihlásený (výber „kto mení“ ako pri Parametroch); oprávnenie podľa rolí čaká na otázky 51–53.\n4. Modul Laser vypnutý skryje iba odkaz v navigácii; trasy /laser ostávajú dostupné.\nTesty: 492 passed, 0 failed, 0 skipped (jsonschema 4.26).",
+  "zavaznost": "dolezite",
+  "vetva": "feature/nastavenia-firmy",
+  "commit": null,
+  "subory": [
+    "scripts/web/firma_ui.py",
+    "adr/ADR-0043_Quote_print_and_PDF.md",
+    "scripts/calc/firma.schema.json"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

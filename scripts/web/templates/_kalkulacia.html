@@ -191,7 +191,8 @@
       <tr class="group"><td colspan="10">{{ diel }}</td></tr>
       {% for o in ops %}{% set r = v.operacie[o.id] %}
       <tr>
-        <td>{{ o.proces }}{% if o.polozkaPonuky and o.polozkaPonuky != "Priame mzdy" %} <span class="chip">{{ o.polozkaPonuky }}</span>{% endif %}</td>
+        <td>{{ o.proces }}{% if o.polozkaPonuky and o.polozkaPonuky != "Priame mzdy" %} <span class="chip">{{ o.polozkaPonuky }}</span>{% endif %}
+          {% set koop = firma_kooperacia(o.proces) %}{% if koop and o.polozkaPonuky != "Kooperácia" %} <span class="chip warn" title="Nastavenia firmy: „{{ koop }}“ ide vždy do kooperácie (otázka 39)">firma: kooperácia</span>{% endif %}</td>
         {% set nast = o.get("casNastaveniaMin") %}
         <td class="num"><input class="num" type="text" inputmode="decimal" name="hodnota" value="{{ nast|cas if nast is not none else '' }}" placeholder="–"
              aria-label="Čas nastavenia, {{ diel }}, {{ o.proces }}" hx-post="/zakazka/{{ jobRef }}/operacia/{{ o.id }}/nastavenie" hx-trigger="change" {{ hx|safe }}></td>

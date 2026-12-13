@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261213T125837Z-agent-kontrola-nastavenia-firmy-a-ponuka-n",
+  "cas": "2026-12-13T12:58:37Z",
+  "autor": "agent",
+  "pre": "marco",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: Nastavenia firmy a ponuka na tlač (otázky 38, 39, 49, 54–59)",
+  "text": "Čo sa mení:\n1. Nová stránka Nastavenia: údaje firmy a logo, DPH (platca, sadzba so zdrojom), platnosť a podmienky ponuky, operácie vždy v kooperácii, normy a knihy firmy, stroje dielne, modul Laser.\n2. Ponuka na tlač a do PDF: tlačidlo „Tlač / PDF“ v ponuke. Množstvo, cena za jednotku, spolu; bez DPH, DPH a s DPH pre platcu.\n3. V kalkulácii upozornenie „firma: kooperácia“ a na stránke Parametre „potrebná norma“ pri hodnote zo normy, ktorú firma nemá.\nNa čo sa pozrieť:\n1. Návrh podmienok ponuky podľa bežnej praxe je na stránke Nastavenia (bez čísel). Prečítaj ho a uprav, EOS ho sám neuloží.\n2. Ponuku si raz vytlač do PDF a povedz, čo na nej chýba alebo prebýva.\n3. Na stránke Parametre majú teraz „potrebná norma“ aj navrhnuté hodnoty s EN 10210-2 a EN 10029, kým ich nezapíšeš do Noriem a kníh firmy (ak ich máte).\nTesty: 492 passed, 0 failed, 0 skipped.",
+  "zavaznost": "dolezite",
+  "vetva": "feature/nastavenia-firmy",
+  "commit": null,
+  "subory": [
+    "scripts/web/templates/nastavenia.html",
+    "scripts/web/templates/ponuka_tlac.html",
+    "scripts/calc/firma.py"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

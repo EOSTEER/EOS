@@ -1,6 +1,6 @@
 # ADR-0042 - Nastavenia firmy
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-12-13  
 **Decided by:** Chief Engineering Knowledge Architect (čo patrí do nastavení firmy: spoločný dotazník, otázky 38, 39, 48, 49, 55–59, 66); Software Architect (kde a ako sa ukladajú)  
 
@@ -21,8 +21,6 @@ Marco v spoločnom dotazníku (2026-12-12) opakovane povedal, že **EOS nemá by
 Dnes sú tieto veci rozhádzané: parametre a vzorce v `parametre.json` (ADR-0034), sadzby laseru v profiloch (ADR-0036), oprávnenia v premenných prostredia servera (ADR-0030, PR #52), údaje firmy a DPH nikde. Otázku 6 (oddelenie údajov viacerých firiem) Marco zodpovedal tak, že EOS sa raz bude predávať iným firmám, ale dnes ju používa jedna.
 
 ## Decision
-
-Návrh:
 
 1. **Jeden súbor nastavení firmy** `intake/_eos/firma.json` (mimo gitu, ako kalkulácie a parametre) s vlastnou JSON Schema `scripts/calc/firma.schema.json`. Časti: `udaje` (otázka 58), `dph` (55), `podmienkyPonuky` (56), `dielna.stroje` (38), `kooperaciaVzdy` (39), `zdrojeFirmy` (48, 49), `moduly.laser` (59).
 2. **Stránka Nastavenia firmy** v UI s formulármi pre každú časť. Zmena sa zapíše s menom a časom do histórie v súbore, rovnako ako zmeny parametrov.
@@ -66,3 +64,4 @@ Pri prvej ďalšej firme, ktorá má EOS používať, alebo po implementácii ce
 | Date | Change |
 | --- | --- |
 | 2026-12-13 | Návrh (Claude) podľa odpovedí Marca z 2026-12-12; implementácia až po schválení |
+| 2026-12-13 | Schválené Software Architectom (Robino) v chate; implementácia vo vetve `feature/nastavenia-firmy` |

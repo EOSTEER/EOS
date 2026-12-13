@@ -1,9 +1,13 @@
 # Index dokumentácie EOS
 
+## Nastavenia firmy a ponuka (2026-12-13)
+
+- [ADR-0042: nastavenia firmy](../adr/ADR-0042_Company_settings.md) (Accepted)
+- [ADR-0043: cenová ponuka na tlač a do PDF](../adr/ADR-0043_Quote_print_and_PDF.md) (Draft)
+
 ## Odpovede Marca v kóde (2026-12-13)
 
 - Čas nastavenia stroja (otázka 40), laser: príprava a minimum raz za zákazku (71), netto plocha (60): `CHANGELOG.md`
-- [ADR-0042: nastavenia firmy](../adr/ADR-0042_Company_settings.md) (Draft)
 - [Doplňujúci dotazník pre Marca](handoff/2026-12-13_doplnujuce-otazky_otazky.md) (2026-12-13)
 
 ## Odpovede Marca v kóde (2026-12-12)

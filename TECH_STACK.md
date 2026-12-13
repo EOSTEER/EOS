@@ -31,6 +31,8 @@ Jedno miesto, kde človek aj AI agent zistí, **na čom sa EOS programuje, čo j
 
 > **Návrh – modul EOS Laser (ADR-0036, ADR-0037, Draft):** kalkulačka a diely laseru v `scripts/calc/` a `scripts/web/laser_ui.py` iba so štandardnou knižnicou a existujúcimi závislosťami `.[ui]`; údaje z PDF výkresov preberá z vyťaženia výkresu (ADR-0034), sám Claude nevolá. Bez novej závislosti.
 
+> **Návrh – ponuka na tlač a do PDF (ADR-0043, Draft):** stránka ponuky na tlač v `scripts/web/` (Jinja, CSS pre A4); PDF vytvorí prehliadač používateľa. Bez novej závislosti. Serverové PDF je samostatné rozhodnutie.
+
 > **Návrh – logy na serveri (ADR-0031, Draft):** Grafana OSS, Loki a Grafana Alloy ako služby systemd z `apt.grafana.com` na serveri EOS, iba cez Tailscale. Nie sú to závislosti Pythonu ani súčasť kódu EOS. Pred schválením ADR sa neinštalujú.
 
 Etapu mení Software Architect (IT strana) po dohode s Chief Engineering Knowledge Architect. Agent nesmie použiť technológiu z neskoršej etapy ani „na skúšku“.
@@ -139,3 +141,4 @@ py -m venv .venv
 | 2026-12-05 | 0.2 | 7 | Claude (návrh) | ADR-0038 Draft: hľadanie cien z EOS chatu cez existujúci nástroj ADR-0024, bez novej závislosti |
 | 2026-12-05 | 0.2 | 6 | Claude (návrh) | ADR-0036/0037 Draft: modul EOS Laser bez novej závislosti; údaje z PDF preberá z vyťaženia výkresu (ADR-0034) |
 | 2026-12-09 | 0.2 | 8 | Claude (návrh) | ADR-0039 Draft: zakrytie pečiatky cez existujúcu `.[pdf]`, bez novej závislosti |
+| 2026-12-13 | 0.2 | 9 | Claude (návrh) | ADR-0043 Draft: cenová ponuka na tlač, PDF z prehliadača, bez novej závislosti |
