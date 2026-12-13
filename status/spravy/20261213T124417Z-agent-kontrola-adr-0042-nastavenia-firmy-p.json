@@ -1,0 +1,22 @@
+{
+  "formatVersion": "0.1.0",
+  "id": "20261213T124417Z-agent-kontrola-adr-0042-nastavenia-firmy-p",
+  "cas": "2026-12-13T12:44:17Z",
+  "autor": "agent",
+  "pre": "robino",
+  "typ": "kontrola",
+  "stav": "otvorene",
+  "tema": "Kontrola: ADR-0042 nastavenia firmy, PR nad PR #52",
+  "text": "Čo sa mení: otázky Marca 40, 60, 71 v kóde a ADR-0042 (Draft). Vetva je postavená na PR #52; po jeho zlúčení sa base prepne na main.\nNa čo sa pozrieť:\n1. ADR-0042: jeden súbor nastavení firmy intake/_eos/firma.json so schémou a stránka v UI; jedna firma na inštaláciu s firmaId pre neskoršie rozdelenie (otázka 6 samostatne). Treba schváliť pred implementáciou.\n2. Nové pole kalkulácie operacie[].casNastaveniaMin (staršie súbory platia ďalej).\n3. laser.job_total mení cenu zákazky s viacerými dielmi aj ceny za kus v ponuke z laserových dielov (príprava a minimum raz za zákazku).\n4. Laser calculate odmietne spotrebu „net“ bez netto plochy (predtým tichá nula kg).\nTesty: 481 passed, 0 failed, 0 skipped (jsonschema 4.26).",
+  "zavaznost": "dolezite",
+  "vetva": "feature/cas-nastavenia",
+  "commit": null,
+  "subory": [
+    "adr/ADR-0042_Company_settings.md",
+    "scripts/calc/laser.py",
+    "scripts/calc/kalkulacia.schema.json"
+  ],
+  "odpovedNa": null,
+  "vyriesil": null,
+  "vyriesene": null
+}

@@ -41,6 +41,7 @@ GENERAL = {
 COMMERCIAL = {"markup": "Prirážka na náklad", "margin": "Cieľová marža z predajnej ceny"}
 MODES = {"internal": "Vlastná výroba (sadzby stroja)", "external": "Externý dodávateľ (jeho cena)"}
 USAGE = {"bbox": "Obdĺžnik dielu + medzera", "net": "Netto plocha × koeficient odpadu"}
+DEFAULT_USAGE = "net"  # spoločný dotazník, otázka 60: spotreba plechu = netto plocha × koeficient odpadu
 
 
 def empty_rates() -> dict:
@@ -175,7 +176,35 @@ def _finish(vals: _Values, cost_lines: list[dict], once_lines: list[dict], quant
         total = minimum
     return {"ok": True, "missing": [], "used": vals.used, "lines": lines, "costEur": cost, "commercial": commercial,
             "totalEur": total, "perPieceEur": total / quantity, "quantity": quantity, "vatPercent": vat,
+            "setupEur": setup, "minimumEur": minimum,
             "totalWithVatEur": total * (1 + vat / 100) if vat is not None else None, **extra}
+
+
+ONCE_KEYS = ("setup", "minimum")  # riadky, ktoré sa v zákazke počítajú raz, nie pri každom diele
+
+
+def job_total(results: dict[str, dict | None]) -> dict:
+    """Cena zákazky s viacerými dielmi: príprava a minimum raz za celú zákazku (spoločný dotazník, otázka 71).
+
+    Každý diel prispeje svojou cenou bez prípravy a doplatku do minima. Pripočíta sa jedna príprava (najvyššia
+    z profilov dielov) a ak je súčet pod minimom (najvyšším z profilov), jeden doplatok. Príprava a doplatok sa
+    rozložia na diely podľa ich podielu na cene a tým do ceny za kus (otázka 61: príprava sa rozloží do kusov)."""
+    ok = {pid: r for pid, r in results.items() if r and r.get("ok")}
+    if not ok:
+        return {"ok": False, "totalEur": 0.0, "parts": {}}
+    var = {pid: sum(x["eur"] for x in r["lines"] if x["key"] not in ONCE_KEYS) for pid, r in ok.items()}
+    setups = {r["setupEur"] for r in ok.values()}
+    setup, minimum = max(setups), max(r["minimumEur"] for r in ok.values())
+    subtotal = sum(var.values()) + setup
+    surcharge = max(0.0, minimum - subtotal)
+    once, base = setup + surcharge, sum(var.values())
+    parts = {}
+    for pid, r in ok.items():
+        share = var[pid] / base if base > 0 else 1 / len(ok)
+        total = var[pid] + once * share
+        parts[pid] = {"totalEur": total, "perPieceEur": total / r["quantity"]}
+    return {"ok": True, "setupEur": setup, "minimumEur": minimum, "surchargeEur": surcharge,
+            "totalEur": subtotal + surcharge, "parts": parts, "setupsDiffer": len(setups) > 1}
 
 
 def _check_inputs(quantity: int, bends: int, usage: str = "bbox") -> None:
@@ -225,6 +254,8 @@ def calculate(geometry: dict, rates: dict, material_id: str, thickness_mm: float
         return _fail(vals.missing, vals.used)
     if speed <= 0:
         return _fail([f"Rýchlosť rezu – {th_label} (musí byť väčšia ako 0)"], vals.used)
+    if usage == "net" and not geometry.get("netAreaMm2"):
+        return _fail(["Netto plocha dielu (pri spotrebe „netto plocha“)"], vals.used)
     cut_min = geometry["cutLengthMm"] / 1000 / speed
     pierce_min = geometry["pierces"] * pierce / 60
     rapid_min = geometry["pierces"] * rapid / 60

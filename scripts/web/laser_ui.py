@@ -140,7 +140,7 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
              next_quote_number=None, gmail_provider=None) -> None:
     laser_dir = intake / "_eos" / "laser"
     profiles, jobs = PR.Profiles(laser_dir), LP.LaserJobs(laser_dir)
-    sablony.env.globals.update(LASER_GENERAL=L.GENERAL, LASER_USAGE=L.USAGE, LASER_SOURCES=SOURCES,
+    sablony.env.globals.update(LASER_GENERAL=L.GENERAL, LASER_USAGE=L.USAGE, LASER_DEFAULT_USAGE=L.DEFAULT_USAGE, LASER_SOURCES=SOURCES,
                                LASER_COMMERCIAL=L.COMMERCIAL, LASER_MODES=L.MODES, LASER_STATUS=LP.STATUS,
                                LASER_CLASS=LP.CLASSIFICATION, LASER_VALUES=LP.VALUES, LASER_KINDS=PR.KINDS,
                                LASER_PURPOSES=PK.PURPOSES, LASER_REQUIRED=LP.REQUIRED, laser_status=LP.status)
@@ -247,7 +247,10 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
         except ValueError:
             errors.append("Počet kusov, ohyby a hrúbka musia byť nezáporné čísla.")
             qty, bends, thickness = 1, 0, None
-        usage = f.get("spotreba") if f.get("spotreba") in L.USAGE else "bbox"
+        # Predvolene netto plocha (otázka 60), ale iba keď je plocha známa; inak obdĺžnik.
+        usage = f.get("spotreba") if f.get("spotreba") in L.USAGE else (
+            L.DEFAULT_USAGE if geo and geo.get("netAreaMm2") else "bbox")
+        f.setdefault("spotreba", usage)
         commercial = f.get("obchod") if f.get("obchod") in L.COMMERCIAL else "markup"
         if geo and thickness and f.get("material"):
             result = L.calculate(geo, rates, f["material"], thickness, qty, bends, usage, commercial)
@@ -401,14 +404,15 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
         results = {p["id"]: part_result(p) for p in job["parts"]}
         suppliers = sorted((s for s in prevadzka.list("dodavatelia") if s.get("email")),
                            key=lambda s: (s.get("name") or "").casefold()) if prevadzka else []
-        total = sum(r["totalEur"] for r in results.values() if r and r.get("ok"))
+        spolu = L.job_total(results)  # príprava a minimum raz za zákazku (otázka 71)
+        total = spolu["totalEur"]
         mat_names = {}
         for p in job["parts"]:
             mid = LP.value(p, "material")
             mats = (rates_for(p) or {}).get("materials", [])
             mat_names[p["id"]] = next((m["name"] for m in mats if m["id"] == mid), mid)
         return sablony.TemplateResponse(request, "laser_zakazka.html", {"mat_names": mat_names,
-            "active": "zakazky", "z": z, "job": job, "results": results, "total": total,
+            "active": "zakazky", "z": z, "job": job, "results": results, "total": total, "spolu": spolu,
             "suppliers": suppliers, "comparison": PK.compare_offers(job), "msg": msg or [], "err": err or [],
             "kto": who(request), "ai_allowed": ai_allowed(z), "cam_dir": os.environ.get("EOS_LASER_CAM_DIR"),
             "counts": {s: sum(1 for p in job["parts"] if LP.status(p) == s) for s in LP.STATUS}},
@@ -613,9 +617,11 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
             "id": P.new_id("cp"), "number": next_quote_number(prevadzka) if next_quote_number else "",
             "status": "draft", "subject": (z.get("nazov") or job_ref)[:300], "jobRef": job_ref, "items": [],
             "notes": f"Laserové diely z EOS {job_ref}. Cena je návrh, pred odoslaním skontroluj."}
+        spolu = L.job_total({p["id"]: r for p, r in priced})  # príprava a minimum raz za zákazku (otázka 71)
         refs = tuple(f"{job_ref}/{p['id']}@" for p, _ in priced)
         items = [i for i in quote.get("items", []) if not str(i.get("laserPart") or "").startswith(refs)]
-        for p, r in priced:
+        for p, _ in priced:
+            r = spolu["parts"][p["id"]]
             rates = rates_for(p) or {}
             prof = rates.get("profile") or {}
             mat = next((m["name"] for m in rates.get("materials", []) if m["id"] == LP.value(p, "material")),

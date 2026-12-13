@@ -65,3 +65,9 @@ Návrh. Do `main` až po schválení tohto ADR a ADR-0036.
 ## Review Date
 
 Po odpovediach Marca na dotazník, najneskôr pred zlúčením vetvy `feat/laser-kalkulacka`.
+
+## Change History
+
+| Date | Change |
+| --- | --- |
+| 2026-12-13 | Príprava zákazky a doplatok do minima sa počítajú raz za celú zákazku (spoločný dotazník, otázka 71), nie pri každom diele; rozložia sa do cien dielov podľa ich podielu (otázka 61). Pri rôznych profiloch sa použije najvyššia príprava a najvyššie minimum. (Claude) |

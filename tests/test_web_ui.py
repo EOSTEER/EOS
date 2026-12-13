@@ -101,6 +101,18 @@ class WebUiTests(unittest.TestCase):
         self.assertEqual(self.client.post(f"/zakazka/JOB-2026-9001/material/{m_id}/nakup", data={"sposob": "x"}).status_code, 422)
         self.assertEqual(self.client.post("/zakazka/JOB-2026-9001/material/M99/nakup", data={"sposob": "presna_dlzka"}).status_code, 404)
 
+    def test_setup_time_is_edited_per_operation(self):
+        """Otázka 40: čas nastavenia sa zadáva pri operácii, prázdne pole ho zruší."""
+        r = self.client.post("/zakazka/JOB-2026-9001/operacia/O1/nastavenie", data={"hodnota": "25,5"})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("Nastavenie (min)", r.text)
+        self.assertEqual(self.stored()["operacie"][0]["casNastaveniaMin"], 25.5)
+        self.assertIn("nie je nezáporné číslo",
+                      self.client.post("/zakazka/JOB-2026-9001/operacia/O1/nastavenie", data={"hodnota": "-1"}).text)
+        self.client.post("/zakazka/JOB-2026-9001/operacia/O1/nastavenie", data={"hodnota": ""})
+        self.assertIsNone(self.stored()["operacie"][0]["casNastaveniaMin"])
+        self.assertEqual(self.client.post("/zakazka/JOB-2026-9001/operacia/O99/nastavenie", data={"hodnota": "1"}).status_code, 404)
+
     def test_actual_times_follow_company_permission(self):
         """Otázka 41: zapisovať skutočné časy smie iba rola s oprávnením (EOS_ACTUAL_TIMES); bez nastavenia každý."""
         import os

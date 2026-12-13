@@ -55,3 +55,9 @@ Návrh. Implementácia je pripravená vo vetve `feat/laser-kalkulacka`; do `main
 ## Review Date
 
 Po prvých 20 cenách porovnaných so skutočne vyrobenými zákazkami alebo pri aktivácii etapy C, podľa toho, čo nastane skôr.
+
+## Change History
+
+| Date | Change |
+| --- | --- |
+| 2026-12-13 | Predvolená spotreba plechu je netto plocha × koeficient odpadu (spoločný dotazník, otázka 60), iba keď je plocha známa; bez plochy sa netto nepočíta. Ručne zadaný diel a diel iba s PDF ostávajú pri obdĺžniku. (Claude) |

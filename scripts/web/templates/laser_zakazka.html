@@ -61,11 +61,12 @@
         <td class="num">{{ num(p["values"].cutLengthMm.value, 0) if p["values"].cutLengthMm.value is not none else "–" }}</td>
         <td><span class="chip {{ LASER_STATUS[st][2] }}" title="{{ LASER_STATUS[st][1] }}">{{ LASER_STATUS[st][0] }}</span></td>
         <td class="small">{{ "dodávateľ" if p.pricing.mode == "external" else "vlastná" }}</td>
-        <td class="num">{% if r and r.ok %}{{ num(r.perPieceEur) }}{% elif r %}<span class="chip bad" title="{{ r.missing|join(', ') }}">chýba</span>{% else %}–{% endif %}</td>
-        <td class="num">{% if r and r.ok %}{{ num(r.totalEur) }}{% else %}–{% endif %}</td></tr>
+        {% set rz = spolu.parts.get(p.id) %}
+        <td class="num">{% if rz %}{{ num(rz.perPieceEur) }}{% elif r %}<span class="chip bad" title="{{ r.missing|join(', ') }}">chýba</span>{% else %}–{% endif %}</td>
+        <td class="num">{% if rz %}{{ num(rz.totalEur) }}{% else %}–{% endif %}</td></tr>
     {% endfor %}
     </tbody>
-    <tfoot><tr><td colspan="11">Spolu za diely s úplnou cenou (každý diel nesie vlastnú prípravu a minimum)</td><td class="num">{{ num(total) }}</td></tr></tfoot>
+    <tfoot><tr><td colspan="11">Spolu za diely s úplnou cenou: príprava {{ num(spolu.setupEur) if spolu.ok else "–" }} € raz za zákazku{% if spolu.ok and spolu.surchargeEur %}, doplatok do minima {{ num(spolu.surchargeEur) }} €{% endif %}; v cene dielu je rozložená podľa jeho podielu{% if spolu.setupsDiffer %} <span class="chip warn" title="Diely majú profily s inou prípravou; použila sa najvyššia.">rôzne profily</span>{% endif %}</td><td class="num">{{ num(total) }}</td></tr></tfoot>
   </table></div>
   <form method="post" action="/zakazka/{{ z.jobRef }}/laser/do-ponuky" class="laser-save" style="margin-top:12px">
     <label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>

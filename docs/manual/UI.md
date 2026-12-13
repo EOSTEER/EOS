@@ -164,6 +164,7 @@ Podrobný návod so snímkami je priamo v aplikácii: **Laser → Návod** (`/la
 - **Dopyt dodávateľom** pripraví balík a v Gmaile koncept e-mailu s prílohou pre každého vybraného dodávateľa. Nič sa neodošle samo.
 - **Údaje z PDF**: ak je pre zákazku vyťaženie výkresov (ADR-0034, iba s povoleným AI v manifeste), tlačidlo v detaile dielu z neho navrhne hrúbku, rozmery, počet a názov; prevezmeš iba to, čo potvrdíš.
 - **Skutočné časy** z CAM alebo stroja načítaš z CSV (`partNumber;revision;cutTimeMinPerPiece`); detail dielu ukáže odchýlku od odhadu.
+- Príprava zákazky a doplatok do minima sa počítajú **raz za celú zákazku** a sú rozložené v cene každého dielu (otázka 71). Spotreba plechu je predvolene netto plocha × koeficient odpadu, ak je plocha známa (otázka 60).
 - Na serveri: `EOS_LASER_APPROVERS` a `EOS_LASER_RATES` (zoznam e-mailov oddelený čiarkou) obmedzia schválenie a zmenu sadzieb; `EOS_LASER_CAM_DIR` je priečinok, kam sa rozbalí interný výrobný balík. Prehľad všetkých oprávnení je v `docs/manual/SERVER.md` (Oprávnenia).
 
 ### Pečiatka pred odoslaním do AI (ADR-0039, návrh)
@@ -178,6 +179,10 @@ Claude nesmie vidieť rohovú pečiatku ani titulný blok výkresu. Pri zákazke
 - **potvrdiť** pri riadku alebo **Potvrdiť riadky, kde kontrola sedí** v paneli. **Prečítať výkresy znova** nahradí iba nepotvrdené riadky.
 - **Chýba CAD model** (výkres naň odkazuje pre chýbajúce kóty, otázka 20): návrh sa zastaví („Návrh zastavený: chýba CAD model“) a do kalkulácie nič nepribudne. Vypýtaj model od zákazníka a nahraj ho do **Modely**; EOS potom zopakuje kontroly bez nového čítania výkresov a návrh dokončí.
 - **Spôsob nákupu** tyče a rúry vyberieš pri riadku materiálu: celá dĺžka (zvyšok zapíš do skladu) alebo presná dĺžka (nareže dodávateľ), otázka 26.
+
+### Čas nastavenia stroja (otázka 40)
+
+Pri operácii je stĺpec **Nastavenie (min)**: čas nastavenia stroja raz za zákazku, nezávisle od počtu kusov. Prázdne pole znamená, že nastavenie nie je oddelené a je v čase na kus. Pri kalkulácii **podľa podobnej zákazky** s iným množstvom sa prepočíta iba čas na kus; nastavenie ostane.
 
 ### Dôvernosť zákazky (otázka 13)
 

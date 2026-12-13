@@ -183,15 +183,18 @@
   <p class="small muted">Čas na kus a počet kusov uprav priamo v tabuľke; po opustení poľa sa kalkulácia uloží a prepočíta.</p>
   <div class="tbl">
   <table>
-    <thead><tr><th>Proces</th><th class="num">Čas na kus (min)</th><th class="num">Ks</th><th class="num">Min spolu</th><th class="num">Sadzba €/h</th><th class="num">Cena €</th><th class="num">Skutočne min/ks</th><th>Bunka v Exceli</th><th><span class="sr-only">Odstrániť</span></th></tr></thead>
+    <thead><tr><th>Proces</th><th class="num" title="Raz za zákazku, nezávisle od počtu kusov">Nastavenie (min)</th><th class="num">Čas na kus (min)</th><th class="num">Ks</th><th class="num">Min spolu</th><th class="num">Sadzba €/h</th><th class="num">Cena €</th><th class="num">Skutočne min/ks</th><th>Bunka v Exceli</th><th><span class="sr-only">Odstrániť</span></th></tr></thead>
     <tbody>
     {% for diel in diely %}
       {% set ops = k.operacie|selectattr("diel", "equalto", diel)|list %}
       {% if ops %}
-      <tr class="group"><td colspan="9">{{ diel }}</td></tr>
+      <tr class="group"><td colspan="10">{{ diel }}</td></tr>
       {% for o in ops %}{% set r = v.operacie[o.id] %}
       <tr>
         <td>{{ o.proces }}{% if o.polozkaPonuky and o.polozkaPonuky != "Priame mzdy" %} <span class="chip">{{ o.polozkaPonuky }}</span>{% endif %}</td>
+        {% set nast = o.get("casNastaveniaMin") %}
+        <td class="num"><input class="num" type="text" inputmode="decimal" name="hodnota" value="{{ nast|cas if nast is not none else '' }}" placeholder="–"
+             aria-label="Čas nastavenia, {{ diel }}, {{ o.proces }}" hx-post="/zakazka/{{ jobRef }}/operacia/{{ o.id }}/nastavenie" hx-trigger="change" {{ hx|safe }}></td>
         <td class="num">{% call hodnota("operacie", o, diel ~ ", " ~ o.proces) %}<input class="num" type="text" inputmode="decimal" name="casNaKusMin" value="{{ o.casNaKusMin|cas }}"
              aria-label="Čas na kus, {{ diel }}, {{ o.proces }}" hx-post="/zakazka/{{ jobRef }}/operacia/{{ o.id }}" hx-trigger="change" {{ hx|safe }}>{% endcall %}</td>
         <td class="num">{{ pole("operacie", o, "kusov", "Kusov, " ~ diel ~ ", " ~ o.proces) }}</td>
@@ -206,11 +209,11 @@
         <td><span class="mono small muted">{{ o.zdrojBunka or "" }}</span></td>
         <td>{{ zmaz("operacie", o, "operáciu " ~ o.proces ~ " (" ~ diel ~ ")") }}</td>
       </tr>
-      {{ rozpis_riadok("operacie", o, 9) }}
+      {{ rozpis_riadok("operacie", o, 10) }}
       {% endfor %}
       {% endif %}
     {% endfor %}
-    {% if not k.operacie %}<tr><td colspan="9" class="muted">Zatiaľ bez operácií.</td></tr>{% endif %}
+    {% if not k.operacie %}<tr><td colspan="10" class="muted">Zatiaľ bez operácií.</td></tr>{% endif %}
     </tbody>
   </table>
   </div>

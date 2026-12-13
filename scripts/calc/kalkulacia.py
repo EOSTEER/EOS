@@ -61,11 +61,13 @@ def vypocitaj(kalkulacia: dict, *, jednotna_sadzba: float | None = None) -> dict
     minuty = 0.0
     for op in kalkulacia["operacie"]:
         sadzba = sadzba_operacie(kalkulacia, op, jednotna_sadzba)
-        minut = op["casNaKusMin"] * op["kusov"]
+        # Čas nastavenia stroja sa počíta raz za zákazku, čas na kus krát počet kusov (otázka 40).
+        nastavenie = op.get("casNastaveniaMin") or 0.0
+        minut = nastavenie + op["casNaKusMin"] * op["kusov"]
         cena = minut / 60 * sadzba
         minuty += minut
         pripocitaj(op.get("polozkaPonuky") or PRACA, cena)
-        operacie.append({"id": op["id"], "minutSpolu": minut, "sadzba": sadzba, "cena": cena,
+        operacie.append({"id": op["id"], "minutSpolu": minut, "nastavenieMin": nastavenie, "sadzba": sadzba, "cena": cena,
                          "inaSadzba": op.get("sadzbaEurH") is not None and jednotna_sadzba is None})
 
     for m in kalkulacia["material"]:
@@ -188,7 +190,8 @@ def prazdna(job_ref: str, *, nazov: str | None, mnozstvo: float, praca_eur_h: fl
 
 def skopiruj(zdroj: dict, job_ref: str, *, nazov: str | None, mnozstvo: float) -> dict:
     """Kalkulácia novej zákazky podľa staršej. Kusy operácií, kg materiálu a kusy nákupu
-    sa prepočítajú pomerom množstiev; ďalšie položky (dokumentácia, doprava…) ostanú.
+    sa prepočítajú pomerom množstiev; čas nastavenia stroja ostáva raz za zákazku (otázka 40);
+    ďalšie položky (dokumentácia, doprava…) ostanú.
     Výsledok nesie upozornenie, že pomer treba overiť – nie je to technologické pravidlo."""
     k = deepcopy(zdroj)
     pomer = mnozstvo / zdroj["mnozstvo"]
@@ -205,7 +208,10 @@ def skopiruj(zdroj: dict, job_ref: str, *, nazov: str | None, mnozstvo: float) -
         "kod": "kopia",
         "text": (f"Skopírované z {zdroj['jobRef']} ({cas_sk(zdroj['mnozstvo'])} ks → {cas_sk(mnozstvo)} ks). "
                  "Kusy operácií, kg materiálu a kusy nákupu sú prepočítané pomerom množstiev; "
-                 "časy na kus, sadzby a ceny sú prevzaté. Over ich podľa výkresov tejto zákazky."),
+                 "časy na kus, časy nastavenia (raz za zákazku), sadzby a ceny sú prevzaté. "
+                 + ("Operácie bez oddeleného času nastavenia ho majú v čase na kus, pri inom množstve "
+                    "sa preto prepočíta aj nastavenie. " if any(o.get("casNastaveniaMin") is None for o in k["operacie"]) else "")
+                 + "Over ich podľa výkresov tejto zákazky."),
         "bunka": None, "dopadEur": None}]
     return k
 

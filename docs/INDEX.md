@@ -1,5 +1,10 @@
 # Index dokumentácie EOS
 
+## Odpovede Marca v kóde (2026-12-13)
+
+- Čas nastavenia stroja (otázka 40), laser: príprava a minimum raz za zákazku (71), netto plocha (60): `CHANGELOG.md`
+- [ADR-0042: nastavenia firmy](../adr/ADR-0042_Company_settings.md) (Draft)
+
 ## Odpovede Marca v kóde (2026-12-12)
 
 - Chýbajúci CAD model zastaví návrh (otázka 20), výrobná a predajná cena s koeficientom (36), spôsob nákupu (26), oprávnenia na ceny a skutočné časy (28, 41), dôvernosť zákazky v UI (13): `CHANGELOG.md`

@@ -167,7 +167,7 @@ def add_drawing(job: dict, part_number: str, revision: str, file_info: dict, ana
         n = max((int(x["id"][2:]) for x in job["parts"]), default=0) + 1
         p = {"id": f"P-{n:03d}", "partNumber": part_number, "revision": revision, "file": None, "geometry": None,
              "issues": [], "cadRequired": False, "values": {k: extracted(unit=v[1]) for k, v in VALUES.items()},
-             "pricing": {"mode": "internal", "profileId": None, "commercial": "markup", "usage": "bbox", "offer": None},
+             "pricing": {"mode": "internal", "profileId": None, "commercial": "markup", "usage": "net", "offer": None},
              "overrides": [], "approval": None, "quoted": None, "exported": [], "revisions": []}
         job["parts"].append(p)
         message = f"Nový diel {part_number}."

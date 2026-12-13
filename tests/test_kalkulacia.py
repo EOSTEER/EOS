@@ -153,6 +153,22 @@ class UpravyBezExceluTests(unittest.TestCase):
         self.assertEqual([u["kod"] for u in k["upozornenia"]], ["kopia"])
         self.assertEqual(zdroj["operacie"][0]["kusov"], 2)  # vzor sa nezmenil
 
+    def test_setup_time_once_per_job_and_kept_when_copying(self):
+        """Otázka 40: čas nastavenia stroja raz za zákazku; pri kópii s iným množstvom sa prepočíta iba čas na kus."""
+        zdroj = fiktivna_kalkulacia()
+        o_id = zdroj["operacie"][0]["id"]
+        pred = K.vypocitaj(zdroj)["operacie"][o_id]["minutSpolu"]
+        k = K.zmen(zdroj, f"operacie.{o_id}.casNastaveniaMin", 30.0)
+        self.assertEqual(K.chyby_formatu(k), [])
+        po = K.vypocitaj(k)["operacie"][o_id]
+        self.assertEqual((po["minutSpolu"], po["nastavenieMin"]), (pred + 30, 30))
+        kopia = K.skopiruj(k, "JOB-2026-9003", nazov="Kópia", mnozstvo=k["mnozstvo"] * 3)
+        o = kopia["operacie"][0]
+        self.assertEqual(o["casNastaveniaMin"], 30.0)
+        self.assertEqual(K.vypocitaj(kopia)["operacie"][o_id]["minutSpolu"], 30 + o["casNaKusMin"] * o["kusov"])
+        self.assertIn("raz za zákazku", kopia["upozornenia"][0]["text"])
+        self.assertIn("bez oddeleného času nastavenia", kopia["upozornenia"][0]["text"])  # ostatné operácie ho nemajú
+
 
 @unittest.skipIf(openpyxl is None, "openpyxl nie je nainštalované (pip install -e .[import])")
 class ImportTests(unittest.TestCase):

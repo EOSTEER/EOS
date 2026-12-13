@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Odpovede Marca z 2026-12-12 (otázky 40, 60, 71) a návrh ADR-0042 - 2026-12-13
+
+- **Čas nastavenia stroja oddelený od času na kus** (otázka 40): pri operácii pole „Nastavenie (min)“ (`casNastaveniaMin`), počíta sa raz za zákazku. Kópia kalkulácie s iným množstvom prepočíta iba čas na kus; pri operáciách bez oddeleného nastavenia na to upozorní.
+- **Laser – príprava a minimum raz za zákazku** (otázka 71, ADR-0037): `laser.job_total` pripočíta jednu prípravu a jeden doplatok do minima za celú zákazku a rozloží ich do cien dielov podľa podielu (otázka 61). Platí v prehľade dielov aj v ponuke z laserových dielov.
+- **Laser – spotreba plechu** (otázka 60, ADR-0036): predvolene netto plocha × koeficient odpadu, keď je plocha známa. Netto bez plochy kalkulačka odmietne (predtým by dala 0 kg plechu).
+- **[ADR-0042](adr/ADR-0042_Company_settings.md) Draft – nastavenia firmy** (otázky 38, 39, 48, 49, 55–59, 66): návrh jedného súboru nastavení firmy a stránky v UI. Implementácia až po schválení.
+- Testy: 475 → 481. Bez novej závislosti.
+
 ## Odpovede Marca v kóde (otázky 13, 14, 20, 26, 28, 36, 41) - 2026-12-12
 
 - **Chýbajúci CAD model zastaví návrh** (otázka 20): pri náleze `cad_chyba` sa návrh kalkulácie nevytvorí, stav je „Návrh zastavený: chýba CAD model“. Po nahratí modelu do Modely sa kontroly zopakujú bez nového volania AI a návrh sa dokončí (`navrh_kalkulacie.blokery`, `vytazenie_ui.po_zmene_podkladov`).
