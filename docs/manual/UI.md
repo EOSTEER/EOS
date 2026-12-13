@@ -180,6 +180,22 @@ Claude nesmie vidieť rohovú pečiatku ani titulný blok výkresu. Pri zákazke
 - **Chýba CAD model** (výkres naň odkazuje pre chýbajúce kóty, otázka 20): návrh sa zastaví („Návrh zastavený: chýba CAD model“) a do kalkulácie nič nepribudne. Vypýtaj model od zákazníka a nahraj ho do **Modely**; EOS potom zopakuje kontroly bez nového čítania výkresov a návrh dokončí.
 - **Spôsob nákupu** tyče a rúry vyberieš pri riadku materiálu: celá dĺžka (zvyšok zapíš do skladu) alebo presná dĺžka (nareže dodávateľ), otázka 26.
 
+### Nastavenia firmy (ADR-0042)
+
+Stránka **Nastavenia** (v navigácii vpravo). Každá časť má vlastné tlačidlo Uložiť a pýta sa, kto zmenu robí.
+
+- **Údaje firmy a logo** (PNG alebo JPG do 1 MB) pre hlavičku a pätu ponuky.
+- **DPH:** platca áno/nie a pri platcovi sadzba so zdrojom (zákon a jeho znenie). EOS sadzbu nemá v sebe.
+- **Cenová ponuka:** platnosť v dňoch a podmienky pod položkami. Kým podmienky nie sú vyplnené, stránka ukáže návrh podľa bežnej praxe na skopírovanie a úpravu.
+- **Operácie vždy v kooperácii:** jedna na riadok. V kalkulácii sa pri takej operácii ukáže „firma: kooperácia“, ak nie je v riadku Kooperácia.
+- **Normy a knihy firmy:** čo firma naozaj má. Hodnota so zdrojom N, ktorej normu firma nemá, má na stránke Parametre poznámku **potrebná norma**.
+- **Stroje dielne:** stroj, druh, limity a zdroj limitov.
+- **Moduly:** vypnutý Laser zmizne z navigácie.
+
+### Ponuka na tlač a do PDF (ADR-0043, návrh)
+
+V detaile ponuky je tlačidlo **Tlač / PDF**. Otvorí ponuku vo formáte A4 s logom a údajmi firmy, položkami (množstvo, cena za jednotku, spolu), súčtami s DPH podľa nastavení, platnosťou a podmienkami. **Tlačiť / uložiť ako PDF** otvorí tlač prehliadača; vyber „Uložiť ako PDF“ a vypni „Hlavičky a päty“. Keď v nastaveniach chýba názov, IČO alebo DPH, horná lišta (netlačí sa) na to upozorní.
+
 ### Čas nastavenia stroja (otázka 40)
 
 Pri operácii je stĺpec **Nastavenie (min)**: čas nastavenia stroja raz za zákazku, nezávisle od počtu kusov. Prázdne pole znamená, že nastavenie nie je oddelené a je v čase na kus. Pri kalkulácii **podľa podobnej zákazky** s iným množstvom sa prepočíta iba čas na kus; nastavenie ostane.

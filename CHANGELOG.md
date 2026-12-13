@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## Nastavenia firmy (ADR-0042) a ponuka na tlač (ADR-0043) - 2026-12-13
+
+- **ADR-0042 schválené** (Robino, 2026-12-13). Nová stránka **Nastavenia** (`/nastavenia`, `scripts/web/firma_ui.py`, súbor `intake/_eos/firma.json` so schémou `scripts/calc/firma.schema.json`): údaje firmy a logo (otázka 58), DPH so sadzbou a zdrojom (55), platnosť a podmienky ponuky s návrhom podľa bežnej praxe (56), operácie vždy v kooperácii (39), normy a knihy firmy (48, 49), stroje dielne s limitmi a zdrojom (38), modul Laser (59). Každá zmena s menom a časom.
+- **Ponuka na tlač a do PDF** (otázky 54–57, [ADR-0043](adr/ADR-0043_Quote_print_and_PDF.md) Draft): `/ponuka/{id}/tlac`, tlačidlo **Tlač / PDF** v ponuke. Množstvo, cena za jednotku a spolu; bez DPH, DPH a s DPH pre platcu, „Nie sme platcami DPH“ pre neplatcu. PDF vytvorí prehliadač, bez novej závislosti.
+- **Využitie nastavení:** modul Laser vypnutý → bez odkazu v navigácii; operácia z kooperácií firmy bez riadku Kooperácia → upozornenie v kalkulácii; hodnota triedy N s normou, ktorú firma nemá → „potrebná norma“ na stránke Parametre (otázka 49).
+- Testy: 481 → 492 (`tests/test_firma.py`). Bez novej závislosti.
+
 ## Odpovede Marca z 2026-12-12 (otázky 40, 60, 71) a návrh ADR-0042 - 2026-12-13
 
 - **Čas nastavenia stroja oddelený od času na kus** (otázka 40): pri operácii pole „Nastavenie (min)“ (`casNastaveniaMin`), počíta sa raz za zákazku. Kópia kalkulácie s iným množstvom prepočíta iba čas na kus; pri operáciách bez oddeleného nastavenia na to upozorní.

@@ -36,6 +36,7 @@
       {% if gmail %}<button type="submit" name="akcia" value="koncept">Uložiť a vytvoriť koncept v Gmaile</button>{% endif %}
       {% if gmail and can_send and q.status in ("draft", "gmail_draft") %}<button type="submit" name="akcia" value="nahlad-odoslania">Odoslať ponuku…</button>{% endif %}
       {% if q.status == "accepted" and not q.orderId %}<button type="submit" name="akcia" value="objednavka">Vytvoriť objednávku</button>{% endif %}
+      <a class="btn" href="/ponuka/{{ q.id }}/tlac" target="_blank" rel="noopener">Tlač / PDF</a>
       <button class="primary" type="submit" name="akcia" value="ulozit">Uložiť</button>
     </div>
   </div>

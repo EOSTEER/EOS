@@ -23,11 +23,12 @@
       <a href="/sklad" {% if active == "sklad" %}aria-current="page"{% endif %}>Sklad</a>
       <a href="/dodavatelia" {% if active == "dodavatelia" %}aria-current="page"{% endif %}>Dodávatelia</a>
       <a href="/ceny" {% if active == "ceny" %}aria-current="page"{% endif %}>Ceny</a>
-      <a href="/laser" {% if active == "laser" %}aria-current="page"{% endif %}>Laser</a>
+      {% if modul_laser() %}<a href="/laser" {% if active == "laser" %}aria-current="page"{% endif %}>Laser</a>{% endif %}
       <a href="/kb" {% if active == "kb" %}aria-current="page"{% endif %}>Knowledge</a>
       <a href="/parametre" {% if active == "parametre" %}aria-current="page"{% endif %}>Parametre</a>
       <a href="/stav" {% if active == "stav" %}aria-current="page"{% endif %}>Stav{% set n = otvorene_spravy() %}{% if n %} <span class="badge">{{ n }}</span>{% endif %}</a>
       <a href="/model" {% if active == "model" %}aria-current="page"{% endif %}>Model</a>
+      <a href="/nastavenia" {% if active == "nastavenia" %}aria-current="page"{% endif %}>Nastavenia</a>
     </nav>
     <span class="note">Údaje zákaziek sú dôverné a mimo gitu</span>
   </div>

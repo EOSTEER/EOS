@@ -2,6 +2,7 @@
 {% block title %}Parametre a vzorce{% endblock %}
 {% macro zdroj(z) -%}
 <span class="chip zdroj-{{ z.trieda }}" title="{{ TRIEDY[z.trieda] }}">{{ z.trieda }} · {{ TRIEDY[z.trieda] }}</span> <span class="small">{{ z.citacia }}</span>
+{%- if z.trieda == "N" and potrebna_norma(z.citacia) %} <span class="chip warn" title="Firma túto normu nemá v Nastaveniach → Normy a knihy. Hodnota je návrh, kým ju neporovná s normou (otázky 47, 49).">potrebná norma</span>{% endif %}
 {%- endmacro %}
 {% macro kto_vyber(id) -%}
 <select name="kto" id="{{ id }}" required aria-label="Kto mení">

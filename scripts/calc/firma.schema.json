@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eos.local/schemas/tools/firma.schema.json",
+  "title": "Nastavenia firmy (ADR-0042)",
+  "description": "Identita a pravidlá firmy, ktorá EOS používa. Nie sú to strojárske hodnoty; tie sú v Parametroch (ADR-0034). Súbor je mimo gitu v intake/_eos/firma.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "firmaId", "udaje", "dph", "podmienkyPonuky", "kooperaciaVzdy", "zdrojeFirmy", "dielna", "moduly", "zmeny"],
+  "properties": {
+    "formatVersion": { "const": "0.1.0" },
+    "firmaId": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$", "description": "Identifikátor firmy na neskoršie oddelenie viacerých firiem (otázka 6)." },
+    "udaje": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Údaje firmy do hlavičky a päty ponuky (otázka 58).",
+      "properties": {
+        "nazov": { "$ref": "#/$defs/text" },
+        "adresa": { "$ref": "#/$defs/text" },
+        "ico": { "$ref": "#/$defs/text" },
+        "dic": { "$ref": "#/$defs/text" },
+        "icDph": { "$ref": "#/$defs/text" },
+        "registracia": { "$ref": "#/$defs/text", "description": "Zápis v obchodnom alebo živnostenskom registri." },
+        "banka": { "$ref": "#/$defs/text" },
+        "iban": { "$ref": "#/$defs/text" },
+        "email": { "$ref": "#/$defs/text" },
+        "telefon": { "$ref": "#/$defs/text" },
+        "web": { "$ref": "#/$defs/text" }
+      }
+    },
+    "logo": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["subor", "typ"],
+      "properties": {
+        "subor": { "type": "string", "pattern": "^firma-logo\\.(png|jpg)$" },
+        "typ": { "enum": ["image/png", "image/jpeg"] }
+      }
+    },
+    "dph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platca"],
+      "description": "Platca DPH a sadzba podľa platného zákona (otázka 55). Sadzbu zadáva firma so zdrojom, v kóde nie je.",
+      "properties": {
+        "platca": { "type": ["boolean", "null"], "description": "null = firma ešte nevyplnila." },
+        "sadzbaPercent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "zdroj": { "$ref": "#/$defs/text" }
+      }
+    },
+    "platnostPonukyDni": { "type": ["integer", "null"], "minimum": 1, "maximum": 365 },
+    "podmienkyPonuky": { "type": "string", "maxLength": 5000, "description": "Text pod položkami ponuky (otázka 56)." },
+    "kooperaciaVzdy": {
+      "type": "array",
+      "description": "Operácie, ktoré firma vždy zadáva do kooperácie (otázka 39).",
+      "items": { "type": "string", "minLength": 1, "maxLength": 100 },
+      "maxItems": 100
+    },
+    "zdrojeFirmy": {
+      "type": "array",
+      "description": "Normy a knihy, ktoré firma má (otázky 48, 49).",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["oznacenie", "forma"],
+        "properties": {
+          "oznacenie": { "type": "string", "minLength": 1, "maxLength": 100, "description": "Napr. číslo normy alebo názov knihy." },
+          "vydanie": { "$ref": "#/$defs/text" },
+          "forma": { "enum": ["papier", "pdf", "kniha"] }
+        }
+      }
+    },
+    "dielna": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stroje"],
+      "properties": {
+        "stroje": {
+          "type": "array",
+          "description": "Stroje dielne a ich limity (otázka 38).",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nazov"],
+            "properties": {
+              "nazov": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "druh": { "$ref": "#/$defs/text" },
+              "limity": { "$ref": "#/$defs/text" },
+              "zdroj": { "$ref": "#/$defs/text", "description": "Odkiaľ sú limity (návod stroja, štítok, prax)." }
+            }
+          }
+        }
+      }
+    },
+    "moduly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["laser"],
+      "properties": { "laser": { "type": "boolean", "description": "Voliteľný modul Laser (otázka 59)." } }
+    },
+    "zmeny": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cas", "kto", "cast"],
+        "properties": {
+          "cas": { "type": "string" },
+          "kto": { "type": "string", "maxLength": 200 },
+          "cast": { "type": "string", "maxLength": 100 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": ["string", "null"], "maxLength": 500 }
+  }
+}

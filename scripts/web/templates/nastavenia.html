@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Nastavenia firmy{% endblock %}
+{% macro kto() -%}
+<label class="small"><span class="lbl">Kto mení</span>
+<select name="kto" required><option value="">Kto mení…</option>{% for k, v in LUDIA_ZMIEN.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+{%- endmacro %}
+{% block content %}
+<div class="head">
+  <div>
+    <div class="eyebrow">ADR-0042</div>
+    <h1>Nastavenia firmy</h1>
+    <p class="muted">Údaje a pravidlá vašej firmy. Strojárske hodnoty so zdrojom (sadzby, hustoty, vzorce) sú na stránke <a href="/parametre">Parametre</a>.</p>
+  </div>
+</div>
+{% if ok %}<div class="ok-msg" role="status">Uložené: {{ FIRMA_CASTI.get(ok, ok) }}.</div>{% endif %}
+{% if chyba %}<div class="err" role="alert">{{ chyba }}</div>{% endif %}
+
+<div class="grid2">
+<section class="panel" id="udaje" aria-labelledby="h-udaje">
+  <h2 id="h-udaje">Údaje firmy</h2>
+  <p class="small muted">Do hlavičky a päty cenovej ponuky (otázka 58).</p>
+  <form class="form fields" method="post" action="/nastavenia/udaje">
+    {% for k, t in FIRMA_UDAJE.items() %}
+    <label><span class="lbl">{{ t }}</span><input type="text" name="{{ k }}" value="{{ f.udaje.get(k) or '' }}" maxlength="500"></label>
+    {% endfor %}
+    {{ kto() }}
+    <div><button class="primary" type="submit">Uložiť údaje</button></div>
+  </form>
+</section>
+
+<section class="panel" id="logo" aria-labelledby="h-logo">
+  <h2 id="h-logo">Logo</h2>
+  {% if f.logo %}<p><img src="/nastavenia/logo" alt="Logo firmy" style="max-height:80px;max-width:240px"></p>{% else %}<p class="muted small">Bez loga.</p>{% endif %}
+  <form class="form" method="post" action="/nastavenia/logo" enctype="multipart/form-data">
+    <label><span class="lbl">Obrázok PNG alebo JPG, najviac 1 MB</span><input type="file" name="subor" accept="image/png,image/jpeg"></label>
+    {{ kto() }}
+    <div><button type="submit">Nahrať logo</button>{% if f.logo %} <button class="danger" type="submit" name="zmazat" value="1">Odstrániť logo</button>{% endif %}</div>
+  </form>
+
+  <h2 id="dph" style="margin-top:24px">DPH</h2>
+  <p class="small muted">Sadzbu zadajte podľa platného zákona a uveďte zdroj; v EOS nie je pevné číslo (otázka 55).</p>
+  <form class="form fields" method="post" action="/nastavenia/dph">
+    <label><span class="lbl">Platca DPH</span>
+      <select name="platca"><option value="" {% if f.dph.platca is none %}selected{% endif %}>nevyplnené</option>
+        <option value="ano" {% if f.dph.platca %}selected{% endif %}>áno</option>
+        <option value="nie" {% if f.dph.platca == false %}selected{% endif %}>nie</option></select></label>
+    <label><span class="lbl">Sadzba DPH (%)</span><input class="num" type="text" inputmode="decimal" name="sadzbaPercent" value="{{ f.dph.sadzbaPercent|cas if f.dph.sadzbaPercent is not none else '' }}"></label>
+    <label style="grid-column: 1 / -1"><span class="lbl">Zdroj sadzby (zákon a jeho znenie)</span><input type="text" name="zdroj" value="{{ f.dph.zdroj or '' }}" maxlength="500"></label>
+    {{ kto() }}
+    <div><button class="primary" type="submit">Uložiť DPH</button></div>
+  </form>
+</section>
+</div>
+
+<section class="panel" id="ponuka" aria-labelledby="h-ponuka">
+  <h2 id="h-ponuka">Cenová ponuka</h2>
+  <p class="small muted">Platnosť ponuky a podmienky pod položkami (otázka 56). Text sa vytlačí pod každou ponukou.</p>
+  <form class="form" method="post" action="/nastavenia/ponuka">
+    <label><span class="lbl">Platnosť ponuky (dní)</span><input class="num" type="text" inputmode="numeric" name="platnostPonukyDni" value="{{ f.platnostPonukyDni or '' }}"></label>
+    <label><span class="lbl">Podmienky ponuky</span><textarea name="podmienkyPonuky" rows="8" maxlength="5000">{{ f.podmienkyPonuky }}</textarea></label>
+    {% if not f.podmienkyPonuky %}
+    <details><summary class="small">Návrh podmienok podľa bežnej praxe (návrh EOS, skontrolujte a upravte)</summary>
+      <pre class="small" style="white-space:pre-wrap">{{ navrh_podmienok }}</pre>
+      <p class="small muted">Skopírujte text do poľa vyššie a upravte ho. EOS ho neuloží sám.</p>
+    </details>
+    {% endif %}
+    {{ kto() }}
+    <div><button class="primary" type="submit">Uložiť ponuku</button></div>
+  </form>
+</section>
+
+<div class="grid2">
+<section class="panel" id="kooperacia" aria-labelledby="h-koop">
+  <h2 id="h-koop">Operácie vždy v kooperácii</h2>
+  <p class="small muted">Jedna operácia na riadok (otázka 39). V kalkulácii sa pri takej operácii zobrazí upozornenie, ak nie je v riadku Kooperácia.</p>
+  <form class="form" method="post" action="/nastavenia/kooperacia">
+    <textarea name="kooperaciaVzdy" rows="8">{{ f.kooperaciaVzdy|join("\n") }}</textarea>
+    {{ kto() }}
+    <div><button class="primary" type="submit">Uložiť kooperácie</button></div>
+  </form>
+</section>
+
+<section class="panel" id="moduly" aria-labelledby="h-moduly">
+  <h2 id="h-moduly">Moduly</h2>
+  <form class="form" method="post" action="/nastavenia/moduly">
+    <label class="check"><input type="checkbox" name="laser" value="ano" {% if f.moduly.laser %}checked{% endif %}> Laser (pre firmy s vlastným laserom alebo dodávateľom laseru, otázka 59)</label>
+    {{ kto() }}
+    <div><button class="primary" type="submit">Uložiť moduly</button></div>
+  </form>
+</section>
+</div>
+
+<section class="panel" id="zdroje" aria-labelledby="h-zdroje">
+  <h2 id="h-zdroje">Normy a knihy firmy</h2>
+  <p class="small muted">Čo firma naozaj má (otázky 48, 49). Hodnota so zdrojom triedy N, ktorej normu tu firma nemá, dostane na stránke Parametre poznámku „potrebná norma“.</p>
+  <form class="form" method="post" action="/nastavenia/zdroje">
+    <div class="tbl"><table>
+      <thead><tr><th>Označenie (číslo normy, názov knihy)</th><th>Vydanie (rok)</th><th>Forma</th></tr></thead>
+      <tbody>
+      {% for z in f.zdrojeFirmy + [{"oznacenie": "", "vydanie": "", "forma": "papier"}] %}{% set i = loop.index0 %}
+        <tr><td><input type="text" name="zdroj-{{ i }}-oznacenie" value="{{ z.oznacenie }}" aria-label="Označenie {{ i + 1 }}" maxlength="100"></td>
+          <td><input type="text" name="zdroj-{{ i }}-vydanie" value="{{ z.vydanie or '' }}" aria-label="Vydanie {{ i + 1 }}"></td>
+          <td><select name="zdroj-{{ i }}-forma" aria-label="Forma {{ i + 1 }}">{% for k, t in FIRMA_FORMY.items() %}<option value="{{ k }}" {% if z.forma == k %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <p class="small muted">Nový riadok vyplňte v poslednom prázdnom riadku. Riadok bez označenia sa odstráni.</p>
+    {{ kto() }}
+    <div><button class="primary" type="submit">Uložiť normy a knihy</button></div>
+  </form>
+</section>
+
+<section class="panel" id="stroje" aria-labelledby="h-stroje">
+  <h2 id="h-stroje">Stroje dielne</h2>
+  <p class="small muted">Stroje a ich limity (otázka 38), napr. najväčší priemer × dĺžka. Uveďte, odkiaľ limit je (návod stroja, štítok, prax).</p>
+  <form class="form" method="post" action="/nastavenia/stroje">
+    <div class="tbl"><table>
+      <thead><tr><th>Stroj</th><th>Druh</th><th>Limity</th><th>Zdroj limitov</th></tr></thead>
+      <tbody>
+      {% for s in f.dielna.stroje + [{"nazov": "", "druh": "", "limity": "", "zdroj": ""}] %}{% set i = loop.index0 %}
+        <tr><td><input type="text" name="stroj-{{ i }}-nazov" value="{{ s.nazov }}" aria-label="Stroj {{ i + 1 }}" maxlength="200"></td>
+          <td><input type="text" name="stroj-{{ i }}-druh" value="{{ s.druh or '' }}" aria-label="Druh {{ i + 1 }}"></td>
+          <td><input type="text" name="stroj-{{ i }}-limity" value="{{ s.limity or '' }}" aria-label="Limity {{ i + 1 }}"></td>
+          <td><input type="text" name="stroj-{{ i }}-zdroj" value="{{ s.zdroj or '' }}" aria-label="Zdroj limitov {{ i + 1 }}"></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {{ kto() }}
+    <div><button class="primary" type="submit">Uložiť stroje</button></div>
+  </form>
+</section>
+
+{% if f.zmeny %}
+<details class="panel"><summary class="small muted">História zmien ({{ f.zmeny|length }})</summary>
+<ul class="hist-list">{% for z in f.zmeny|reverse %}{% if loop.index <= 30 %}
+  <li><span class="mono small">{{ z.cas[:16]|replace("T", " ") }}</span> · <b>{{ LUDIA.get(z.kto, z.kto) }}</b> · {{ FIRMA_CASTI.get(z.cast, z.cast) }}</li>
+{% endif %}{% endfor %}</ul>
+</details>
+{% endif %}
+{% endblock %}
