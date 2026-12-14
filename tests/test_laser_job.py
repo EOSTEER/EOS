@@ -80,10 +80,36 @@ class LaserPartsTests(unittest.TestCase):
         p, _ = LP.add_drawing(self.job, "D-100", "B", other, D.analyse(dxf([circle(0, 0, 5)])), None, "test")
         self.assertEqual((p["revision"], p["revisions"][0]["revision"], len(self.job["parts"])), ("B", "A", 1))
 
-    def test_only_flat_parts_without_errors_can_be_approved(self):
-        complete(self.job, self.part["id"], "bent")
+    def test_bend_lines_from_bend_layer_suggest_bends(self):
+        """Otázka 68: ohybové čiary z vrstvy ohybu sa navrhnú ako počet ohybov (stredná istota)."""
+        text = dxf([["0", "LWPOLYLINE", "8", "CUT", "90", 4, "70", 1, "10", 0, "20", 0, "10", 80, "20", 0, "10", 80, "20", 40, "10", 0, "20", 40],
+                    ["0", "LINE", "8", "BEND", "10", 40, "20", 0, "11", 40, "21", 40]])
+        a = D.analyse(text, layers={"rez": ["CUT"], "ohyb": ["BEND"]})
+        p, _ = LP.add_drawing(self.job, "D-950", "A", info(text, "d950.dxf"), a, None, "t")
+        self.assertEqual((p["values"]["bends"]["value"], p["values"]["bends"]["confidence"]), (1, "medium"))
+        self.assertEqual(LP.format_errors(self.job), [])
+
+    def test_missing_revision_gets_date_and_existing_part_keeps_its_revision(self):
+        """Otázka 67: diel bez revízie od zákazníka dostane dátum; prázdne pole neskôr revíziu nemení."""
+        from datetime import datetime, timezone
+        p, _ = LP.add_drawing(self.job, "D-900", "  ", info(dxf([circle(0, 0, 5)]), "d900.dxf"),
+                              D.analyse(dxf([circle(0, 0, 5)])), None, "t")
+        self.assertEqual(p["revision"], datetime.now(timezone.utc).date().isoformat())
+        LP.add_pdf(self.job, "D-900", "", info("pdf", "d900.pdf"), "t")         # PDF k tej istej revízii
+        self.assertEqual(len(p["revisions"]), 0)
+        q, _ = LP.add_pdf(self.job, "D-901", "DOP-77", info("pdf", "d901.pdf"), "t")
+        self.assertEqual(q["revision"], "DOP-77")
+
+    def test_only_flat_or_confirmed_bent_parts_without_errors_can_be_approved(self):
+        complete(self.job, self.part["id"], "welded")
         with self.assertRaisesRegex(ValueError, "ploché"):
             LP.approve(self.job, self.part["id"], "t", LP.price(self.part, fictional_rates()), None)
+        LP.set_value(self.job, self.part["id"], "classification", "bent", "fiktívna zmena", "test")  # otázka 69
+        with self.assertRaisesRegex(ValueError, "rozvin"):
+            LP.approve(self.job, self.part["id"], "t", LP.price(self.part, fictional_rates()), None)
+        LP.approve(self.job, self.part["id"], "t", LP.price(self.part, fictional_rates()), None, unfolding_confirmed=True)
+        self.assertTrue(self.part["approval"]["unfoldingConfirmed"])
+        self.assertEqual(LP.format_errors(self.job), [])
         bad = dxf([circle(0, 0, 10), circle(15, 0, 10)])
         p, _ = LP.add_drawing(self.job, "D-200", "", info(bad, "zly.dxf"), D.analyse(bad), None, "t")
         self.assertEqual(LP.status(p), "validation-failed")

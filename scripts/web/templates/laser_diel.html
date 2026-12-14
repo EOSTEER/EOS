@@ -78,9 +78,12 @@
       <label class="field"><span class="lbl">Kto</span><input type="text" name="kto" value="{{ kto or '' }}"></label>
       <button type="submit">Zrušiť schválenie</button></form>
     {% elif st == "awaiting-approval" %}
-    <p class="hint">Schválením potvrdzujete geometriu tejto revízie, údaje a cenu. Zmena súboru, údaja alebo ceny schválenie zruší. Na výrobu sa zatiaľ schvaľujú iba ploché diely.</p>
+    <p class="hint">Schválením potvrdzujete geometriu tejto revízie, údaje a cenu. Zmena súboru, údaja alebo ceny schválenie zruší. Schvaľujú sa ploché diely a ohýbané diely s potvrdeným rozvinom.</p>
     <form method="post" action="/zakazka/{{ z.jobRef }}/laser/{{ p.id }}/schvalit" class="laser-save">
       <label class="field"><span class="lbl">Technológ</span><input type="text" name="kto" value="{{ kto or '' }}" required></label>
+      {% if p["values"].classification.value == "bent" %}
+      <label class="check"><input type="checkbox" name="rozvin" value="ano" required> DXF je rozvin, ohybové čiary nie sú v reze (otázka 69)</label>
+      {% endif %}
       <button type="submit" class="primary">Schváliť pre výrobu</button></form>
     {% else %}<p class="muted">Schváliť sa dá diel v stave „{{ LASER_STATUS["awaiting-approval"][0] }}“.</p>{% endif %}
   </section>

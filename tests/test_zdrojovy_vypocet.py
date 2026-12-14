@@ -139,6 +139,46 @@ class ZdrojovyVypocetTests(unittest.TestCase):
         # koef 2 → 3: materiál +5 kg × 2 €/kg = +10 €, čas O1 +10 min × 2 ks × 30 €/h = +10 €
         self.assertEqual(alt["rozdiel"], 20.0)
 
+    def test_job_choice_of_alternative_value(self):
+        """Otázka 50: predvolene hodnota firmy (kniha/norma), pri zákazke voľba praxe s dôvodom, len pre túto zákazku."""
+        k, p = kalkulacia_so_vzorcami(), fiktivne_parametre()
+        zaklad = K.vypocitaj(Z.prepocitaj(k, p)[0])["spolu"]
+        with self.assertRaises(ValueError):
+            Z.zvol_hodnotu(k, p, "koef", 1, dovod="", kto="marco")
+        with self.assertRaises(KeyError):
+            Z.zvol_hodnotu(k, p, "koef", 5, dovod="x", kto="marco")
+        z = Z.zvol_hodnotu(k, p, "koef", 1, dovod="fiktívna prax", kto="marco")
+        self.assertEqual(K.chyby_formatu(z), [])
+        self.assertEqual(z["volbyParametrov"]["koef"]["hodnota"], 3.0)
+        self.assertEqual(K.vypocitaj(z)["spolu"], zaklad + 20.0)          # riadky so vzorcom prepočítané
+        self.assertEqual(K.vypocitaj(Z.prepocitaj(z, p)[0])["spolu"], zaklad + 20.0)  # voľba platí aj po prepočte
+        s = Z.scenare(z, p)[0]
+        self.assertEqual([(m["predvolena"], m["aktualna"]) for m in s["moznosti"]], [(True, False), (False, True)])
+        self.assertEqual(s["preZakazku"]["dovod"], "fiktívna prax")
+        rozpis = next(r for r in Z.rozpis(z, p).values() if r.get("vzorec"))
+        self.assertTrue(any(x["preZakazku"] and x["hodnota"] == 3.0 for x in rozpis["vzorec"]["parametre"]))
+        spat = Z.zvol_hodnotu(z, p, "koef", 0, dovod="", kto="")
+        self.assertNotIn("volbyParametrov", spat)
+        self.assertEqual(K.vypocitaj(spat)["spolu"], zaklad)
+        self.assertEqual([x["pole"] for x in spat["zmeny"] if x["pole"].startswith("volby")], ["volbyParametrov.koef"] * 2)
+        self.assertEqual(Z.prepocitaj(k, p)[0]["material"][0]["kg"], k["material"][0]["kg"])  # iná zákazka bez zmeny
+
+    def test_book_value_stays_proposal_until_compared_with_source(self):
+        """Otázka 47: hodnota zo zdroja N alebo L je návrh, kým ju niekto neporovná so zdrojom; zmena hodnoty to zruší."""
+        p = fiktivne_parametre()
+        x = PR.parameter(p, "koef")
+        x["zdroj"] = {"trieda": "L", "citacia": "fiktívna kniha"}
+        self.assertTrue(PR.neoverena_hodnota(x))
+        with self.assertRaises(ValueError):
+            PR.nastav_overenie(p, "koef", "porovnané", kto="", dovod="x")
+        o = PR.nastav_overenie(p, "koef", "porovnané s fiktívnou tabuľkou", kto="marco", dovod="overenie")
+        self.assertFalse(PR.neoverena_hodnota(PR.parameter(o, "koef")))
+        self.assertEqual(PR.chyby(o), [])
+        rozpis = next(r for r in Z.rozpis(kalkulacia_so_vzorcami(), p).values() if r.get("vzorec"))
+        self.assertTrue(any(y["navrh"] for y in rozpis["vzorec"]["parametre"]))
+        zmenena = PR.nastav(o, "koef", 2.5, kto="marco", dovod="nová hodnota")
+        self.assertTrue(PR.neoverena_hodnota(PR.parameter(zmenena, "koef")))
+
     def test_repeated_overrides_suggest_formula_change(self):
         p = fiktivne_parametre()
         kalk = [Z.oprav(kalkulacia_so_vzorcami(), "material", "M1", 12.0, dovod=f"dôvod {i}", kto="marco")

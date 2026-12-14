@@ -125,8 +125,11 @@ class FirmaUiTests(unittest.TestCase):
         self.assertIn('href="/laser"', self.client.get("/nastavenia").text)
         self.post("moduly", {})
         self.assertNotIn('href="/laser"', self.client.get("/nastavenia").text)
-        self.post("moduly", {"laser": "ano"})
+        self.post("moduly", {"laser": "ano", "vrstvy_rez": "CUT, cut2", "vrstvy_ohyb": "BEND"})
         self.assertIn('href="/laser"', self.client.get("/nastavenia").text)
+        self.assertEqual(self.firma()["laserVrstvy"], {"rez": ["CUT", "cut2"], "ohyb": ["BEND"]})   # otázka 68
+        self.post("moduly", {"laser": "ano"})
+        self.assertNotIn("laserVrstvy", self.firma())
 
     def test_cooperation_chip_in_costing(self):
         self.post("kooperacia", {"kooperaciaVzdy": "Proces Y"})
@@ -139,6 +142,30 @@ class FirmaUiTests(unittest.TestCase):
         self.assertGreaterEqual(pred, 1)
         self.post("zdroje", {"zdroj-0-oznacenie": "FIKT 77", "zdroj-0-vydanie": "", "zdroj-0-forma": "papier"})
         self.assertEqual(self.client.get("/parametre").text.count(">potrebná norma<"), pred - 1)
+
+    def test_job_parameter_choice_in_costing(self):
+        """Otázka 50: v kalkulácii sa dá pri zákazke zvoliť prax namiesto predvolenej hodnoty a vrátiť späť."""
+        from tests.test_zdrojovy_vypocet import fiktivne_parametre, kalkulacia_so_vzorcami
+        (self.intake / "_eos" / "parametre.json").write_text(json.dumps(fiktivne_parametre(), ensure_ascii=False), encoding="utf-8")
+        k = dict(kalkulacia_so_vzorcami(), jobRef="JOB-2026-9001")
+        (self.intake / "_eos" / "kalkulacie" / "JOB-2026-9001.json").write_text(json.dumps(k, ensure_ascii=False), encoding="utf-8")
+        r = self.client.post("/zakazka/JOB-2026-9001/volba/koef", data={"index": "1", "dovod": "", "kto": "marco"})
+        self.assertIn("Voľba sa neuložila", r.text)
+        r = self.client.post("/zakazka/JOB-2026-9001/volba/koef", data={"index": "1", "dovod": "fiktívna prax", "kto": "marco"})
+        self.assertIn("Pre túto zákazku zvolil", r.text)
+        self.assertIn("Vrátiť predvolenú", r.text)
+        r = self.client.post("/zakazka/JOB-2026-9001/volba/koef", data={"index": "0"})
+        self.assertNotIn("Pre túto zákazku zvolil", r.text)
+        self.assertEqual(self.client.post("/zakazka/JOB-2026-9001/volba/nie", data={"index": "1", "dovod": "x", "kto": "marco"}).status_code, 404)
+
+    def test_book_value_comparison_on_parameters_page(self):
+        """Otázka 47: hodnota z knihy alebo normy je návrh, kým ju technológ neporovná so zdrojom."""
+        self.client.post("/parametre/novy", data={"id": "fikt_kniha", "nazov": "Fiktívna", "jednotka": "x",
+                                                  "hodnota": "1", "trieda": "L", "citacia": "fiktívna kniha", "kto": "marco"})
+        self.assertIn("Hodnotu ešte nikto neporovnal", self.client.get("/parametre").text)
+        r = self.client.post("/parametre/fikt_kniha/overenie", data={"overenie": "porovnané s tab. 1", "kto": "marco"})
+        self.assertIn("porovnané so zdrojom", r.text)
+        self.assertEqual(self.client.post("/parametre/nie/overenie", data={"overenie": "x", "kto": "marco"}).status_code, 404)
 
     def test_printable_quote_with_and_without_vat(self):
         q = self.store.save("ponuky", {"id": new_id("cp"), "number": "CP 9", "status": "draft", "customer": "Fiktívny odberateľ",

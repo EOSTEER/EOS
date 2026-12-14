@@ -21,6 +21,7 @@ from starlette.datastructures import UploadFile
 
 from scripts.audit import audit
 from scripts.calc import dxf as D
+from scripts.calc import firma as F
 from scripts.calc import laser as L
 from scripts.calc import laser_package as PK
 from scripts.calc import laser_parts as LP
@@ -140,6 +141,13 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
              next_quote_number=None, gmail_provider=None) -> None:
     laser_dir = intake / "_eos" / "laser"
     profiles, jobs = PR.Profiles(laser_dir), LP.LaserJobs(laser_dir)
+
+    def dxf_layers() -> dict | None:
+        """Vrstvy rezu a ohybu z nastavení firmy (otázka 68); bez nastavenia sa reže všetko."""
+        try:
+            return F.nacitaj(intake / "_eos" / "firma.json").get("laserVrstvy")
+        except ValueError:
+            return None
     sablony.env.globals.update(LASER_GENERAL=L.GENERAL, LASER_USAGE=L.USAGE, LASER_DEFAULT_USAGE=L.DEFAULT_USAGE, LASER_SOURCES=SOURCES,
                                LASER_COMMERCIAL=L.COMMERCIAL, LASER_MODES=L.MODES, LASER_STATUS=LP.STATUS,
                                LASER_CLASS=LP.CLASSIFICATION, LASER_VALUES=LP.VALUES, LASER_KINDS=PR.KINDS,
@@ -219,7 +227,7 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
                 errors.append(f"Súbor je väčší ako {MAX_DXF_BYTES // (1024 * 1024)} MB.")
             else:
                 try:
-                    analysed = D.analyse(data.decode("utf-8", errors="replace"))
+                    analysed = D.analyse(data.decode("utf-8", errors="replace"), layers=dxf_layers())
                 except D.DxfError as e:
                     errors.append(str(e))
             if analysed:
@@ -458,7 +466,7 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
                 else:
                     analysis, error = None, None
                     try:
-                        analysis = D.analyse(data.decode("utf-8", errors="replace"))
+                        analysis = D.analyse(data.decode("utf-8", errors="replace"), layers=dxf_layers())
                     except D.DxfError as e:
                         error = str(e)
                     _, m = LP.add_drawing(job, number, revision, info, analysis, error, kto)
@@ -489,7 +497,7 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
             try:
                 path = (z["priecinok"] / p["file"]["path"]).resolve()
                 if path.is_relative_to(z["priecinok"].resolve()):
-                    preview = preview_of(D.analyse(path.read_text(encoding="utf-8", errors="replace")))
+                    preview = preview_of(D.analyse(path.read_text(encoding="utf-8", errors="replace"), layers=dxf_layers()))
             except (OSError, D.DxfError):
                 preview = None
         rates = rates_for(p)
@@ -548,7 +556,8 @@ def register(app, sablony, intake: Path, sklad=None, prevadzka: P.Prevadzka | No
                 raise ValueError("Schválenie potrebuje meno technológa.")
             p = LP.part(job, part_id)
             rates = rates_for(p)
-            LP.approve(job, part_id, w, LP.price(p, rates), (rates or {}).get("profile"))
+            LP.approve(job, part_id, w, LP.price(p, rates), (rates or {}).get("profile"),
+                       unfolding_confirmed=f.get("rozvin") == "ano")
             audit("laser.approve", job=job_ref, part=part_id)
             return "Diel je schválený pre výrobu."
         return await part_action(request, job_ref, part_id, act)

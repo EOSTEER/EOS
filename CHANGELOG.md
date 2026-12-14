@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Kniha a prax, overenie hodnôt, laser (otázky 47, 50, 65, 67, 68, 69) - 2026-12-13
+
+- **Kniha alebo norma predvolená, prax ako voľba pri zákazke** (otázka 50): v kalkulácii (Norma ↔ prax) tlačidlo **Použiť pre túto zákazku** s menom a dôvodom (`volbyParametrov`, `zdrojovy_vypocet.zvol_hodnotu`); riadky so vzorcom sa prepočítajú, voľba platí iba pre túto zákazku, **Vrátiť predvolenú** ju zruší. Na stránke Parametre upozornenie, keď platná hodnota nie je z knihy alebo normy, hoci taká alternatíva existuje.
+- **Hodnota z knihy je návrh, kým ju niekto neporovná so zdrojom** (otázka 47): pri parametri so zdrojom N alebo L „návrh“ a formulár **Zapísať porovnanie so zdrojom**; zmena hodnoty porovnanie zruší. V rozpise kalkulácie značka „návrh“.
+- **Laser:** ohýbaný diel sa dá schváliť na výrobu, ak technológ potvrdí rozvin (otázka 69); diel bez revízie dostane dnešný dátum, revíziu možno prepísať napr. číslom dopytu (67); vrstvy DXF na rez a ohyb v Nastaveniach firmy, ohybové čiary sa nerežú a navrhnú počet ohybov (68); nový riadok rýchlosti rezu má predvolený zdroj L (65).
+- Doplňujúci dotazník: otázky 18 (ktoré limity strojov kontrolovať) a 19 (prirážka na nastavenie ohraňovačky).
+- Testy: 492 → 500. Bez novej závislosti.
+
 ## Nastavenia firmy (ADR-0042) a ponuka na tlač (ADR-0043) - 2026-12-13
 
 - **ADR-0042 schválené** (Robino, 2026-12-13). Nová stránka **Nastavenia** (`/nastavenia`, `scripts/web/firma_ui.py`, súbor `intake/_eos/firma.json` so schémou `scripts/calc/firma.schema.json`): údaje firmy a logo (otázka 58), DPH so sadzbou a zdrojom (55), platnosť a podmienky ponuky s návrhom podľa bežnej praxe (56), operácie vždy v kooperácii (39), normy a knihy firmy (48, 49), stroje dielne s limitmi a zdrojom (38), modul Laser (59). Každá zmena s menom a časom.

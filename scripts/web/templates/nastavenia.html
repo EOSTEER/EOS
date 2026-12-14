@@ -84,6 +84,12 @@
   <h2 id="h-moduly">Moduly</h2>
   <form class="form" method="post" action="/nastavenia/moduly">
     <label class="check"><input type="checkbox" name="laser" value="ano" {% if f.moduly.laser %}checked{% endif %}> Laser (pre firmy s vlastným laserom alebo dodávateľom laseru, otázka 59)</label>
+    {% set lv = f.get("laserVrstvy") or {} %}
+    <label><span class="lbl">Vrstvy DXF, ktoré sa režú (oddeľ čiarkou; prázdne = všetky okrem ohybu)</span>
+      <input type="text" name="vrstvy_rez" value="{{ (lv.get('rez') or [])|join(', ') }}" placeholder="napr. CUT"></label>
+    <label><span class="lbl">Vrstvy DXF s ohybovými čiarami (nerežú sa, spočítajú sa ohyby)</span>
+      <input type="text" name="vrstvy_ohyb" value="{{ (lv.get('ohyb') or [])|join(', ') }}" placeholder="napr. BEND"></label>
+    <p class="small muted">Otázka 68: čo z DXF sa nemá rezať, sa rozlišuje podľa názvov vrstiev. Platí pre nové výkresy.</p>
     {{ kto() }}
     <div><button class="primary" type="submit">Uložiť moduly</button></div>
   </form>

@@ -6,7 +6,7 @@
 
 ## Súvislosti
 
-Väčšinu tvojich odpovedí zo spoločného dotazníka sme už dali do EOS (PR #52 a #54): čas nastavenia stroja raz za zákazku, výrobná a predajná cena s koeficientom, spôsob nákupu tyče, laser s prípravou raz za zákazku a netto plochou, dôvernosť zákazky a ďalšie. Pri niektorých veciach však chýba rozhodnutie, ako presne to má počítať. Tie sú nižšie, najdôležitejšie prvé. Zo spoločného dotazníka ostávajú otvorené ešte otázky **51–53** (oprávnenia) a **83**.
+Väčšinu tvojich odpovedí zo spoločného dotazníka sme už dali do EOS (PR #52 a #54): čas nastavenia stroja raz za zákazku, výrobná a predajná cena s koeficientom, spôsob nákupu tyče, laser s prípravou raz za zákazku a netto plochou, dôvernosť zákazky a ďalšie. Pri niektorých veciach však chýba rozhodnutie, ako presne to má počítať. Tie sú nižšie, najdôležitejšie prvé (otázky 18 a 19 pribudli neskôr v ten istý deň). Zo spoločného dotazníka ostávajú otvorené ešte otázky **51–53** (oprávnenia) a **83**.
 
 ## Ako odpovedať
 
@@ -168,6 +168,28 @@ Pri kópii s iným množstvom sa u nich nastavenie prepočíta s kusmi (EOS na t
 - **A:** iba čas rezu,
 - **B:** celý čas na kus vrátane prepichov, presunov a manipulácie,
 - **C:** neviem, rozhodne firma s laserom.
+
+>
+
+## F. Doplnené 2026-12-13 (pri implementácii nastavení firmy)
+
+### 18. Ktoré limity strojov má EOS kontrolovať automaticky (otázka 38)?
+
+Stroje a ich limity sa dajú zapísať v Nastaveniach firmy, zatiaľ ako text. Aby EOS vedel sám upozorniť, že diel sa na žiadny stroj nezmestí, potrebuje vedieť, ktoré limity porovnávať. Môžeš vybrať viac.
+
+- **A:** sústruh: najväčší priemer a dĺžka obrobku (napr. váš sústruh na 7 500 mm),
+- **B:** frézka: rozmer stola a zdvihy (X, Y, Z),
+- **C:** hmotnosť obrobku (žeriav, upnutie),
+- **D:** zatiaľ netreba, stačí text pri stroji.
+
+>
+
+### 19. Ide prirážka aj na nastavenie ohraňovačky (otázka 63)?
+
+Napísal si: prirážka na všetko (laser, materiál, ohyby), príprava a minimum bez prirážky. Nastavenie ohraňovačky (raz za zákazku) dnes prirážku nemá.
+
+- **A:** nie, nastavenie ohraňovačky je ako príprava, bez prirážky (tak je to dnes),
+- **B:** áno, patrí k ohybom, s prirážkou.
 
 >
 
